@@ -1,0 +1,13 @@
+Construct, visualize, and explore hyperbolic geometry diagrams in the Poincaré disk model.
+
+Perform classical straightedge-and-compass constructions adapted to non-Euclidean geometry:
+• Points, hyperbolic lines (geodesics), rays, segments, and circles
+• Perpendiculars, perpendicular bisectors, angle bisectors, midpoints, and equilateral triangles
+• Euclidean pan & zoom plus Möbius isometry translation mode
+• Interactive bipartite constraint solver — drag derived objects while keeping locked states
+• Numeric parameters panel with editable limits, angle units (rad/deg), and interactive sliders
+• Guided interactive tutorials and reusable construction macros
+• Multi-language support: English, German, Spanish, French, Japanese, Lithuanian, Portuguese, and Chinese
+• Save and load scenes (.hyperbolic) and scripts (.hyperbolic.md) locally, via clipboard/URL, or optionally with Google Drive (per-file drive.file access)
+
+No ads, no tracking, and no account required to draw or save locally.

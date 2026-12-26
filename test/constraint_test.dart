@@ -1208,5 +1208,150 @@ void main() {
         isTrue,
       );
     });
+
+    test('setNumberValue solves distance up to 25.0 near boundary', () {
+      final graph = ConstraintGraph();
+      final p1 = PointObject(
+        id: 'p1',
+        name: 'A',
+        point: const HyperbolicPoint.origin(),
+        locked: true,
+      );
+      final p2 = PointObject(
+        id: 'p2',
+        name: 'B',
+        point: const HyperbolicPoint(0.4, 0.0),
+      );
+      final dObj = NumberObject(
+        id: 'd1',
+        name: 'R',
+        unit: NumberUnit.distance,
+        min: 0.0,
+        max: 30.0,
+      );
+      graph.addObject(p1);
+      graph.addObject(p2);
+      graph.addObject(dObj);
+      graph.addConstraint(
+        DistanceMeasurementConstraint(
+          id: 'c_d1',
+          p1Id: 'p1',
+          p2Id: 'p2',
+          numberId: 'd1',
+        ),
+      );
+      graph.evaluateAll();
+
+      final ok = graph.setNumberValue('d1', 25.0);
+      expect(ok, isTrue);
+      expect(dObj.value, closeTo(25.0, 1e-3));
+      expect(p2.point.isNearBoundary, isTrue);
+      expect(p2.point.isInsideDisk, isTrue);
+    });
+
+    test(
+      'SumConstraint sums triangle angles, drops when triangle grows, and round-trips JSON',
+      () {
+        final graph = ConstraintGraph();
+        final a = PointObject(
+          id: 'a',
+          name: 'A',
+          point: const HyperbolicPoint(-0.35, -0.25),
+        );
+        final b = PointObject(
+          id: 'b',
+          name: 'B',
+          point: const HyperbolicPoint(0.35, -0.25),
+        );
+        final c = PointObject(
+          id: 'c',
+          name: 'C',
+          point: const HyperbolicPoint(0.0, 0.35),
+        );
+        final angA = NumberObject(
+          id: 'angA',
+          name: 'α 1',
+          unit: NumberUnit.angleRadians,
+          min: 0.0,
+          max: math.pi,
+        );
+        final angB = NumberObject(
+          id: 'angB',
+          name: 'α 2',
+          unit: NumberUnit.angleRadians,
+          min: 0.0,
+          max: math.pi,
+        );
+        final angC = NumberObject(
+          id: 'angC',
+          name: 'α 3',
+          unit: NumberUnit.angleRadians,
+          min: 0.0,
+          max: math.pi,
+        );
+        final sumObj = NumberObject(
+          id: 'sum1',
+          name: 'sum1',
+          unit: NumberUnit.angleRadians,
+          min: 0.0,
+          max: 3 * math.pi,
+        );
+
+        for (final obj in [a, b, c, angA, angB, angC, sumObj]) {
+          graph.addObject(obj);
+        }
+        graph.addConstraint(
+          AngleMeasurementConstraint(
+            id: 'c_a',
+            p1Id: 'b',
+            vertexId: 'a',
+            p2Id: 'c',
+            numberId: 'angA',
+          ),
+        );
+        graph.addConstraint(
+          AngleMeasurementConstraint(
+            id: 'c_b',
+            p1Id: 'a',
+            vertexId: 'b',
+            p2Id: 'c',
+            numberId: 'angB',
+          ),
+        );
+        graph.addConstraint(
+          AngleMeasurementConstraint(
+            id: 'c_c',
+            p1Id: 'a',
+            vertexId: 'c',
+            p2Id: 'b',
+            numberId: 'angC',
+          ),
+        );
+        graph.addConstraint(
+          SumConstraint(
+            id: 'c_sum',
+            numberIds: ['angA', 'angB', 'angC'],
+            numberId: 'sum1',
+          ),
+        );
+        graph.evaluateAll();
+
+        final initialSum = sumObj.value;
+        expect(initialSum, closeTo(angA.value + angB.value + angC.value, 1e-9));
+        expect(initialSum, lessThan(math.pi));
+        expect(initialSum, greaterThan(0.0));
+
+        // Growing the triangle decreases its hyperbolic angle sum:
+        c.point = const HyperbolicPoint(0.0, 0.85);
+        graph.evaluateAll();
+        expect(sumObj.value, lessThan(initialSum));
+
+        // JSON round-trip preserves SumConstraint:
+        final json = graph.toJson();
+        final restored = ConstraintGraph.fromJson(json);
+        restored.evaluateAll();
+        expect(restored.getNumber('sum1')!.value, closeTo(sumObj.value, 1e-9));
+      },
+    );
   });
 }

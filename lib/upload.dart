@@ -11,10 +11,12 @@ import 'package:file_picker/file_picker.dart';
 import 'package:file_saver/file_saver.dart';
 import 'package:flutter/material.dart';
 
+import 'drive/drive_auth.dart';
 import 'file_holder.dart';
 import 'file_manager.dart';
 import 'l10n/l10n_extension.dart';
 import 'name.dart';
+import 'platform_stub.dart' if (dart.library.io) 'platform_io.dart';
 import "printer.dart";
 import 'recent_file.dart';
 
@@ -59,9 +61,22 @@ class DownloadManager {
     File? file,
     String? filePath,
   }) async {
+    final bytes = utf8.encoder.convert(data);
+    if (isAndroidPlatform) {
+      final path = await FileSaver.instance.saveAs(
+        name: name,
+        bytes: bytes,
+        file: file,
+        filePath: filePath,
+        mimeType: MyDriveAccess.isScriptFilename(name)
+            ? MimeType.text
+            : MimeType.json,
+      );
+      return path ?? '';
+    }
     return await FileSaver.instance.saveFile(
       name: name,
-      bytes: utf8.encoder.convert(data),
+      bytes: bytes,
       file: file,
       filePath: filePath,
       mimeType: MimeType.other,
@@ -120,8 +135,16 @@ class UploadHolder extends FileHolder {
   Future<bool> saveData(String data, FileManager manager) async {
     // Log.local.log("Download file to $filename.");
     // Log.local.log("data = $data");
+    wasCancelled = false;
     try {
-      await downloadManager.saveFile(name: filename, data: data);
+      final savedPath = await downloadManager.saveFile(
+        name: filename,
+        data: data,
+      );
+      if (savedPath.isEmpty) {
+        wasCancelled = true;
+        return false;
+      }
       return true;
     } catch (e) {
       Log.local.log("Download file error: $e");
@@ -164,7 +187,7 @@ class UploadRowState extends State<UploadRow> {
   @override
   void initState() {
     super.initState();
-    String filename = "hyperbolic_drawing.json";
+    String filename = "hyperbolic_drawing${MyDriveAccess.sceneExtension}";
     if (widget.current is UploadHolder) {
       filename = (widget.current as UploadHolder).filename;
     }
@@ -202,7 +225,11 @@ class UploadRowState extends State<UploadRow> {
                 Navigator.of(context).pop(null);
               } else {
                 // Log.local.log("CYAN: download holder pop empty");
-                Navigator.of(context).pop(UploadHolder(name)..data = data);
+                final holder = UploadHolder(name)..data = data;
+                if (MyDriveAccess.isScriptFilename(name)) {
+                  holder.kind = FileKind.tutorial;
+                }
+                Navigator.of(context).pop(holder);
               }
               // XXX Read the file now.
               // XXX -- change this.

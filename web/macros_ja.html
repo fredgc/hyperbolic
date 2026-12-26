@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>マクロとスクリプト</title>
+  <style>
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <link rel="stylesheet" href="css/doc_style.css" />
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">マクロとスクリプト</h1>
+</header>
+<p><strong>マクロ</strong>とは、再利用可能な双曲作図を 1
+つのツールとしてまとめたものです。
+複数ステップの定規とコンパスによる作図を毎回繰り返す代わりに、マクロを選択して
+キャンバス上の入力オブジェクトをクリックするだけで、全体の作図を一度に構築できます。</p>
+<p>マクロと対話型チュートリアルは同じ Markdown スクリプト形式
+(<code>.hyperbolic.md</code>) を
+共有しています。スクリプトは<strong>マクロ</strong>としても<strong>チュートリアル</strong>としても実行できます。</p>
+<h2 id="マクロの仕組み">1. マクロの仕組み</h2>
+<p><strong>作図</strong>ツールメニューからマクロを実行すると:</p>
+<ul>
+<li><p><strong>入力プロンプト:</strong>
+宣言された各入力（点、直線、円、または数値）を順に選択するよう
+案内されます。</p></li>
+<li><p><strong>リアクティブな作図:</strong>
+各ステップはシーンの制約グラフに実際のオブジェクトと制約を
+追加します。入力を後から移動すると出力も自動的に更新されます。</p></li>
+<li><p><strong>中間オブジェクトの非表示:</strong>
+<code>&gt; output ...</code> に列挙された変数のみ（省略時は最後の
+ステップの変数）が表示されます。補助図形は非表示のままグラフ内に保持されます。</p></li>
+<li><p><strong>1 回の元に戻す:</strong> マクロの実行は 1
+つの取り消し可能な操作として記録されます。</p></li>
+</ul>
+<h2 id="有効なマクロの管理">2. 有効なマクロの管理</h2>
+<p><strong>作図</strong>ツールメニューから
+<strong>マクロとスクリプトの管理</strong> を開くと:</p>
+<ul>
+<li><p><strong>マクロの有効/無効:</strong>
+各組み込み・カスタムマクロのチェックボックスを切り替えて
+<strong>作図</strong>メニューに表示するかどうかを選べます。</p></li>
+<li><p><strong>作成と編集:</strong> <strong>+</strong>
+でテンプレートを作成したり、任意のマクロを編集したり、
+<strong>記録…</strong> で新しく記録できます。</p></li>
+<li><p><strong>読み込み・保存・共有:</strong>
+<strong>読み込む…</strong>、<strong>保存</strong>、<strong>名前を付けて保存…</strong>、
+<strong>リンクを共有</strong> を使用して管理できます。</p></li>
+<li><p><strong>ツールを保存 / 保存してツールを実行:</strong>
+スクリプトを検証し、有効なマクロ一覧に 追加します。</p></li>
+</ul>
+<p>組み込みマクロを編集しても元のスクリプトは上書きされず、カスタムコピーが作成されます。</p>
+<h2 id="マクロとして実行-vs.-チュートリアルとして実行">3.
+マクロとして実行 vs. チュートリアルとして実行</h2>
+<table>
+<colgroup>
+<col style="width: 17%" />
+<col style="width: 39%" />
+<col style="width: 43%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>項目</th>
+<th>マクロとして実行</th>
+<th>チュートリアルとして実行</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>実行</td>
+<td>すべてのステップを一度に実行</td>
+<td><code>##</code> セクションごとに進行</td>
+</tr>
+<tr class="even">
+<td>入力</td>
+<td>既存のオブジェクトをクリック</td>
+<td>キャンバスにサンプル入力を作成</td>
+</tr>
+<tr class="odd">
+<td>中間オブジェクト</td>
+<td>自動的に非表示</td>
+<td>手順に沿って段階的に表示</td>
+</tr>
+<tr class="even">
+<td>ガイド</td>
+<td>入力選択プロンプトのみ</td>
+<td>フローティングカード・強調表示・自動実行</td>
+</tr>
+<tr class="odd">
+<td>元に戻す</td>
+<td>1 回のトランザクション</td>
+<td>各操作を個別に記録</td>
+</tr>
+</tbody>
+</table>
+<h2 id="次のページ">4. 次のページ</h2>
+<ul>
+<li><p><a href="macro_language.html">マクロ言語</a> —
+構文、入力、変数、<code>find_or_create</code>、出力。</p></li>
+<li><p><a href="macro_functions.html">マクロ関数リファレンス</a> — 全 20
+種類の組み込み関数と引数。</p></li>
+</ul>
+</body>
+</html>

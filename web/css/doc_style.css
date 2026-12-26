@@ -28,6 +28,18 @@
         --nav-bg: #1e1e1e;
         --nav-link-visited: #c58af9;
     }
+    code span.fu { color: #8ab4f8; }
+    code span.va { color: #9cdcfe; }
+    code span.kw, code span.cf, code span.bu, code span.im, code span.ot { color: #81c995; }
+    code span.st, code span.ch, code span.sc, code span.vs { color: #a8c7fa; }
+    code span.co, code span.an, code span.cv, code span.in, code span.wa { color: #9aa0a6; }
+    code span.dt, code span.cn, code span.do { color: #f28b82; }
+    code span.dv, code span.bn, code span.fl { color: #b5cea8; }
+    code span.op { color: #d4d4d4; }
+    code span.at { color: #c5e1a5; }
+    code span.pp { color: #fdd663; }
+    code span.ss { color: #f48fb1; }
+    code span.al, code span.er { color: #ff6b6b; }
 }
 
 html.light-theme, body.light-theme {

@@ -23,6 +23,8 @@ Weitere Anwendungen finden Sie auf [www.gchouse.org][gchouse].
 Einstellungen werden lokal auf Ihrem Gerät gespeichert (`SharedPreferences` /
 `localStorage`). Es werden keine personenbezogenen Daten erhoben.
 
-[gchouse]: https://www.gchouse.org [github]:
-https://github.com/fredgc/hyperbolic [issues]:
-https://github.com/fredgc/hyperbolic/issues
+[gchouse]: https://www.gchouse.org
+
+[github]: https://github.com/fredgc/hyperbolic
+
+[issues]: https://github.com/fredgc/hyperbolic/issues

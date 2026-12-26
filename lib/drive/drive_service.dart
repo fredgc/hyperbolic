@@ -54,7 +54,12 @@ String formatFileModifiedTime(DateTime dateTime) {
 }
 
 class DriveHolder extends FileHolder {
-  DriveHolder(super.id);
+  DriveHolder(super.id, {super.kind = FileKind.scene, String? mimeType})
+    : mimeType =
+          mimeType ??
+          (kind == FileKind.tutorial
+              ? MyDriveAccess.scriptMimeType
+              : MyDriveAccess.sceneMimeType);
 
   static final String typeName = 'drive';
   @override
@@ -66,14 +71,40 @@ class DriveHolder extends FileHolder {
   static final String createString = '_new_';
 
   File? file;
+  String mimeType;
 
-  factory DriveHolder.create() {
-    return DriveHolder(createString);
+  bool get isScript =>
+      MyDriveAccess.isScriptMimeType(mimeType) ||
+      kind == FileKind.tutorial ||
+      MyDriveAccess.isScriptFilename(title);
+
+  factory DriveHolder.create({
+    FileKind kind = FileKind.scene,
+    String? mimeType,
+  }) {
+    return DriveHolder(createString, kind: kind, mimeType: mimeType);
   }
 
   @override
   String userDescription() {
-    return '$title (drive)';
+    return isScript ? '$title (drive script)' : '$title (drive)';
+  }
+
+  @override
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    ...super.toJson(),
+    'mimeType': mimeType,
+  };
+
+  @override
+  void extraJson(Map<String, dynamic> json) {
+    final savedMime = json['mimeType'];
+    if (savedMime is String && savedMime.isNotEmpty) {
+      mimeType = savedMime;
+      if (MyDriveAccess.isScriptMimeType(savedMime)) {
+        kind = FileKind.tutorial;
+      }
+    }
   }
 
   @override
@@ -84,37 +115,46 @@ class DriveHolder extends FileHolder {
       file = await manager.driveAccess.getFileById(manager.context, id);
       if (file == null) return false;
     }
+    final bool savingScript = isScript;
+    final String effectiveMime = savingScript
+        ? MyDriveAccess.scriptMimeType
+        : MyDriveAccess.sceneMimeType;
+    mimeType = effectiveMime;
+
     String desc = '';
-    try {
-      Map<String, dynamic> json = jsonDecode(data);
-      if (json.containsKey('description') && json['description'] is String) {
-        desc = (json['description'] as String).trim();
-      }
-      if (json.containsKey('title') && json['title'] is String) {
-        String jsonTitle = (json['title'] as String).trim();
-        if (jsonTitle.isNotEmpty) {
-          title = jsonTitle;
+    if (!savingScript) {
+      try {
+        Map<String, dynamic> json = jsonDecode(data);
+        if (json.containsKey('description') && json['description'] is String) {
+          desc = (json['description'] as String).trim();
         }
-      }
-    } catch (_) {}
+        if (json.containsKey('title') && json['title'] is String) {
+          String jsonTitle = (json['title'] as String).trim();
+          if (jsonTitle.isNotEmpty) {
+            title = jsonTitle;
+          }
+        }
+      } catch (_) {}
+    } else {
+      title = MyDriveAccess.ensureScriptFilename(title);
+    }
 
     String fullDesc = desc.isNotEmpty
         ? desc
-        : 'A hyperbolic diagram created with the Hyperbolic Drawing Tool.\nhttps://hyperbolic.gchouse.org';
+        : (savingScript
+              ? 'A hyperbolic construction script created with the Hyperbolic Drawing Tool.\nhttps://hyperbolic.gchouse.org'
+              : 'A hyperbolic diagram created with the Hyperbolic Drawing Tool.\nhttps://hyperbolic.gchouse.org');
 
     List<int> bytes = utf8.encode(data);
     Stream<List<int>> stream = Stream.value(bytes);
-    Media media = Media(
-      stream,
-      data.length,
-      contentType: MyDriveAccess.mimeType,
-    );
+    Media media = Media(stream, bytes.length, contentType: effectiveMime);
     if (id == createString) {
       file = await manager.driveAccess.newFile(
         manager.context,
         title,
         fullDesc,
         media,
+        mimeType: effectiveMime,
       );
       if (file != null && file!.id != null) {
         id = file!.id!;
@@ -126,6 +166,7 @@ class DriveHolder extends FileHolder {
         title,
         fullDesc,
         media,
+        mimeType: effectiveMime,
       );
     }
     if (file != null && file!.name != null) {
@@ -151,6 +192,14 @@ class DriveHolder extends FileHolder {
       }
     }
     title = file!.name ?? '-unknown-';
+    if (file!.mimeType != null && file!.mimeType!.isNotEmpty) {
+      mimeType = file!.mimeType!;
+    }
+    if (MyDriveAccess.isScriptMimeType(file!.mimeType) ||
+        MyDriveAccess.isScriptFilename(file!.name)) {
+      mimeType = MyDriveAccess.scriptMimeType;
+      kind = FileKind.tutorial;
+    }
     Media? media = await manager.driveAccess.loadData(manager.context, file!);
     if (media == null) {
       Log.drive.log('PURPLE: null media.');

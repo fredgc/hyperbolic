@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Makrokomandų funkcijos</title>
+  <style>
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <link rel="stylesheet" href="css/doc_style.css" />
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">Makrokomandų funkcijos</h1>
+</header>
+<p>Šiame puslapyje pateikiamos visos 20 integruotų makrokomandų kalbos
+funkcijų.</p>
+<h2 id="tiesės-atkarpos-ir-spinduliai">1. Tiesės, atkarpos ir
+spinduliai</h2>
+<table>
+<colgroup>
+<col style="width: 11%" />
+<col style="width: 36%" />
+<col style="width: 10%" />
+<col style="width: 41%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Funkcija</th>
+<th>Parametrai (sinonimai)</th>
+<th>Grąžina</th>
+<th>Aprašymas</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>line</code></td>
+<td><code>p1</code> (<code>from</code>), <code>p2</code>
+(<code>to</code>)</td>
+<td>1 tiesė</td>
+<td>Geodezinė tiesė per p1 ir p2</td>
+</tr>
+<tr class="even">
+<td><code>segment</code></td>
+<td><code>p1</code> (<code>from</code>), <code>p2</code>
+(<code>to</code>)</td>
+<td>1 tiesė</td>
+<td>Geodezinė atkarpa tarp p1 ir p2</td>
+</tr>
+<tr class="odd">
+<td><code>ray</code></td>
+<td><code>p1</code> (<code>from</code>), <code>p2</code>
+(<code>to</code>)</td>
+<td>1 tiesė</td>
+<td>Geodezinis spindulys iš p1 per p2</td>
+</tr>
+</tbody>
+</table>
+<h2 id="apskritimai-ir-skriestuvas">2. Apskritimai ir skriestuvas</h2>
+<table>
+<colgroup>
+<col style="width: 15%" />
+<col style="width: 34%" />
+<col style="width: 12%" />
+<col style="width: 38%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Funkcija</th>
+<th>Parametrai (sinonimai)</th>
+<th>Grąžina</th>
+<th>Aprašymas</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>circle</code></td>
+<td><code>center</code> (<code>c</code>), <code>point</code>
+(<code>p</code>)</td>
+<td>1 apskritimas</td>
+<td>Apskritimas centru <code>center</code> per <code>point</code></td>
+</tr>
+<tr class="even">
+<td><code>circle_radius</code></td>
+<td><code>center</code> (<code>c</code>), <code>radius</code>
+(<code>r</code>)</td>
+<td>1 apskritimas</td>
+<td>Apskritimas su spinduliu <code>radius</code></td>
+</tr>
+<tr class="odd">
+<td><code>compass</code></td>
+<td><code>center</code> (<code>c</code>), <code>p1</code>,
+<code>p2</code></td>
+<td>1 apskritimas</td>
+<td>Apskritimas su spinduliu <code>d(p1,p2)</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="sankirtos-ir-laisvi-objektai">3. Sankirtos ir laisvi
+objektai</h2>
+<table>
+<colgroup>
+<col style="width: 13%" />
+<col style="width: 46%" />
+<col style="width: 11%" />
+<col style="width: 28%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Funkcija</th>
+<th>Parametrai (sinonimai)</th>
+<th>Grąžina</th>
+<th>Aprašymas</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>intersection</code></td>
+<td><code>obj1</code> (<code>curve1</code>, <code>c1</code>),
+<code>obj2</code> (<code>curve2</code>, <code>c2</code>)</td>
+<td>1–2 taškai</td>
+<td>Dviejų kreivių sankirta</td>
+</tr>
+<tr class="even">
+<td><code>point</code></td>
+<td><code>x</code>, <code>y</code>, nebūtinas <code>name</code></td>
+<td>1 taškas</td>
+<td>Laisvas taškas <code>(x, y)</code></td>
+</tr>
+<tr class="odd">
+<td><code>number</code></td>
+<td><code>value</code>, nebūtinas <code>name</code></td>
+<td>1 skaičius</td>
+<td>Laisvas parametras (<code>1.0</code>)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="sudėtinės-konstrukcijos">4. Sudėtinės konstrukcijos</h2>
+<table>
+<colgroup>
+<col style="width: 22%" />
+<col style="width: 36%" />
+<col style="width: 10%" />
+<col style="width: 30%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Funkcija</th>
+<th>Parametrai (sinonimai)</th>
+<th>Grąžina</th>
+<th>Aprašymas</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>midpoint</code></td>
+<td><code>p1</code>, <code>p2</code></td>
+<td>1 taškas</td>
+<td>Hiperbolinis vidurio taškas</td>
+</tr>
+<tr class="even">
+<td><code>perpendicular</code></td>
+<td><code>line</code> (<code>base</code>), <code>point</code>
+(<code>p1</code>, <code>p</code>)</td>
+<td>1 tiesė</td>
+<td>Statmuo per <code>point</code></td>
+</tr>
+<tr class="odd">
+<td><code>perpendicular_bisector</code></td>
+<td><code>p1</code>, <code>p2</code></td>
+<td>1 tiesė</td>
+<td>Statmenoji vidurio linija</td>
+</tr>
+<tr class="even">
+<td><code>angle_bisector</code></td>
+<td><code>p1</code>, <code>vertex</code> (<code>v</code>),
+<code>p2</code></td>
+<td>1 spindulys</td>
+<td>Kampo pusiaukampinė</td>
+</tr>
+<tr class="odd">
+<td><code>equilateral_triangle</code></td>
+<td><code>p1</code>, <code>p2</code></td>
+<td>1 taškas</td>
+<td>Lygiakraščio trikampio viršūnė</td>
+</tr>
+<tr class="even">
+<td><code>limiting_parallel</code></td>
+<td><code>line</code> (<code>base</code>), <code>point</code>
+(<code>p</code>)</td>
+<td>1–2 tiesės</td>
+<td>Ribinė(s) lygiagretė(s)</td>
+</tr>
+<tr class="odd">
+<td><code>common_perpendicular</code></td>
+<td><code>line1</code> (<code>l1</code>), <code>line2</code>
+(<code>l2</code>)</td>
+<td>1 tiesė</td>
+<td>Bendras statmuo</td>
+</tr>
+<tr class="even">
+<td><code>saccheri_summit</code></td>
+<td><code>p1</code> (<code>a</code>), <code>p2</code> (<code>b</code>),
+<code>height</code> (<code>h</code>)</td>
+<td>1–2 taškai</td>
+<td>Sakerio keturkampio viršūnės</td>
+</tr>
+</tbody>
+</table>
+<h2 id="matavimai-ir-aritmetika">5. Matavimai ir aritmetika</h2>
+<table>
+<colgroup>
+<col style="width: 12%" />
+<col style="width: 37%" />
+<col style="width: 12%" />
+<col style="width: 37%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Funkcija</th>
+<th>Parametrai (sinonimai)</th>
+<th>Grąžina</th>
+<th>Aprašymas</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>distance</code></td>
+<td><code>p1</code>, <code>p2</code></td>
+<td>1 skaičius</td>
+<td>Hiperbolinis atstumas</td>
+</tr>
+<tr class="even">
+<td><code>angle</code></td>
+<td><code>p1</code>, <code>vertex</code> (<code>v</code>),
+<code>p2</code></td>
+<td>1 skaičius</td>
+<td>Kampas laipsniais</td>
+</tr>
+<tr class="odd">
+<td><code>sum</code></td>
+<td><code>$n1, $n2, ...</code></td>
+<td>1 skaičius</td>
+<td>Skaičių suma</td>
+</tr>
+</tbody>
+</table>
+<h2 id="kitų-makrokomandų-iškvietimas">6. Kitų makrokomandų
+iškvietimas</h2>
+<table>
+<colgroup>
+<col style="width: 9%" />
+<col style="width: 44%" />
+<col style="width: 9%" />
+<col style="width: 36%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Funkcija</th>
+<th>Parametrai</th>
+<th>Grąžina</th>
+<th>Aprašymas</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>macro</code></td>
+<td><code>"Macro Name"</code>, <code>$arg1</code>, <code>$arg2</code>,
+…</td>
+<td>Išvestys</td>
+<td>Vykdo įkeltą makrokomandą</td>
+</tr>
+</tbody>
+</table>
+<p>Grįžti į <a href="macros.html">Makrokomandos ir scenarijai</a> arba
+<a href="macro_language.html">Makrokomandų kalba</a>.</p>
+</body>
+</html>

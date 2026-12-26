@@ -21,6 +21,8 @@ class MySlider with ChangeNotifier {
   List<double> sticky = [];
 
   VoidCallback? startAnimation;
+  void Function(bool isMax)? onEditLimits;
+  Offset? _lastDoubleTapDownPos;
   Color backgroundColor = Colors.black;
   Color textColor = Colors.white;
   Color gridColor = Colors.red;
@@ -70,18 +72,18 @@ class MySlider with ChangeNotifier {
     return "Slider-$_debugId $name (${zzz(value)})";
   }
 
-  void setSticky(Iterable<double> iterable) {
+  void setSticky(Iterable<double> iterable, {bool notify = true}) {
     sticky = [];
-    addSticky(iterable);
+    addSticky(iterable, notify: notify);
   }
 
-  void addSticky(Iterable<double> iterable) {
+  void addSticky(Iterable<double> iterable, {bool notify = true}) {
     Set<double> set = Set.from(sticky);
     set.addAll(iterable);
     sticky = set.toList();
     sticky.sort();
     findNextSticky();
-    notifyListeners();
+    if (notify) notifyListeners();
   }
 
   void autoRange() {
@@ -121,10 +123,12 @@ class MySlider with ChangeNotifier {
     currentSticky = -1;
     if (stickyRadius.value > 0) {
       final double stickyWidth = (max - min) * stickyRadius.value * 0.01;
-      int stickyPoint = 0;
-      for (int i = 1; i < sticky.length; i++) {
-        if ((x - sticky[i]).abs() < (x - sticky[stickyPoint]).abs()) {
-          stickyPoint = i;
+      if (sticky.isNotEmpty) {
+        int stickyPoint = 0;
+        for (int i = 1; i < sticky.length; i++) {
+          if ((x - sticky[i]).abs() < (x - sticky[stickyPoint]).abs()) {
+            stickyPoint = i;
+          }
         }
         if ((x - sticky[stickyPoint]).abs() < stickyWidth) {
           x = sticky[stickyPoint];
@@ -331,6 +335,15 @@ class MySlider with ChangeNotifier {
               onScaleUpdate: scaleUpdate,
               onScaleEnd: scaleEnd,
               onTapUp: tapUp,
+              onSecondaryTapUp: (details) => onEditLimits?.call(
+                details.localPosition.dx >= size.width / 2,
+              ),
+              onDoubleTapDown: (details) =>
+                  _lastDoubleTapDownPos = details.localPosition,
+              onDoubleTap: () {
+                final dx = _lastDoubleTapDownPos?.dx ?? size.width / 2;
+                onEditLimits?.call(dx >= size.width / 2);
+              },
               child: ClipRect(
                 child: CustomPaint(
                   painter: SliderPainter(slider: this, repaint: this),
@@ -360,6 +373,11 @@ class MySlider with ChangeNotifier {
     String? highlightId,
     double highlightPulse = 1.0,
   }) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final accentColor = isDark
+        ? Colors.amberAccent.shade400
+        : Colors.deepOrangeAccent.shade400;
+    final p = highlightPulse.clamp(0.0, 1.0);
     return Table(
       columnWidths: const <int, TableColumnWidth>{
         0: IntrinsicColumnWidth(),
@@ -368,7 +386,22 @@ class MySlider with ChangeNotifier {
         3: IntrinsicColumnWidth(),
       },
       children: sliders.map((f) {
-        return TableRow(children: f.buildRow(context));
+        final isHighlighted =
+            highlightId != null &&
+            f.name.isNotEmpty &&
+            highlightId == 'slider.${f.name}';
+        return TableRow(
+          decoration: isHighlighted
+              ? BoxDecoration(
+                  color: accentColor.withValues(alpha: 0.45 * p),
+                  borderRadius: BorderRadius.circular(6.0),
+                )
+              : null,
+          children: f.buildRow(
+            context,
+            highlightPulse: isHighlighted ? p : 0.0,
+          ),
+        );
       }).toList(),
     );
   }
@@ -376,7 +409,19 @@ class MySlider with ChangeNotifier {
   List<Widget> buildRow(BuildContext context, {double highlightPulse = 0.0}) {
     buildCounter++;
     ThemeData theme = Theme.of(context);
-    backgroundColor = theme.colorScheme.surface;
+    if (highlightPulse > 0.0) {
+      final isDark = theme.brightness == Brightness.dark;
+      final accentColor = isDark
+          ? Colors.amberAccent.shade400
+          : Colors.deepOrangeAccent.shade400;
+      backgroundColor = Color.lerp(
+        theme.colorScheme.surface,
+        accentColor,
+        0.35 * highlightPulse.clamp(0.0, 1.0),
+      )!;
+    } else {
+      backgroundColor = theme.colorScheme.surface;
+    }
     textColor = theme.colorScheme.onSurface;
     gridColor = theme.colorScheme.primary;
     return <Widget>[
@@ -408,6 +453,14 @@ class MySlider with ChangeNotifier {
           onScaleUpdate: scaleUpdate,
           onScaleEnd: scaleEnd,
           onTapUp: tapUp,
+          onSecondaryTapUp: (details) =>
+              onEditLimits?.call(details.localPosition.dx >= size.width / 2),
+          onDoubleTapDown: (details) =>
+              _lastDoubleTapDownPos = details.localPosition,
+          onDoubleTap: () {
+            final dx = _lastDoubleTapDownPos?.dx ?? size.width / 2;
+            onEditLimits?.call(dx >= size.width / 2);
+          },
           child: ClipRect(
             child: CustomPaint(
               painter: SliderPainter(slider: this, repaint: this),

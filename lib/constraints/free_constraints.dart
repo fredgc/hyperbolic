@@ -43,9 +43,9 @@ class FreePointConstraint extends Constraint {
     }
 
     // Clamp point strictly inside unit disk:
-    if (ptObj.point.magnitudeSquared >= 1.0) {
+    if (!ptObj.point.isInsideDisk) {
       final unit = ptObj.point.normalized();
-      ptObj.point = unit.scale(0.9999);
+      ptObj.point = HyperbolicPoint.nearBoundary(unit.x, unit.y, 1e-12);
     }
   }
 
@@ -313,5 +313,89 @@ class EquilateralPointConstraint extends Constraint {
     p1Id: p1Id,
     p2Id: p2Id,
     pointId: pointId,
+  );
+}
+
+/// A summit vertex of a Saccheri quadrilateral on base [p1Id]-[p2Id] with leg
+/// length d([p1Id], [heightPointId]). [index] = 0 gives the vertex above
+/// [p1Id]; [index] = 1 gives the vertex above [p2Id] on the same side of the
+/// base line.
+class SaccheriSummitConstraint extends Constraint {
+  final int index;
+
+  SaccheriSummitConstraint({
+    required super.id,
+    required String p1Id,
+    required String p2Id,
+    required String heightPointId,
+    required String pointId,
+    this.index = 0,
+  }) : super(inputIds: [p1Id, p2Id, heightPointId], outputIds: [pointId]);
+
+  @override
+  String get type => 'saccheriSummit';
+
+  String get p1Id => inputIds[0];
+  String get p2Id => inputIds[1];
+  String get heightPointId => inputIds[2];
+  String get pointId => outputIds[0];
+
+  @override
+  void evaluate(ConstraintLookup lookup) {
+    final aObj = lookup.getPoint(p1Id);
+    final bObj = lookup.getPoint(p2Id);
+    final hObj = lookup.getPoint(heightPointId);
+    final outObj = lookup.getPoint(pointId);
+    if (aObj == null || bObj == null || hObj == null || outObj == null) return;
+    if (aObj.point == bObj.point) return;
+
+    final double h = aObj.point.hyperbolicDistance(hObj.point);
+    if (h <= 1e-9) {
+      outObj.point = index == 0 ? aObj.point : bObj.point;
+      return;
+    }
+
+    // Map A -> origin and B -> positive x-axis.
+    final m1 = MobiusTransform.translationOnly(aObj.point);
+    final b1 = m1.apply(bObj.point);
+    final mobius = MobiusTransform(translation: aObj.point, rotation: -b1.arg);
+    final bPrime = mobius.apply(bObj.point);
+    final hPrime = mobius.apply(hObj.point);
+    final double side = hPrime.y < -1e-9 ? -1.0 : 1.0;
+    final double t = hyperbolicDistanceToRadius(h);
+
+    if (index == 0) {
+      outObj.point = mobius.inverse(HyperbolicPoint(0.0, side * t));
+    } else {
+      final mB = MobiusTransform.translationOnly(bPrime);
+      final cPrime = mB.inverse(HyperbolicPoint(0.0, side * t));
+      outObj.point = mobius.inverse(cPrime);
+    }
+  }
+
+  @override
+  Map<String, dynamic> toJson() => {...super.toJson(), 'index': index};
+
+  factory SaccheriSummitConstraint.fromJson(Map<String, dynamic> json) {
+    final inputs = List<String>.from(json['inputIds'] as List);
+    final outputs = List<String>.from(json['outputIds'] as List);
+    return SaccheriSummitConstraint(
+      id: json['id'] as String,
+      p1Id: inputs[0],
+      p2Id: inputs[1],
+      heightPointId: inputs[2],
+      pointId: outputs[0],
+      index: (json['index'] as num?)?.toInt() ?? 0,
+    );
+  }
+
+  @override
+  SaccheriSummitConstraint clone() => SaccheriSummitConstraint(
+    id: id,
+    p1Id: p1Id,
+    p2Id: p2Id,
+    heightPointId: heightPointId,
+    pointId: pointId,
+    index: index,
   );
 }

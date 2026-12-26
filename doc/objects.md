@@ -3,7 +3,7 @@ title: Geometric Objects Guide
 ---
 
 The Hyperbolic Drawing Tool models geometric entities and numeric parameters
-within the Poincarédisk model $\mathbb{D} = \{z \in \mathbb{C} : |z| < 1\}$.
+within the Poincaré disk model $\mathbb{D} = \{z \in \mathbb{C} : |z| < 1\}$.
 
 ## 1. Points
 
@@ -34,7 +34,7 @@ within the Poincarédisk model $\mathbb{D} = \{z \in \mathbb{C} : |z| < 1\}$.
 * **Creating Circles**: Select the **Circle** tool. Click the first point to
   serve as the hyperbolic center, then click a second point to set the radius.
 
-* **Properties**: In the Poincarémodel, hyperbolic circles render as Euclidean
+* **Properties**: In the Poincaré model, hyperbolic circles render as Euclidean
   circles whose center is offset toward the disk origin.
 
 ## 4. Number Objects & Measurements

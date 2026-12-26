@@ -5,7 +5,7 @@
 ## 1. Viewport Navigation
 
 * **Hyperbolic Dragging (Möbius Transformations)**: Click and drag directly on
-  the Poincarédisk to perform smooth Möbius transformations ($PSU(1,1)$). All
+  the Poincaré disk to perform smooth Möbius transformations ($PSU(1,1)$). All
   hyperbolic lines, circles, and ideal triangles dynamically preserve angles
   and conformal hyperbolic distance.
 
@@ -41,7 +41,7 @@
 
 ## 3. Dedicated Interactive Slider
 
-* Located directly beneath the Poincarédisk canvas.
+* Located directly beneath the Poincaré disk canvas.
 
 * **Inactive State**: When no number is selected, the slider is disabled with
   an empty label.
@@ -52,6 +52,10 @@
 * Drag the thumb or use the arrow buttons to smoothly adjust the parameter and
   watch dependent geometric objects update in real time.
 
+* **Changing Limits (Min / Max)**: Right-click or double-tap either end of
+  the slider (or right-click / long-press a number in the Numbers panel) to
+  open the **Limits** dialog and edit its minimum and maximum bounds.
+
 ---
 
 ## 4. Settings & Help
@@ -60,4 +64,4 @@
   disk boundary styling, theme modes (Light/Dark/System), and active locale.
 
 * Open the **Help** menu for interactive guides, keyboard shortcut reference,
-  and documentation on Poincarédisk geometry.
+  and documentation on Poincaré disk geometry.

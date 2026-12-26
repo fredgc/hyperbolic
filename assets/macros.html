@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Macros &amp; Scripts</title>
+  <style>
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <link rel="stylesheet" href="css/doc_style.css" />
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">Macros &amp; Scripts</h1>
+</header>
+<p>A <strong>macro</strong> is a reusable hyperbolic construction
+packaged as a single tool. Instead of repeating a multi-step
+straightedge-and-compass sequence each time, you select a macro, click
+its input objects on the canvas, and the tool builds the entire
+construction at once.</p>
+<p>Macros and interactive tutorials share the same Markdown script
+format (<code>.hyperbolic.md</code>). You can run a script either as a
+<strong>Macro</strong> (instant construction tool) or as a
+<strong>Tutorial</strong> (guided step-by-step lesson).</p>
+<h2 id="how-macros-work">1. How Macros Work</h2>
+<p>When you run a macro from the <strong>Construct</strong> tool
+menu:</p>
+<ul>
+<li><p><strong>Input Prompts</strong>: The tool prompts you in order for
+each declared input (points, lines, circles, or numbers).</p></li>
+<li><p><strong>Reactive Construction</strong>: Every step adds real
+objects and constraints to the scene’s constraint graph. Moving any
+input object later automatically updates the macro’s outputs.</p></li>
+<li><p><strong>Hidden Intermediates</strong>: Only the variables listed
+in <code>&gt; output ...</code> (or the final step’s variables if no
+<code>output</code> line is given) stay visible. All helper circles,
+lines, and points remain in the graph but are hidden to keep the diagram
+clean.</p></li>
+<li><p><strong>Single Undo Step</strong>: Running a macro is recorded as
+one undoable action. Pressing <strong>Undo</strong> removes every object
+created by the macro in one step.</p></li>
+</ul>
+<h2 id="managing-active-macros">2. Managing Active Macros</h2>
+<p>Open <strong>Manage Macros &amp; Scripts</strong> from the
+<strong>Construct</strong> tool menu to:</p>
+<ul>
+<li><p><strong>Enable or Disable Macros</strong>: Toggle the checkbox
+next to any built-in or custom macro to show or hide it in the
+<strong>Construct</strong> toolbar submenu.</p></li>
+<li><p><strong>Create &amp; Edit</strong>: Click <strong>+</strong> for
+a starter template, select any macro to view or edit its script, or
+click <strong>From Scene…</strong> to extract a macro directly from
+existing objects in your current drawing.</p></li>
+<li><p><strong>Load, Save, and Share</strong>: Use
+<strong>Load…</strong>, <strong>Save</strong>, <strong>Save
+As…</strong>, and <strong>Share Link</strong> to manage scripts using
+local storage, Google Drive, file upload/download, clipboard text, or
+shareable URLs.</p></li>
+<li><p><strong>Save Tool / Save &amp; Run Tool</strong>: Validates the
+script, adds it to your active macros list, and optionally selects it
+immediately as the active tool.</p></li>
+</ul>
+<p>Editing a built-in macro never overwrites the original; saving
+creates a custom copy in your <strong>Loaded &amp; Custom</strong>
+list.</p>
+<h2 id="running-as-a-macro-vs.-running-as-a-tutorial">3. Running as a
+Macro vs. Running as a Tutorial</h2>
+<p>Because macros and tutorials use the same <code>.hyperbolic.md</code>
+format, the <strong>Manage Macros &amp; Scripts</strong> dialog lets you
+run the same script in two ways:</p>
+<table>
+<colgroup>
+<col style="width: 17%" />
+<col style="width: 39%" />
+<col style="width: 42%" />
+</colgroup>
+<thead>
+<tr>
+<th>Aspect</th>
+<th>Run as Macro</th>
+<th>Run as Tutorial</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Execution</td>
+<td>Runs all steps at once</td>
+<td>Advances one <code>##</code> section at a time</td>
+</tr>
+<tr>
+<td>Inputs</td>
+<td>You click existing scene objects</td>
+<td>Creates sample input points on canvas</td>
+</tr>
+<tr>
+<td>Intermediates</td>
+<td>Hidden automatically</td>
+<td>Shown step-by-step as you build</td>
+</tr>
+<tr>
+<td>Guidance</td>
+<td>Prompt bar for input selection only</td>
+<td>Floating card, highlights, Do it for me</td>
+</tr>
+<tr>
+<td>Undo history</td>
+<td>Single undoable transaction</td>
+<td>Each interactive action is separate</td>
+</tr>
+</tbody>
+</table>
+<p>Use <strong>Save &amp; Run Tool</strong> when you want a fast,
+reusable construction tool. Use <strong>Run as Tutorial</strong> when
+you want to step through the construction interactively or teach someone
+how the construction works.</p>
+<h2 id="can-one-macro-call-another-macro">4. Can One Macro Call Another
+Macro?</h2>
+<p><strong>No.</strong> A macro script cannot directly invoke another
+user-defined macro by name. Every construction step must call one of the
+built-in macro functions.</p>
+<p>However, you can still build complex constructions cleanly in two
+ways:</p>
+<ul>
+<li><p><strong>Use Built-in Compound Functions</strong>: Many classical
+constructions are available as single built-in functions—including
+<code>midpoint</code>, <code>perpendicular</code>,
+<code>perpendicular_bisector</code>, <code>angle_bisector</code>,
+<code>equilateral_triangle</code>, <code>limiting_parallel</code>,
+<code>common_perpendicular</code>, and <code>saccheri_summit</code>. For
+example, the built-in <strong>Circumcircle</strong> macro calls
+<code>perpendicular_bisector</code> twice and intersects the
+results.</p></li>
+<li><p><strong>Combine Steps</strong>: Copy steps from another script
+into your macro and pass intermediate <code>$variables</code> between
+them. Use <code>?=</code> (<code>find_or_create</code>) to avoid
+creating duplicate helper objects.</p></li>
+</ul>
+<h2 id="next-pages">5. Next Pages</h2>
+<ul>
+<li><p><a href="macro_language.html">Macro Language</a> — Script syntax,
+inputs, variables, <code>find_or_create</code>, and outputs.</p></li>
+<li><p><a href="macro_functions.html">Macro Functions Reference</a> —
+Complete list of all 20 built-in macro functions and their
+arguments.</p></li>
+</ul>
+</body>
+</html>

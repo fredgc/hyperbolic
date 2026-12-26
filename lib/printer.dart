@@ -66,6 +66,7 @@ enum Log {
   keys("Keyboard handle"),
   objects("Object edit and create"),
   select("Object selection"),
+  solver("Constraint solver and inverse drag steps"),
   sleep("Debug Sleep"),
   init("program initialization");
 

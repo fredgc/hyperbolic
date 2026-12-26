@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'drive.dart';
 import 'local_file.dart';
+import 'local_macro.dart';
 import 'file_holder.dart';
 import "printer.dart";
 import 'upload.dart';
@@ -14,6 +15,10 @@ class RecentFiles with ChangeNotifier {
   List<FileHolder> recent = [];
   static final String recentListLabel = "recent_files";
   static final int maxRecentCount = 5;
+  final String storageKey;
+
+  RecentFiles({String? storageKey})
+    : storageKey = storageKey ?? recentListLabel;
 
   // Can call     notifyListeners();
 
@@ -25,13 +30,13 @@ class RecentFiles with ChangeNotifier {
     var encoder = const JsonEncoder.withIndent("  "); // indent for debugging.
     List<String> json = files.map((r) => encoder.convert(r)).toList();
     final prefs = SharedPreferencesAsync();
-    await prefs.setStringList(recentListLabel, json);
+    await prefs.setStringList(storageKey, json);
   }
 
   // Or maybe load?
   Future<List<FileHolder>> fetchRecent() async {
     final prefs = SharedPreferencesAsync();
-    List<String>? json = await prefs.getStringList(recentListLabel);
+    List<String>? json = await prefs.getStringList(storageKey);
     if (json == null) {
       // Log.files.log("No recent files in preferences.");
       return [];
@@ -60,6 +65,8 @@ class RecentFiles with ChangeNotifier {
         file = UploadHolder(id);
       } else if (type == LocalFileHolder.typeName) {
         file = LocalFileHolder(id);
+      } else if (type == LocalMacroHolder.typeName) {
+        file = LocalMacroHolder(id);
       } else {
         file = FileHolder(id);
       }

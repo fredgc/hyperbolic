@@ -1,6 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.INTERNET"/>
     <application
-        android:label="hyperbolic"
+        android:label="Hyperbolic"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity
@@ -23,6 +24,30 @@
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="content"/>
+                <data android:scheme="file"/>
+                <data android:mimeType="application/hyperbolic"/>
+                <data android:mimeType="application/hyperbolic-script"/>
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="content"/>
+                <data android:scheme="file"/>
+                <data android:host="*"/>
+                <data android:mimeType="*/*"/>
+                <data android:pathPattern=".*\\.hyperbolic"/>
+                <data android:pathPattern=".*\\..*\\.hyperbolic"/>
+                <data android:pathPattern=".*\\..*\\..*\\.hyperbolic"/>
+                <data android:pathPattern=".*\\.hyperbolic\\.md"/>
+                <data android:pathPattern=".*\\..*\\.hyperbolic\\.md"/>
+                <data android:pathPattern=".*\\..*\\..*\\.hyperbolic\\.md"/>
             </intent-filter>
         </activity>
         <!-- Don't delete the meta-data below.

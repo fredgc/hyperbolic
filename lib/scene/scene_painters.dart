@@ -21,6 +21,10 @@ class DiskPainter extends CustomPainter {
 
     if (screenRadius <= 0.0) return;
 
+    // Clip all rendering to the outer canvas frame
+    canvas.save();
+    canvas.clipRect(Offset.zero & size);
+
     // Outer canvas background
     final canvasBgPaint = Paint()
       ..color = scene.settings.theme.scheme.surface
@@ -62,7 +66,7 @@ class DiskPainter extends CustomPainter {
     // 4. Render Active Tool Previews
     _drawToolPreview(canvas, transform);
 
-    // 5. Render Hyperbolic Points
+    // 5. Render Hyperbolic Points (dots clipped by unit circle)
     for (final obj in scene.data.objects.whereType<PointObject>()) {
       if (!obj.visible) continue;
       _drawPoint(
@@ -82,6 +86,14 @@ class DiskPainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = 3.0;
     canvas.drawCircle(screenCenter, screenRadius, boundaryPaint);
+
+    // 7. Render Point Labels (clipped only to the outer canvas frame, not the disk)
+    for (final obj in scene.data.objects.whereType<PointObject>()) {
+      if (!obj.visible || obj.name.isEmpty) continue;
+      _drawPointLabel(canvas, transform, obj);
+    }
+
+    canvas.restore();
   }
 
   void _drawAxes(Canvas canvas, CoordinateTransform transform) {
@@ -146,13 +158,13 @@ class DiskPainter extends CustomPainter {
 
     if (obj.filled) {
       final fillPaint = Paint()
-        ..color = Color(obj.color).withOpacity(0.18)
+        ..color = SceneView.colorForIndex(obj.color).withOpacity(0.18)
         ..style = PaintingStyle.fill;
       canvas.drawCircle(centerScreen, radiusScreen, fillPaint);
     }
 
     final strokePaint = Paint()
-      ..color = Color(obj.color)
+      ..color = SceneView.colorForIndex(obj.color)
       ..style = PaintingStyle.stroke
       ..strokeWidth = isSelected ? obj.strokeWidth + 1.5 : obj.strokeWidth;
     canvas.drawCircle(centerScreen, radiusScreen, strokePaint);
@@ -197,7 +209,7 @@ class DiskPainter extends CustomPainter {
     final viewLine = HyperbolicLine.fromPoints(w1, w2);
 
     final strokePaint = Paint()
-      ..color = Color(obj.color)
+      ..color = SceneView.colorForIndex(obj.color)
       ..style = PaintingStyle.stroke
       ..strokeWidth = isSelected ? obj.strokeWidth + 1.5 : obj.strokeWidth;
 
@@ -361,7 +373,7 @@ class DiskPainter extends CustomPainter {
     }
 
     final fillPaint = Paint()
-      ..color = Color(obj.color)
+      ..color = SceneView.colorForIndex(obj.color)
       ..style = PaintingStyle.fill;
     canvas.drawCircle(pos, 6.0, fillPaint);
 
@@ -377,25 +389,30 @@ class DiskPainter extends CustomPainter {
         ..style = PaintingStyle.fill;
       canvas.drawCircle(pos, 2.5, lockPaint);
     }
+  }
 
-    // Text label
-    if (obj.name.isNotEmpty) {
-      final textSpan = TextSpan(
-        text: obj.name,
-        style: TextStyle(
-          color: scene.settings.theme.scheme.onSurface,
-          fontSize: 12.0,
-          fontWeight: FontWeight.bold,
-          backgroundColor: scene.settings.backgroundColor.withOpacity(0.75),
-        ),
-      );
-      final textPainter = TextPainter(
-        text: textSpan,
-        textDirection: TextDirection.ltr,
-      )..layout();
+  void _drawPointLabel(
+    Canvas canvas,
+    CoordinateTransform transform,
+    PointObject obj,
+  ) {
+    if (obj.name.isEmpty) return;
+    final pos = transform.diskToScreen(obj.point);
+    final textSpan = TextSpan(
+      text: obj.name,
+      style: TextStyle(
+        color: scene.settings.theme.scheme.onSurface,
+        fontSize: 12.0,
+        fontWeight: FontWeight.bold,
+        backgroundColor: scene.settings.backgroundColor.withOpacity(0.75),
+      ),
+    );
+    final textPainter = TextPainter(
+      text: textSpan,
+      textDirection: TextDirection.ltr,
+    )..layout();
 
-      textPainter.paint(canvas, Offset(pos.dx + 8.0, pos.dy - 8.0));
-    }
+    textPainter.paint(canvas, Offset(pos.dx + 8.0, pos.dy - 8.0));
   }
 
   void _drawToolPreview(Canvas canvas, CoordinateTransform transform) {

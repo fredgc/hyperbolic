@@ -750,5 +750,528 @@
   "promptMeasureCoordY": "Select a point to extract its Y coordinate",
   "@promptMeasureCoordY": {
     "description": "Prompt for measuring Y coordinate of a point"
+  },
+  "toolSumNumbers": "Sum Numbers",
+  "@toolSumNumbers": {
+    "description": "Tool label for summing multiple numbers"
+  },
+  "promptSumNumbers": "Select numbers in the Parameters panel to sum",
+  "@promptSumNumbers": {
+    "description": "Prompt when no numbers are selected for summing"
+  },
+  "promptSumNumbersOne": "Select at least one more number to sum (1 selected)",
+  "@promptSumNumbersOne": {
+    "description": "Prompt when one number is selected for summing"
+  },
+  "promptSumNumbersReady": "Select more numbers or click Done ({count} selected)",
+  "@promptSumNumbersReady": {
+    "description": "Prompt when two or more numbers are selected for summing",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "toolFreeNumber": "Free Number",
+  "@toolFreeNumber": {
+    "description": "Tool label for adding free number parameters"
+  },
+  "toolReorderNumbers": "Reorder Numbers",
+  "@toolReorderNumbers": {
+    "description": "Tool label for reordering numbers in the Parameters panel"
+  },
+  "promptFreeNumber": "Click + at the bottom of the Parameters list to add a free number",
+  "@promptFreeNumber": {
+    "description": "Prompt when Free Number tool is active"
+  },
+  "promptReorderNumbers": "Drag the handle on any number in the Parameters panel to reorder",
+  "@promptReorderNumbers": {
+    "description": "Prompt when Reorder Numbers tool is active"
+  },
+  "helpMacros": "Macros & Scripts",
+  "@helpMacros": {
+    "description": "Help navigation item for Macros & Scripts"
+  },
+  "helpMacroLanguage": "Macro Language",
+  "@helpMacroLanguage": {
+    "description": "Help navigation item for Macro Language"
+  },
+  "helpMacroFunctions": "Macro Functions",
+  "@helpMacroFunctions": {
+    "description": "Help navigation item for Macro Functions Reference"
+  },
+  "macroHelpTooltip": "Macro Help",
+  "@macroHelpTooltip": {
+    "description": "Tooltip for the help button in Manage Macros dialog"
+  },
+  "helpRecentChanges": "Recent Changes",
+  "@helpRecentChanges": {
+    "description": "Help menu item for the Recent Changes page"
+  },
+  "objectsTitle": "Objects",
+  "@objectsTitle": {
+    "description": "Title and tooltip for the objects list dialog"
+  },
+  "noObjectsInScene": "No objects in scene.",
+  "@noObjectsInScene": {
+    "description": "Empty state message in the objects list dialog"
+  },
+  "unnamedObject": "(unnamed)",
+  "@unnamedObject": {
+    "description": "Placeholder name for an unnamed scene object"
+  },
+  "hideTooltip": "Hide",
+  "@hideTooltip": {
+    "description": "Tooltip to hide an object"
+  },
+  "showTooltip": "Show",
+  "@showTooltip": {
+    "description": "Tooltip to show a hidden object"
+  },
+  "useForNewObjects": "Use for new objects",
+  "@useForNewObjects": {
+    "description": "Checkbox label to apply color to newly created objects"
+  },
+  "manageMacrosMenuItem": "Manage Macros...",
+  "@manageMacrosMenuItem": {
+    "description": "Construct menu item to open the macro manager"
+  },
+  "recordMacroTutorialMenuItem": "Record Macro / Tutorial...",
+  "@recordMacroTutorialMenuItem": {
+    "description": "Construct menu item to start recording a macro or tutorial"
+  },
+  "switchToRadiansTooltip": "Switch to radians",
+  "@switchToRadiansTooltip": {
+    "description": "Tooltip to switch angle display unit to radians"
+  },
+  "switchToDegreesTooltip": "Switch to degrees",
+  "@switchToDegreesTooltip": {
+    "description": "Tooltip to switch angle display unit to degrees"
+  },
+  "limitsDialogTitle": "Limits: {name}",
+  "@limitsDialogTitle": {
+    "description": "Title of the number slider limits dialog",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "minLabel": "Min",
+  "@minLabel": {
+    "description": "Label for minimum value input"
+  },
+  "maxLabel": "Max",
+  "@maxLabel": {
+    "description": "Label for maximum value input"
+  },
+  "displayUnitLabel": "Display unit: ",
+  "@displayUnitLabel": {
+    "description": "Label before angle display unit chips"
+  },
+  "unitRad": "rad",
+  "@unitRad": {
+    "description": "Short label for radians unit"
+  },
+  "unitDeg": "deg (°)",
+  "@unitDeg": {
+    "description": "Short label for degrees unit"
+  },
+  "limitsValidationError": "Min must be a finite number less than Max.",
+  "@limitsValidationError": {
+    "description": "Validation error when min is not finite or not less than max"
+  },
+  "startRecordingBlankTitle": "Start Recording on Blank Scene",
+  "@startRecordingBlankTitle": {
+    "description": "Dialog title shown before clearing canvas for macro recording"
+  },
+  "startRecordingUnsavedMessage": "Recording starts on a blank canvas. Your current drawing has unsaved changes. Would you like to stash it (and restore it when recording ends), save it, or discard it?",
+  "@startRecordingUnsavedMessage": {
+    "description": "Dialog message when starting recording with unsaved changes"
+  },
+  "startRecordingSavedMessage": "Recording starts on a blank canvas. Would you like to stash your current drawing (and restore it when recording ends) or clear it?",
+  "@startRecordingSavedMessage": {
+    "description": "Dialog message when starting recording with a saved scene"
+  },
+  "clearAction": "Clear",
+  "@clearAction": {
+    "description": "Button label to clear the canvas"
+  },
+  "stashAction": "Stash",
+  "@stashAction": {
+    "description": "Button label to stash the current scene temporarily"
+  },
+  "recordCreateInputsTitle": "Record: Create Inputs",
+  "@recordCreateInputsTitle": {
+    "description": "Recorder card title during the input creation phase"
+  },
+  "recordingStepTitle": "Recording — Step {step}",
+  "@recordingStepTitle": {
+    "description": "Recorder card title during step recording",
+    "placeholders": {
+      "step": {
+        "type": "int"
+      }
+    }
+  },
+  "cancelRecordingTooltip": "Cancel Recording",
+  "@cancelRecordingTooltip": {
+    "description": "Tooltip for closing and cancelling macro recording"
+  },
+  "recordInputsInstructions": "Create the starting objects on the canvas (points, lines, circles, or numbers), then click Start Steps.",
+  "@recordInputsInstructions": {
+    "description": "Instructions in recorder card during input phase"
+  },
+  "noInputObjectsYet": "No input objects yet.",
+  "@noInputObjectsYet": {
+    "description": "Empty state text when no input objects have been created"
+  },
+  "recordStepsInstructions": "Perform constructions, hide, rename, or change colors. Click Next Step to group actions into separate tutorial steps.",
+  "@recordStepsInstructions": {
+    "description": "Instructions in recorder card during step recording phase"
+  },
+  "previousStepsRecorded": "{count, plural, =1{1 previous step recorded.} other{{count} previous steps recorded.}}",
+  "@previousStepsRecorded": {
+    "description": "Count of previously recorded steps",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noActionsInStepYet": "No actions in this step yet.",
+  "@noActionsInStepYet": {
+    "description": "Empty state text when no actions have been recorded in the current step"
+  },
+  "startStepsButton": "Start Steps",
+  "@startStepsButton": {
+    "description": "Button label to advance from input phase to step recording"
+  },
+  "nextStepButton": "Next Step",
+  "@nextStepButton": {
+    "description": "Button label to start a new tutorial step while recording"
+  },
+  "finishRecordingTitle": "Finish Recording",
+  "@finishRecordingTitle": {
+    "description": "Title of output picker dialog when finishing a recording"
+  },
+  "defaultCustomConstructionTitle": "Custom Construction",
+  "@defaultCustomConstructionTitle": {
+    "description": "Default title for a newly recorded macro or tutorial"
+  },
+  "descriptionOptionalLabel": "Description (optional)",
+  "@descriptionOptionalLabel": {
+    "description": "Input label for optional description field"
+  },
+  "macroOutputsHeading": "Macro Outputs ({count})",
+  "@macroOutputsHeading": {
+    "description": "Heading showing selected macro output count",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "macroOutputsHelp": "Selected objects stay visible when run as a macro; unselected intermediate objects are hidden.",
+  "@macroOutputsHelp": {
+    "description": "Helper text explaining macro output selection"
+  },
+  "noDerivedOutputsMessage": "No derived construction objects (will save as tutorial-only).",
+  "@noDerivedOutputsMessage": {
+    "description": "Message when a recorded script has no derived output objects"
+  },
+  "objectHiddenSuffix": "{name} (hidden)",
+  "@objectHiddenSuffix": {
+    "description": "Object name with hidden suffix",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "keepRecordingButton": "Keep Recording",
+  "@keepRecordingButton": {
+    "description": "Button to return to recording from output picker"
+  },
+  "editScriptButton": "Edit Script",
+  "@editScriptButton": {
+    "description": "Button to confirm outputs and open the script editor"
+  },
+  "objectKindPoint": "point",
+  "@objectKindPoint": {
+    "description": "Lowercase kind label for a point object"
+  },
+  "objectKindCircle": "circle",
+  "@objectKindCircle": {
+    "description": "Lowercase kind label for a circle object"
+  },
+  "objectKindNumber": "number",
+  "@objectKindNumber": {
+    "description": "Lowercase kind label for a number object"
+  },
+  "objectKindObject": "object",
+  "@objectKindObject": {
+    "description": "Lowercase fallback kind label for a generic object"
+  },
+  "manageMacrosTitle": "Manage Macros & Scripts",
+  "@manageMacrosTitle": {
+    "description": "Title of the macro editor and manager dialog"
+  },
+  "activeMacrosHeading": "Active Macros",
+  "@activeMacrosHeading": {
+    "description": "Heading for the active macros list pane"
+  },
+  "newMacroTooltip": "New Macro",
+  "@newMacroTooltip": {
+    "description": "Tooltip for creating a new macro"
+  },
+  "loadScriptTooltip": "Load Script...",
+  "@loadScriptTooltip": {
+    "description": "Tooltip for loading a macro or tutorial script"
+  },
+  "loadedAndCustomHeading": "Loaded & Custom",
+  "@loadedAndCustomHeading": {
+    "description": "Section header for loaded and user-defined macros"
+  },
+  "builtInLabel": "Built-in",
+  "@builtInLabel": {
+    "description": "Label indicating a built-in macro"
+  },
+  "removeMacroTooltip": "Remove macro",
+  "@removeMacroTooltip": {
+    "description": "Tooltip for removing a custom macro"
+  },
+  "loadEllipsis": "Load...",
+  "@loadEllipsis": {
+    "description": "Button label to load a script"
+  },
+  "saveAsEllipsis": "Save As...",
+  "@saveAsEllipsis": {
+    "description": "Button label to save a script with a new name or location"
+  },
+  "shareLinkButton": "Share Link",
+  "@shareLinkButton": {
+    "description": "Button label to copy a shareable link"
+  },
+  "recordEllipsis": "Record...",
+  "@recordEllipsis": {
+    "description": "Button label to start recording a macro"
+  },
+  "editingBuiltInNotice": "Editing a built-in script saves a custom copy.",
+  "@editingBuiltInNotice": {
+    "description": "Notice shown when editing a built-in macro"
+  },
+  "runAsTutorialButton": "Run as Tutorial",
+  "@runAsTutorialButton": {
+    "description": "Button label to run the current script as a tutorial"
+  },
+  "saveToolButton": "Save Tool",
+  "@saveToolButton": {
+    "description": "Button label to save the macro as a tool"
+  },
+  "saveAndRunToolButton": "Save & Run Tool",
+  "@saveAndRunToolButton": {
+    "description": "Button label to save and immediately activate the macro tool"
+  },
+  "defaultCustomScriptTitle": "Custom Script",
+  "@defaultCustomScriptTitle": {
+    "description": "Default title for an unnamed script"
+  },
+  "macroWarningMissing": "Warning: Required macro(s) not loaded: {names}. You can edit the script here, but load the required macro(s) before running.",
+  "@macroWarningMissing": {
+    "description": "Warning when script references unloaded macros",
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "macroErrorMissingForRun": "Cannot run \"{name}\": required macro(s) not loaded: {names}.",
+  "@macroErrorMissingForRun": {
+    "description": "Error when trying to run a macro with missing dependencies",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "macroSavedStatus": "Saved \"{name}\" to active macros.",
+  "@macroSavedStatus": {
+    "description": "Status message after saving a macro",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "macroRemovedStatus": "Removed \"{name}\" from active macros.",
+  "@macroRemovedStatus": {
+    "description": "Status message after removing a macro",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "macroErrorEmptyScript": "Script is empty.",
+  "@macroErrorEmptyScript": {
+    "description": "Error when attempting to run an empty script"
+  },
+  "macroErrorNoTutorialSteps": "Script must contain at least one ## step to run as a tutorial.",
+  "@macroErrorNoTutorialSteps": {
+    "description": "Error when script has no markdown step headings"
+  },
+  "tutorialErrorMissingForRun": "Cannot run tutorial \"{title}\": required macro(s) not loaded: {names}.",
+  "@tutorialErrorMissingForRun": {
+    "description": "Error when running a tutorial with missing macro dependencies",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "names": {
+        "type": "String"
+      }
+    }
+  },
+  "macroErrorLoadedEmpty": "Loaded script is empty.",
+  "@macroErrorLoadedEmpty": {
+    "description": "Error when a loaded script file is empty"
+  },
+  "macroStatusLoadedTutorial": "Loaded tutorial \"{title}\". Edit and use Run as Tutorial or Save As... to save/share.",
+  "@macroStatusLoadedTutorial": {
+    "description": "Status message after loading a tutorial-only script",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "macroStatusLoadedBuiltIn": "Loaded built-in \"{name}\". Edit and Save Tool or Save As... to keep your copy.",
+  "@macroStatusLoadedBuiltIn": {
+    "description": "Status message after loading a built-in macro",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "macroStatusLoadedCustom": "Loaded \"{name}\" and added to active macros.",
+  "@macroStatusLoadedCustom": {
+    "description": "Status message after loading a custom macro",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "macroStatusLoadedWithErrors": "Loaded script with validation errors.",
+  "@macroStatusLoadedWithErrors": {
+    "description": "Status message when a loaded script has validation errors"
+  },
+  "macroErrorLoadFailed": "Load error: {error}",
+  "@macroErrorLoadFailed": {
+    "description": "Error message when loading a script throws",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "macroErrorSaveEmpty": "Cannot save an empty script.",
+  "@macroErrorSaveEmpty": {
+    "description": "Error when trying to save an empty script"
+  },
+  "macroErrorSaveFailed": "Failed to save script.",
+  "@macroErrorSaveFailed": {
+    "description": "Error when saving a script returns false"
+  },
+  "macroStatusCopiedUrl": "Copied shareable URL for \"{title}\" to clipboard.",
+  "@macroStatusCopiedUrl": {
+    "description": "Status message after copying script URL",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "macroStatusCopiedClipboard": "Copied \"{title}\" to clipboard.",
+  "@macroStatusCopiedClipboard": {
+    "description": "Status message after copying script text to clipboard",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "macroStatusSavedLocal": "Saved \"{title}\" to local storage.",
+  "@macroStatusSavedLocal": {
+    "description": "Status message after saving script to local storage",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "macroStatusSavedDrive": "Saved \"{title}\" to Google Drive.",
+  "@macroStatusSavedDrive": {
+    "description": "Status message after saving script to Google Drive",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "macroStatusSavedGeneric": "Saved \"{title}\".",
+  "@macroStatusSavedGeneric": {
+    "description": "Generic status message after saving a script",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "macroErrorSaveFailedDetail": "Save error: {error}",
+  "@macroErrorSaveFailedDetail": {
+    "description": "Error message when saving a script throws",
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "macroErrorShareEmpty": "Cannot share an empty script.",
+  "@macroErrorShareEmpty": {
+    "description": "Error when attempting to share an empty script"
+  },
+  "macroStatusCopiedShareLink": "Copied shareable link for \"{title}\" to clipboard.",
+  "@macroStatusCopiedShareLink": {
+    "description": "Status message after copying a shareable script link",
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "poincareCanvasLabel": "Poincaré disk hyperbolic geometry canvas",
+  "@poincareCanvasLabel": {
+    "description": "Accessibility semantics label for the main drawing canvas"
+  },
+  "poincareCanvasValue": "{points, plural, =0{No points} =1{1 point} other{{points} points}}, {lines, plural, =0{no lines} =1{1 line} other{{lines} lines}}, {circles, plural, =0{no circles} =1{1 circle} other{{circles} circles}}",
+  "@poincareCanvasValue": {
+    "description": "Accessibility semantics value summarizing objects on the canvas",
+    "placeholders": {
+      "points": {
+        "type": "int"
+      },
+      "lines": {
+        "type": "int"
+      },
+      "circles": {
+        "type": "int"
+      }
+    }
   }
 }

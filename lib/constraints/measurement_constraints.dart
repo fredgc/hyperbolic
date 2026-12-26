@@ -164,3 +164,45 @@ class CoordinateMeasurementConstraint extends Constraint {
     coordinate: coordinate,
   );
 }
+
+/// Computes the sum of two or more Number objects into a target Number object.
+class SumConstraint extends Constraint {
+  SumConstraint({
+    required super.id,
+    required List<String> numberIds,
+    required String numberId,
+  }) : super(inputIds: List<String>.from(numberIds), outputIds: [numberId]);
+
+  @override
+  String get type => 'sum';
+
+  List<String> get numberIds => inputIds;
+  String get numberId => outputIds[0];
+
+  @override
+  void evaluate(ConstraintLookup lookup) {
+    final out = lookup.getNumber(numberId);
+    if (out == null) return;
+    double total = 0.0;
+    for (final inId in inputIds) {
+      final n = lookup.getNumber(inId);
+      if (n == null) return;
+      total += n.value;
+    }
+    out.value = total;
+  }
+
+  factory SumConstraint.fromJson(Map<String, dynamic> json) {
+    final inputs = List<String>.from(json['inputIds'] as List);
+    final outputs = List<String>.from(json['outputIds'] as List);
+    return SumConstraint(
+      id: json['id'] as String,
+      numberIds: inputs,
+      numberId: outputs[0],
+    );
+  }
+
+  @override
+  SumConstraint clone() =>
+      SumConstraint(id: id, numberIds: numberIds, numberId: numberId);
+}

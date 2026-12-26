@@ -581,4 +581,389 @@ class AppLocalizationsLt extends AppLocalizations {
 
   @override
   String get promptMeasureCoordY => 'Pasirinkite tašką Y koordinatei gauti';
+
+  @override
+  String get toolSumNumbers => 'Sumuoti skaičius';
+
+  @override
+  String get promptSumNumbers =>
+      'Pasirinkite skaičius parametrų skydelyje, kad juos susumuotumėte';
+
+  @override
+  String get promptSumNumbersOne =>
+      'Pasirinkite dar bent vieną skaičių (pasirinktas 1)';
+
+  @override
+  String promptSumNumbersReady(int count) {
+    return 'Pasirinkite daugiau skaičių arba spustelėkite Atlikta (pasirinkta: $count)';
+  }
+
+  @override
+  String get toolFreeNumber => 'Laisvas skaičius';
+
+  @override
+  String get toolReorderNumbers => 'Pertvarkyti skaičius';
+
+  @override
+  String get promptFreeNumber =>
+      'Spustelėkite + parametrų sąrašo apačioje, kad pridėtumėte laisvą skaičių';
+
+  @override
+  String get promptReorderNumbers =>
+      'Vilkite bet kurio skaičiaus rankenėlę parametrų skydelyje, kad pertvarkytumėte';
+
+  @override
+  String get helpMacros => 'Makrokomandos ir scenarijai';
+
+  @override
+  String get helpMacroLanguage => 'Makrokomandų kalba';
+
+  @override
+  String get helpMacroFunctions => 'Makrokomandų funkcijos';
+
+  @override
+  String get macroHelpTooltip => 'Makrokomandų žinynas';
+
+  @override
+  String get helpRecentChanges => 'Naujausi pakeitimai';
+
+  @override
+  String get objectsTitle => 'Objektai';
+
+  @override
+  String get noObjectsInScene => 'Scenoje nėra objektų.';
+
+  @override
+  String get unnamedObject => '(be pavadinimo)';
+
+  @override
+  String get hideTooltip => 'Slėpti';
+
+  @override
+  String get showTooltip => 'Rodyti';
+
+  @override
+  String get useForNewObjects => 'Naudoti naujiems objektams';
+
+  @override
+  String get manageMacrosMenuItem => 'Tvarkyti makrokomandas...';
+
+  @override
+  String get recordMacroTutorialMenuItem => 'Įrašyti makrokomandą / pamoką...';
+
+  @override
+  String get switchToRadiansTooltip => 'Perjungti į radianus';
+
+  @override
+  String get switchToDegreesTooltip => 'Perjungti į laipsnius';
+
+  @override
+  String limitsDialogTitle(String name) {
+    return 'Ribos: $name';
+  }
+
+  @override
+  String get minLabel => 'Min';
+
+  @override
+  String get maxLabel => 'Maks';
+
+  @override
+  String get displayUnitLabel => 'Rodomas vienetas: ';
+
+  @override
+  String get unitRad => 'rad';
+
+  @override
+  String get unitDeg => 'deg (°)';
+
+  @override
+  String get limitsValidationError =>
+      'Min turi būti baigtinis skaičius, mažesnis už Maks.';
+
+  @override
+  String get startRecordingBlankTitle => 'Pradėti įrašymą tuščioje scenoje';
+
+  @override
+  String get startRecordingUnsavedMessage =>
+      'Įrašymas pradedamas tuščioje drobėje. Dabartiniame brėžinyje yra neišsaugotų pakeitimų. Ar norite jį atidėti (ir atkurti baigus įrašymą), išsaugoti ar atmesti?';
+
+  @override
+  String get startRecordingSavedMessage =>
+      'Įrašymas pradedamas tuščioje drobėje. Ar norite atidėti dabartinį brėžinį (ir atkurti baigus įrašymą) ar jį išvalyti?';
+
+  @override
+  String get clearAction => 'Išvalyti';
+
+  @override
+  String get stashAction => 'Atidėti';
+
+  @override
+  String get recordCreateInputsTitle => 'Įrašymas: sukurti įvestis';
+
+  @override
+  String recordingStepTitle(int step) {
+    return 'Įrašymas — $step žingsnis';
+  }
+
+  @override
+  String get cancelRecordingTooltip => 'Atšaukti įrašymą';
+
+  @override
+  String get recordInputsInstructions =>
+      'Sukurkite pradinius objektus drobėje (taškus, tieses, apskritimus ar skaičius), tada spustelėkite Pradėti žingsnius.';
+
+  @override
+  String get noInputObjectsYet => 'Įvesties objektų dar nėra.';
+
+  @override
+  String get recordStepsInstructions =>
+      'Atlikite konstrukcijas, slėpkite, pervadinkite ar keiskite spalvas. Spustelėkite Kitas žingsnis, kad sugrupuotumėte veiksmus.';
+
+  @override
+  String previousStepsRecorded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Įrašyta ankstesnių žingsnių: $count.',
+      one: 'Įrašytas 1 ankstesnis žingsnis.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noActionsInStepYet => 'Šiame žingsnyje veiksmų dar nėra.';
+
+  @override
+  String get startStepsButton => 'Pradėti žingsnius';
+
+  @override
+  String get nextStepButton => 'Kitas žingsnis';
+
+  @override
+  String get finishRecordingTitle => 'Baigti įrašymą';
+
+  @override
+  String get defaultCustomConstructionTitle => 'Pasirinktinė konstrukcija';
+
+  @override
+  String get descriptionOptionalLabel => 'Aprašymas (nebūtina)';
+
+  @override
+  String macroOutputsHeading(int count) {
+    return 'Makrokomandos išvestys ($count)';
+  }
+
+  @override
+  String get macroOutputsHelp =>
+      'Pasirinkti objektai lieka matomi vykdant makrokomandą; nepasirinkti tarpiniai objektai paslepiami.';
+
+  @override
+  String get noDerivedOutputsMessage =>
+      'Nėra išvestinių konstrukcijos objektų (bus išsaugota tik kaip pamoka).';
+
+  @override
+  String objectHiddenSuffix(String name) {
+    return '$name (paslėptas)';
+  }
+
+  @override
+  String get keepRecordingButton => 'Tęsti įrašymą';
+
+  @override
+  String get editScriptButton => 'Redaguoti scenarijų';
+
+  @override
+  String get objectKindPoint => 'taškas';
+
+  @override
+  String get objectKindCircle => 'apskritimas';
+
+  @override
+  String get objectKindNumber => 'skaičius';
+
+  @override
+  String get objectKindObject => 'objektas';
+
+  @override
+  String get manageMacrosTitle => 'Tvarkyti makrokomandas ir scenarijus';
+
+  @override
+  String get activeMacrosHeading => 'Aktyvios makrokomandos';
+
+  @override
+  String get newMacroTooltip => 'Nauja makrokomanda';
+
+  @override
+  String get loadScriptTooltip => 'Įkelti scenarijų...';
+
+  @override
+  String get loadedAndCustomHeading => 'Įkeltos ir pasirinktinės';
+
+  @override
+  String get builtInLabel => 'Integruota';
+
+  @override
+  String get removeMacroTooltip => 'Pašalinti makrokomandą';
+
+  @override
+  String get loadEllipsis => 'Įkelti...';
+
+  @override
+  String get saveAsEllipsis => 'Išsaugoti kaip...';
+
+  @override
+  String get shareLinkButton => 'Bendrinti nuorodą';
+
+  @override
+  String get recordEllipsis => 'Įrašyti...';
+
+  @override
+  String get editingBuiltInNotice =>
+      'Redaguojant integruotą scenarijų išsaugoma pasirinktinė kopija.';
+
+  @override
+  String get runAsTutorialButton => 'Vykdyti kaip pamoką';
+
+  @override
+  String get saveToolButton => 'Išsaugoti įrankį';
+
+  @override
+  String get saveAndRunToolButton => 'Išsaugoti ir vykdyti';
+
+  @override
+  String get defaultCustomScriptTitle => 'Pasirinktinis scenarijus';
+
+  @override
+  String macroWarningMissing(String names) {
+    return 'Įspėjimas: neįkelta reikalinga makrokomanda(-os): $names. Galite redaguoti scenarijų čia, bet prieš vykdydami jas įkelkite.';
+  }
+
+  @override
+  String macroErrorMissingForRun(String name, String names) {
+    return 'Negalima vykdyti „$name“: neįkelta reikalinga makrokomanda(-os): $names.';
+  }
+
+  @override
+  String macroSavedStatus(String name) {
+    return '„$name“ išsaugota aktyviose makrokomandose.';
+  }
+
+  @override
+  String macroRemovedStatus(String name) {
+    return '„$name“ pašalinta iš aktyvių makrokomandų.';
+  }
+
+  @override
+  String get macroErrorEmptyScript => 'Scenarijus tuščias.';
+
+  @override
+  String get macroErrorNoTutorialSteps =>
+      'Norint vykdyti kaip pamoką, scenarijuje turi būti bent vienas ## žingsnis.';
+
+  @override
+  String tutorialErrorMissingForRun(String title, String names) {
+    return 'Negalima vykdyti pamokos „$title“: neįkelta reikalinga makrokomanda(-os): $names.';
+  }
+
+  @override
+  String get macroErrorLoadedEmpty => 'Įkeltas scenarijus tuščias.';
+
+  @override
+  String macroStatusLoadedTutorial(String title) {
+    return 'Įkelta pamoka „$title“. Redaguokite ir naudokite Vykdyti kaip pamoką arba Išsaugoti kaip....';
+  }
+
+  @override
+  String macroStatusLoadedBuiltIn(String name) {
+    return 'Įkelta integruota „$name“. Redaguokite ir naudokite Išsaugoti įrankį arba Išsaugoti kaip....';
+  }
+
+  @override
+  String macroStatusLoadedCustom(String name) {
+    return 'Įkelta „$name“ ir pridėta prie aktyvių makrokomandų.';
+  }
+
+  @override
+  String get macroStatusLoadedWithErrors =>
+      'Scenarijus įkeltas su tikrinimo klaidomis.';
+
+  @override
+  String macroErrorLoadFailed(String error) {
+    return 'Įkėlimo klaida: $error';
+  }
+
+  @override
+  String get macroErrorSaveEmpty => 'Negalima išsaugoti tuščio scenarijaus.';
+
+  @override
+  String get macroErrorSaveFailed => 'Nepavyko išsaugoti scenarijaus.';
+
+  @override
+  String macroStatusCopiedUrl(String title) {
+    return 'Bendrinama „$title“ nuoroda nukopijuota į iškarpinę.';
+  }
+
+  @override
+  String macroStatusCopiedClipboard(String title) {
+    return '„$title“ nukopijuota į iškarpinę.';
+  }
+
+  @override
+  String macroStatusSavedLocal(String title) {
+    return '„$title“ išsaugota vietinėje saugykloje.';
+  }
+
+  @override
+  String macroStatusSavedDrive(String title) {
+    return '„$title“ išsaugota „Google Drive“.';
+  }
+
+  @override
+  String macroStatusSavedGeneric(String title) {
+    return '„$title“ išsaugota.';
+  }
+
+  @override
+  String macroErrorSaveFailedDetail(String error) {
+    return 'Išsaugojimo klaida: $error';
+  }
+
+  @override
+  String get macroErrorShareEmpty => 'Negalima bendrinti tuščio scenarijaus.';
+
+  @override
+  String macroStatusCopiedShareLink(String title) {
+    return 'Bendrinama „$title“ nuoroda nukopijuota į iškarpinę.';
+  }
+
+  @override
+  String get poincareCanvasLabel =>
+      'Puankarė disko hiperbolinės geometrijos drobė';
+
+  @override
+  String poincareCanvasValue(int points, int lines, int circles) {
+    String _temp0 = intl.Intl.pluralLogic(
+      points,
+      locale: localeName,
+      other: 'taškų: $points',
+      one: '1 taškas',
+      zero: 'Nėra taškų',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      lines,
+      locale: localeName,
+      other: 'tiesių: $lines',
+      one: '1 tiesė',
+      zero: 'nėra tiesių',
+    );
+    String _temp2 = intl.Intl.pluralLogic(
+      circles,
+      locale: localeName,
+      other: 'apskritimų: $circles',
+      one: '1 apskritimas',
+      zero: 'nėra apskritimų',
+    );
+    return '$_temp0, $_temp1, $_temp2';
+  }
 }

@@ -6,6 +6,7 @@ import 'printer.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  PaintingBinding.instance.imageCache.maximumSizeBytes = 32 << 20;
   await LocaleController.initialize();
 
   Log.fullApp();

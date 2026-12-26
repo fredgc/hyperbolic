@@ -7,26 +7,129 @@ part 'transform.g.dart';
 /// A point in the Poincaré Disk model of hyperbolic geometry.
 ///
 /// The Poincaré Disk is defined as D = { z in C : |z| < 1 }.
-/// Hyperbolic points are represented as complex numbers z = x + iy with |z| < 1.
-@JsonSerializable()
+/// Away from the boundary, points are stored as Cartesian `(x, y)`.
+/// Near the boundary (`d = 1 - r < 1e-4`), points are stored as a unit
+/// direction `(unitX, unitY)` and boundary deficit `boundaryDeficit = 1 - r`
+/// (with `x = (1 - d) * unitX`, `y = (1 - d) * unitY`) to avoid catastrophic
+/// cancellation in `1 - |z|^2`.
 class HyperbolicPoint {
+  static const double nearBoundaryEnter = 1e-4;
+  static const double nearBoundaryExit = 2e-4;
+
   final double x;
   final double y;
+  final double? unitX;
+  final double? unitY;
+  final double? boundaryDeficit;
 
-  const HyperbolicPoint([this.x = 0.0, this.y = 0.0]);
+  const HyperbolicPoint([this.x = 0.0, this.y = 0.0])
+    : unitX = null,
+      unitY = null,
+      boundaryDeficit = null;
 
-  const HyperbolicPoint.origin() : x = 0.0, y = 0.0;
+  const HyperbolicPoint.origin()
+    : x = 0.0,
+      y = 0.0,
+      unitX = null,
+      unitY = null,
+      boundaryDeficit = null;
+
+  const HyperbolicPoint._near(
+    this.x,
+    this.y,
+    this.unitX,
+    this.unitY,
+    this.boundaryDeficit,
+  );
+
+  /// Creates a point from unit direction `(ux, uy)` and radial deficit
+  /// `d = 1 - r > 0`. Switches back to `(x, y)` when `d >= nearBoundaryExit`.
+  factory HyperbolicPoint.nearBoundary(double ux, double uy, double d) {
+    final double mag = math.sqrt(ux * ux + uy * uy);
+    final double nx = mag > 1e-15 ? ux / mag : 1.0;
+    final double ny = mag > 1e-15 ? uy / mag : 0.0;
+    final double safeD = d.clamp(1e-300, 1.0 - 1e-12);
+    final double r = 1.0 - safeD;
+    if (safeD >= nearBoundaryExit) {
+      return HyperbolicPoint(r * nx, r * ny);
+    }
+    return HyperbolicPoint._near(r * nx, r * ny, nx, ny, safeD);
+  }
+
+  /// Creates a point from Cartesian `(x, y)`, switching to near-boundary
+  /// representation if `1 - r < nearBoundaryEnter`.
+  factory HyperbolicPoint.fromDiskCoords(double x, double y) {
+    final double r = math.sqrt(x * x + y * y);
+    if (r > 0.0 && r < 1.0 && (1.0 - r) < nearBoundaryEnter) {
+      return HyperbolicPoint.nearBoundary(x / r, y / r, 1.0 - r);
+    }
+    return HyperbolicPoint(x, y);
+  }
 
   HyperbolicPoint.fromPolar(double r, double theta)
     : x = r * math.cos(theta),
-      y = r * math.sin(theta);
+      y = r * math.sin(theta),
+      unitX = (r > 0.0 && r < 1.0 && (1.0 - r) < nearBoundaryEnter)
+          ? math.cos(theta)
+          : null,
+      unitY = (r > 0.0 && r < 1.0 && (1.0 - r) < nearBoundaryEnter)
+          ? math.sin(theta)
+          : null,
+      boundaryDeficit = (r > 0.0 && r < 1.0 && (1.0 - r) < nearBoundaryEnter)
+          ? (1.0 - r)
+          : null;
 
-  HyperbolicPoint.fromOffset(Offset offset) : x = offset.dx, y = offset.dy;
+  HyperbolicPoint.fromOffset(Offset offset)
+    : x = offset.dx,
+      y = offset.dy,
+      unitX = null,
+      unitY = null,
+      boundaryDeficit = null;
 
-  factory HyperbolicPoint.fromJson(Map<String, dynamic> json) =>
-      _$HyperbolicPointFromJson(json);
+  factory HyperbolicPoint.fromJson(Map<String, dynamic> json) {
+    final d = (json['d'] as num?)?.toDouble();
+    final ux = (json['ux'] as num?)?.toDouble();
+    final uy = (json['uy'] as num?)?.toDouble();
+    if (d != null && ux != null && uy != null) {
+      return HyperbolicPoint.nearBoundary(ux, uy, d);
+    }
+    return HyperbolicPoint(
+      (json['x'] as num?)?.toDouble() ?? 0.0,
+      (json['y'] as num?)?.toDouble() ?? 0.0,
+    );
+  }
 
-  Map<String, dynamic> toJson() => _$HyperbolicPointToJson(this);
+  Map<String, dynamic> toJson() {
+    if (isNearBoundary) {
+      return <String, dynamic>{
+        'x': x,
+        'y': y,
+        'ux': unitX,
+        'uy': unitY,
+        'd': boundaryDeficit,
+      };
+    }
+    return <String, dynamic>{'x': x, 'y': y};
+  }
+
+  bool get isNearBoundary => boundaryDeficit != null;
+
+  /// Radial deficit `1 - |z|` (exact when [isNearBoundary] is true).
+  double get effectiveDeficit =>
+      boundaryDeficit ?? (1.0 - magnitude).clamp(0.0, 1.0);
+
+  /// Cancellation-free `1 - |z|^2`.
+  double get oneMinusMagSq => boundaryDeficit != null
+      ? boundaryDeficit! * (2.0 - boundaryDeficit!)
+      : 1.0 - magnitudeSquared;
+
+  /// Unit direction `(ux, uy)` away from the origin.
+  (double, double) get unitDirection {
+    if (unitX != null && unitY != null) return (unitX!, unitY!);
+    final double mag = magnitude;
+    if (mag < 1e-15) return (1.0, 0.0);
+    return (x / mag, y / mag);
+  }
 
   /// Magnitude squared |z|^2 = x^2 + y^2.
   double get magnitudeSquared => x * x + y * y;
@@ -38,13 +141,18 @@ class HyperbolicPoint {
   double get arg => math.atan2(y, x);
 
   /// Whether this point lies strictly inside the open unit disk.
-  bool get isInsideDisk => magnitudeSquared < 1.0;
+  bool get isInsideDisk =>
+      boundaryDeficit != null ? boundaryDeficit! > 0.0 : magnitudeSquared < 1.0;
 
   /// Whether this point lies inside the unit disk within numerical tolerance.
-  bool isValid({double eps = 1e-9}) => magnitudeSquared < (1.0 - eps);
+  bool isValid({double eps = 1e-9}) => boundaryDeficit != null
+      ? boundaryDeficit! > 0.0
+      : magnitudeSquared < (1.0 - eps);
 
   /// Complex conjugate bar(z) = x - iy.
-  HyperbolicPoint get conjugate => HyperbolicPoint(x, -y);
+  HyperbolicPoint get conjugate => isNearBoundary
+      ? HyperbolicPoint.nearBoundary(unitX!, -unitY!, boundaryDeficit!)
+      : HyperbolicPoint(x, -y);
 
   /// Converts this point to a Flutter [Offset].
   Offset toOffset() => Offset(x, y);
@@ -55,7 +163,9 @@ class HyperbolicPoint {
   HyperbolicPoint operator -(HyperbolicPoint other) =>
       HyperbolicPoint(x - other.x, y - other.y);
 
-  HyperbolicPoint operator -() => HyperbolicPoint(-x, -y);
+  HyperbolicPoint operator -() => isNearBoundary
+      ? HyperbolicPoint.nearBoundary(-unitX!, -unitY!, boundaryDeficit!)
+      : HyperbolicPoint(-x, -y);
 
   /// Scalar multiplication.
   HyperbolicPoint scale(double s) => HyperbolicPoint(x * s, y * s);
@@ -106,9 +216,39 @@ class HyperbolicPoint {
 
   /// Hyperbolic distance d(u, v) = 2 artanh(pseudoDistance).
   double hyperbolicDistance(HyperbolicPoint other) {
+    if (isNearBoundary || other.isNearBoundary) {
+      final double du = effectiveDeficit;
+      final double dv = other.effectiveDeficit;
+      if (du <= 0.0 || dv <= 0.0) return double.infinity;
+
+      final double rU = isNearBoundary ? (1.0 - du) : magnitude;
+      final double rV = other.isNearBoundary ? (1.0 - dv) : other.magnitude;
+      if (rU < 1e-12) {
+        return math.log((2.0 - dv) / dv);
+      }
+      if (rV < 1e-12) {
+        return math.log((2.0 - du) / du);
+      }
+
+      final (ux, uy) = unitDirection;
+      final (vx, vy) = other.unitDirection;
+      final double dux = ux - vx;
+      final double duy = uy - vy;
+      final double dirDiffSq = dux * dux + duy * duy;
+      final double dd = du - dv;
+      final double num = 2.0 * (dd * dd + (1.0 - du) * (1.0 - dv) * dirDiffSq);
+      final double den = du * (2.0 - du) * dv * (2.0 - dv);
+      if (den <= 0.0) return double.infinity;
+      final double w = num / den;
+      if (w <= 0.0) return 0.0;
+      if (w > 1e16) {
+        return math.log(2.0) + math.log(w);
+      }
+      return math.log(1.0 + w + math.sqrt(w * (w + 2.0)));
+    }
     final double t = pseudoDistance(other);
     if (t <= 0.0) return 0.0;
-    if (t >= 1.0 - 1e-15) return 36.0; // clamp near boundary (~infinity)
+    if (t >= 1.0 - 1e-15) return 36.0;
     // 2 artanh(t) = ln((1 + t) / (1 - t))
     return math.log((1.0 + t) / (1.0 - t));
   }
@@ -116,6 +256,10 @@ class HyperbolicPoint {
   /// Inverts this point across the unit circle: P' = P / |P|^2.
   /// Returns null if this point is the origin.
   HyperbolicPoint? invertAcrossUnitCircle() {
+    if (isNearBoundary) {
+      final double r = 1.0 - boundaryDeficit!;
+      return HyperbolicPoint(unitX! / r, unitY! / r);
+    }
     final double magSq = magnitudeSquared;
     if (magSq < 1e-12) return null;
     return HyperbolicPoint(x / magSq, y / magSq);
@@ -123,6 +267,7 @@ class HyperbolicPoint {
 
   /// Returns unit vector in the direction of this point.
   HyperbolicPoint normalized() {
+    if (isNearBoundary) return HyperbolicPoint(unitX!, unitY!);
     final double mag = magnitude;
     if (mag < 1e-12) return const HyperbolicPoint.origin();
     return HyperbolicPoint(x / mag, y / mag);
@@ -132,6 +277,13 @@ class HyperbolicPoint {
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
     if (other is! HyperbolicPoint) return false;
+    if (isNearBoundary && other.isNearBoundary) {
+      final d1 = boundaryDeficit!;
+      final d2 = other.boundaryDeficit!;
+      return (unitX! - other.unitX!).abs() < 1e-11 &&
+          (unitY! - other.unitY!).abs() < 1e-11 &&
+          (d1 - d2).abs() <= 1e-9 * math.max(d1, d2);
+    }
     return (x - other.x).abs() < 1e-11 && (y - other.y).abs() < 1e-11;
   }
 
@@ -584,12 +736,49 @@ class HyperbolicLine {
     final normal = HyperbolicPoint(-tangent.y, tangent.x);
     // lambda = (1 - |p|^2) / (2 * (p . normal))
     final double pDotN = p.dot(normal);
-    final double lambda = (1.0 - p.magnitudeSquared) / (2.0 * pDotN);
+    final double lambda = p.oneMinusMagSq / (2.0 * pDotN);
     final center = p + normal.scale(lambda);
     final double radius = lambda.abs();
 
     final (ideal1, ideal2, start, sweep) = _arcParameters(center, radius);
 
+    return HyperbolicLine._circle(
+      idealPoint1: ideal1,
+      idealPoint2: ideal2,
+      euclideanCenter: center,
+      euclideanRadius: radius,
+      startAngle: start,
+      sweepAngle: sweep,
+    );
+  }
+
+  /// Constructs the unique geodesic through interior point [p] asymptotic to
+  /// boundary ideal point [ideal] (|ideal| == 1).
+  factory HyperbolicLine.fromPointAndIdeal(
+    HyperbolicPoint p,
+    HyperbolicPoint ideal,
+  ) {
+    final u = ideal.normalized();
+    final double det = u.x * p.y - u.y * p.x;
+    if (det.abs() < 1e-11 || p.magnitudeSquared < 1e-12) {
+      final double angle = math.atan2(u.y, u.x);
+      return HyperbolicLine._diameter(
+        idealPoint1: u,
+        idealPoint2: -u,
+        diameterAngle: angle,
+        direction: u,
+      );
+    }
+
+    // Center C satisfies C . u = 1 and C . p = (|p|^2 + 1) / 2.
+    final double b2 = 0.5 * (p.magnitudeSquared + 1.0);
+    final double cx = (p.y - b2 * u.y) / det;
+    final double cy = (u.x * b2 - p.x) / det;
+    final center = HyperbolicPoint(cx, cy);
+    final double rSq = center.magnitudeSquared - 1.0;
+    final double radius = rSq > 0.0 ? math.sqrt(rSq) : 0.0;
+
+    final (ideal1, ideal2, start, sweep) = _arcParameters(center, radius);
     return HyperbolicLine._circle(
       idealPoint1: ideal1,
       idealPoint2: ideal2,
@@ -728,6 +917,92 @@ class HyperbolicLine {
     return HyperbolicLine.fromPointAndAngle(foot, angle);
   }
 
+  /// Constructs the unique common perpendicular geodesic to two ultraparallel
+  /// lines [l1] and [l2], or returns null if they intersect or are limiting
+  /// parallel.
+  static HyperbolicLine? commonPerpendicular(
+    HyperbolicLine l1,
+    HyperbolicLine l2,
+  ) {
+    if (l1.isDiameter && l2.isDiameter) {
+      // Distinct diameters intersect at the origin; identical diameters coincide.
+      return null;
+    }
+
+    if (l1.isDiameter || l2.isDiameter) {
+      final diameter = l1.isDiameter ? l1 : l2;
+      final circle = l1.isDiameter ? l2 : l1;
+      final v = diameter.direction;
+      final c2 = circle.euclideanCenter;
+      final double vDotC2 = v.dot(c2);
+      // Ultraparallel iff |v . c2| < 1.
+      if (vDotC2.abs() >= 1.0 - 1e-11) return null;
+
+      if (vDotC2.abs() < 1e-12) {
+        final dir = c2.normalized();
+        return HyperbolicLine._diameter(
+          idealPoint1: dir,
+          idealPoint2: -dir,
+          diameterAngle: math.atan2(dir.y, dir.x),
+          direction: dir,
+        );
+      }
+
+      final double t = 1.0 / vDotC2;
+      final center = v.scale(t);
+      final double radius = math.sqrt(t * t - 1.0);
+      final (ideal1, ideal2, start, sweep) = _arcParameters(center, radius);
+      return HyperbolicLine._circle(
+        idealPoint1: ideal1,
+        idealPoint2: ideal2,
+        euclideanCenter: center,
+        euclideanRadius: radius,
+        startAngle: start,
+        sweepAngle: sweep,
+      );
+    }
+
+    // Both are circular arcs with centers c1, c2 and radii r1, r2.
+    final c1 = l1.euclideanCenter;
+    final c2 = l2.euclideanCenter;
+    final double det = c1.cross(c2);
+    if (det.abs() < 1e-11) {
+      // Centers collinear with origin: ultraparallel iff circles are disjoint
+      // (distance between centers > r1 + r2).
+      final double dist = c1.euclideanDistance(c2);
+      if (dist <= l1.euclideanRadius + l2.euclideanRadius + 1e-11) {
+        return null;
+      }
+      final dir = c1.normalized();
+      return HyperbolicLine._diameter(
+        idealPoint1: dir,
+        idealPoint2: -dir,
+        diameterAngle: math.atan2(dir.y, dir.x),
+        direction: dir,
+      );
+    }
+
+    // Solve C . c1 = 1 and C . c2 = 1.
+    final double cx = (c2.y - c1.y) / det;
+    final double cy = (c1.x - c2.x) / det;
+    final center = HyperbolicPoint(cx, cy);
+    final double rSq = center.magnitudeSquared - 1.0;
+    if (rSq <= 1e-11) {
+      // Lines intersect (rSq < 0) or are limiting parallel (rSq == 0).
+      return null;
+    }
+    final double radius = math.sqrt(rSq);
+    final (ideal1, ideal2, start, sweep) = _arcParameters(center, radius);
+    return HyperbolicLine._circle(
+      idealPoint1: ideal1,
+      idealPoint2: ideal2,
+      euclideanCenter: center,
+      euclideanRadius: radius,
+      startAngle: start,
+      sweepAngle: sweep,
+    );
+  }
+
   @override
   String toString() => isDiameter
       ? 'HyperbolicLine.diameter(angle: ${diameterAngle.toStringAsFixed(4)})'
@@ -820,7 +1095,7 @@ List<HyperbolicPoint> intersectLineLine(HyperbolicLine l1, HyperbolicLine l2) {
 
     // Quadratic: t^2 - 2 (v . c) t + 1 = 0
     final double disc = vDotC * vDotC - 1.0;
-    if (disc <= 0.0) return const [];
+    if (disc <= 1e-12) return const [];
 
     final double sqrtDisc = math.sqrt(disc);
     final double sign = vDotC >= 0 ? 1.0 : -1.0;
@@ -833,7 +1108,15 @@ List<HyperbolicPoint> intersectLineLine(HyperbolicLine l1, HyperbolicLine l2) {
     return const [];
   }
 
-  // Case 3: Both are circles
+  // Case 3: Both are circles. Two geodesics orthogonal to the unit circle
+  // cannot be tangent inside D; tangency occurs only on the ideal boundary
+  // (limiting parallels), so exclude tangent / boundary-only intersections.
+  final double d = l1.euclideanCenter.euclideanDistance(l2.euclideanCenter);
+  final double rSum = l1.euclideanRadius + l2.euclideanRadius;
+  final double rDiff = (l1.euclideanRadius - l2.euclideanRadius).abs();
+  if (d < 1e-12 || d >= rSum - 1e-11 || d <= rDiff + 1e-11) {
+    return const [];
+  }
   return _intersectCirclesInsideDisk(
     l1.euclideanCenter,
     l1.euclideanRadius,

@@ -10,7 +10,7 @@ title: Privacy Policy
 
 The **Hyperbolic Drawing Tool** ("the App") is an interactive educational
 application designed to construct and explore geometric diagrams within the
-Poincarédisk model of hyperbolic geometry. We adhere to strict **Privacy by
+Poincaré disk model of hyperbolic geometry. We adhere to strict **Privacy by
 Design**: we do not collect personal information, we do not require account
 registration to use the tool, we do not track you across websites, and we do
 not sell or monetize user data.
@@ -102,5 +102,6 @@ questions or feedback regarding this Privacy Policy:
 
 * **Visit GC House:** [www.gchouse.org][gchouse]
 
-[gchouse]: https://www.gchouse.org [issues]:
-https://github.com/fredgc/hyperbolic/issues
+[gchouse]: https://www.gchouse.org
+
+[issues]: https://github.com/fredgc/hyperbolic/issues

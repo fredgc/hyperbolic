@@ -557,4 +557,355 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get promptMeasureCoordY => '选择一个点以提取其 Y 坐标';
+
+  @override
+  String get toolSumNumbers => '数字求和';
+
+  @override
+  String get promptSumNumbers => '在参数面板中选择要求和的数字';
+
+  @override
+  String get promptSumNumbersOne => '请至少再选择一个数字求和（已选 1 个）';
+
+  @override
+  String promptSumNumbersReady(int count) {
+    return '继续选择更多数字或点击完成（已选 $count 个）';
+  }
+
+  @override
+  String get toolFreeNumber => '自由数字';
+
+  @override
+  String get toolReorderNumbers => '重新排序数字';
+
+  @override
+  String get promptFreeNumber => '点击参数列表底部的 + 添加自由数字';
+
+  @override
+  String get promptReorderNumbers => '拖动参数面板中任意数字的拖动手柄以重新排序';
+
+  @override
+  String get helpMacros => '宏与脚本';
+
+  @override
+  String get helpMacroLanguage => '宏语言';
+
+  @override
+  String get helpMacroFunctions => '宏函数参考';
+
+  @override
+  String get macroHelpTooltip => '宏帮助';
+
+  @override
+  String get helpRecentChanges => '最近更新';
+
+  @override
+  String get objectsTitle => '对象';
+
+  @override
+  String get noObjectsInScene => '场景中没有对象。';
+
+  @override
+  String get unnamedObject => '（未命名）';
+
+  @override
+  String get hideTooltip => '隐藏';
+
+  @override
+  String get showTooltip => '显示';
+
+  @override
+  String get useForNewObjects => '用于新对象';
+
+  @override
+  String get manageMacrosMenuItem => '管理宏...';
+
+  @override
+  String get recordMacroTutorialMenuItem => '录制宏 / 教程...';
+
+  @override
+  String get switchToRadiansTooltip => '切换为弧度';
+
+  @override
+  String get switchToDegreesTooltip => '切换为角度';
+
+  @override
+  String limitsDialogTitle(String name) {
+    return '范围：$name';
+  }
+
+  @override
+  String get minLabel => '最小值';
+
+  @override
+  String get maxLabel => '最大值';
+
+  @override
+  String get displayUnitLabel => '显示单位：';
+
+  @override
+  String get unitRad => 'rad';
+
+  @override
+  String get unitDeg => 'deg (°)';
+
+  @override
+  String get limitsValidationError => '最小值必须是小于最大值的有限数。';
+
+  @override
+  String get startRecordingBlankTitle => '在空白场景上开始录制';
+
+  @override
+  String get startRecordingUnsavedMessage =>
+      '录制从空白画布开始。当前绘图有未保存的更改。要暂存（录制结束后恢复）、保存还是放弃？';
+
+  @override
+  String get startRecordingSavedMessage => '录制从空白画布开始。要暂存当前绘图（录制结束后恢复）还是清空？';
+
+  @override
+  String get clearAction => '清空';
+
+  @override
+  String get stashAction => '暂存';
+
+  @override
+  String get recordCreateInputsTitle => '录制：创建输入';
+
+  @override
+  String recordingStepTitle(int step) {
+    return '录制中 — 步骤 $step';
+  }
+
+  @override
+  String get cancelRecordingTooltip => '取消录制';
+
+  @override
+  String get recordInputsInstructions => '在画布上创建起始对象（点、直线、圆或数字），然后点击“开始步骤”。';
+
+  @override
+  String get noInputObjectsYet => '尚无输入对象。';
+
+  @override
+  String get recordStepsInstructions =>
+      '执行作图、隐藏、重命名或更改颜色。点击“下一步”将操作分组为独立的教程步骤。';
+
+  @override
+  String previousStepsRecorded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已录制 $count 个先前步骤。',
+      one: '已录制 1 个先前步骤。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noActionsInStepYet => '此步骤中尚无操作。';
+
+  @override
+  String get startStepsButton => '开始步骤';
+
+  @override
+  String get nextStepButton => '下一步';
+
+  @override
+  String get finishRecordingTitle => '完成录制';
+
+  @override
+  String get defaultCustomConstructionTitle => '自定义作图';
+
+  @override
+  String get descriptionOptionalLabel => '描述（可选）';
+
+  @override
+  String macroOutputsHeading(int count) {
+    return '宏输出 ($count)';
+  }
+
+  @override
+  String get macroOutputsHelp => '选中的对象在作为宏运行时保持可见；未选中的中间对象将被隐藏。';
+
+  @override
+  String get noDerivedOutputsMessage => '无派生作图对象（将仅保存为教程）。';
+
+  @override
+  String objectHiddenSuffix(String name) {
+    return '$name（已隐藏）';
+  }
+
+  @override
+  String get keepRecordingButton => '继续录制';
+
+  @override
+  String get editScriptButton => '编辑脚本';
+
+  @override
+  String get objectKindPoint => '点';
+
+  @override
+  String get objectKindCircle => '圆';
+
+  @override
+  String get objectKindNumber => '数字';
+
+  @override
+  String get objectKindObject => '对象';
+
+  @override
+  String get manageMacrosTitle => '管理宏与脚本';
+
+  @override
+  String get activeMacrosHeading => '已启用宏';
+
+  @override
+  String get newMacroTooltip => '新建宏';
+
+  @override
+  String get loadScriptTooltip => '加载脚本...';
+
+  @override
+  String get loadedAndCustomHeading => '已加载与自定义';
+
+  @override
+  String get builtInLabel => '内置';
+
+  @override
+  String get removeMacroTooltip => '移除宏';
+
+  @override
+  String get loadEllipsis => '加载...';
+
+  @override
+  String get saveAsEllipsis => '另存为...';
+
+  @override
+  String get shareLinkButton => '分享链接';
+
+  @override
+  String get recordEllipsis => '录制...';
+
+  @override
+  String get editingBuiltInNotice => '编辑内置脚本将保存为自定义副本。';
+
+  @override
+  String get runAsTutorialButton => '作为教程运行';
+
+  @override
+  String get saveToolButton => '保存工具';
+
+  @override
+  String get saveAndRunToolButton => '保存并运行工具';
+
+  @override
+  String get defaultCustomScriptTitle => '自定义脚本';
+
+  @override
+  String macroWarningMissing(String names) {
+    return '警告：未加载所需的宏：$names。您可以在此处编辑脚本，但运行前请先加载所需的宏。';
+  }
+
+  @override
+  String macroErrorMissingForRun(String name, String names) {
+    return '无法运行“$name”：未加载所需的宏：$names。';
+  }
+
+  @override
+  String macroSavedStatus(String name) {
+    return '已将“$name”保存到已启用宏。';
+  }
+
+  @override
+  String macroRemovedStatus(String name) {
+    return '已从已启用宏中移除“$name”。';
+  }
+
+  @override
+  String get macroErrorEmptyScript => '脚本为空。';
+
+  @override
+  String get macroErrorNoTutorialSteps => '脚本必须包含至少一个 ## 步骤才能作为教程运行。';
+
+  @override
+  String tutorialErrorMissingForRun(String title, String names) {
+    return '无法运行教程“$title”：未加载所需的宏：$names。';
+  }
+
+  @override
+  String get macroErrorLoadedEmpty => '加载的脚本为空。';
+
+  @override
+  String macroStatusLoadedTutorial(String title) {
+    return '已加载教程“$title”。编辑后使用“作为教程运行”或“另存为...”保存/分享。';
+  }
+
+  @override
+  String macroStatusLoadedBuiltIn(String name) {
+    return '已加载内置宏“$name”。编辑后使用“保存工具”或“另存为...”保留副本。';
+  }
+
+  @override
+  String macroStatusLoadedCustom(String name) {
+    return '已加载“$name”并添加到已启用宏。';
+  }
+
+  @override
+  String get macroStatusLoadedWithErrors => '脚本已加载，但存在验证错误。';
+
+  @override
+  String macroErrorLoadFailed(String error) {
+    return '加载错误：$error';
+  }
+
+  @override
+  String get macroErrorSaveEmpty => '无法保存空脚本。';
+
+  @override
+  String get macroErrorSaveFailed => '保存脚本失败。';
+
+  @override
+  String macroStatusCopiedUrl(String title) {
+    return '已将“$title”的可分享 URL 复制到剪贴板。';
+  }
+
+  @override
+  String macroStatusCopiedClipboard(String title) {
+    return '已将“$title”复制到剪贴板。';
+  }
+
+  @override
+  String macroStatusSavedLocal(String title) {
+    return '已将“$title”保存到本地存储。';
+  }
+
+  @override
+  String macroStatusSavedDrive(String title) {
+    return '已将“$title”保存到 Google 云端硬盘。';
+  }
+
+  @override
+  String macroStatusSavedGeneric(String title) {
+    return '已保存“$title”。';
+  }
+
+  @override
+  String macroErrorSaveFailedDetail(String error) {
+    return '保存错误：$error';
+  }
+
+  @override
+  String get macroErrorShareEmpty => '无法分享空脚本。';
+
+  @override
+  String macroStatusCopiedShareLink(String title) {
+    return '已将“$title”的可分享链接复制到剪贴板。';
+  }
+
+  @override
+  String get poincareCanvasLabel => '庞加莱圆盘双曲几何画布';
+
+  @override
+  String poincareCanvasValue(int points, int lines, int circles) {
+    return '$points 个点，$lines 条直线，$circles 个圆';
+  }
 }

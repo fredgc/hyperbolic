@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Funções de Macros</title>
+  <style>
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <link rel="stylesheet" href="css/doc_style.css" />
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">Funções de Macros</h1>
+</header>
+<p>Esta página lista todas as 20 funções integradas disponíveis na
+linguagem de macros.</p>
+<h2 id="retas-segmentos-e-semirretas">1. Retas, segmentos e
+semirretas</h2>
+<table>
+<colgroup>
+<col style="width: 11%" />
+<col style="width: 36%" />
+<col style="width: 8%" />
+<col style="width: 43%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Função</th>
+<th>Parâmetros (apelidos)</th>
+<th>Retorna</th>
+<th>Descrição</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>line</code></td>
+<td><code>p1</code> (<code>from</code>), <code>p2</code>
+(<code>to</code>)</td>
+<td>1 reta</td>
+<td>Reta geodésica por p1 e p2</td>
+</tr>
+<tr class="even">
+<td><code>segment</code></td>
+<td><code>p1</code> (<code>from</code>), <code>p2</code>
+(<code>to</code>)</td>
+<td>1 reta</td>
+<td>Segmento geodésico entre p1 e p2</td>
+</tr>
+<tr class="odd">
+<td><code>ray</code></td>
+<td><code>p1</code> (<code>from</code>), <code>p2</code>
+(<code>to</code>)</td>
+<td>1 reta</td>
+<td>Semirreta de p1 por p2</td>
+</tr>
+</tbody>
+</table>
+<h2 id="círculos-e-compasso">2. Círculos e compasso</h2>
+<table>
+<colgroup>
+<col style="width: 15%" />
+<col style="width: 35%" />
+<col style="width: 9%" />
+<col style="width: 40%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Função</th>
+<th>Parâmetros (apelidos)</th>
+<th>Retorna</th>
+<th>Descrição</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>circle</code></td>
+<td><code>center</code> (<code>c</code>), <code>point</code>
+(<code>p</code>)</td>
+<td>1 círculo</td>
+<td>Círculo em <code>center</code> por <code>point</code></td>
+</tr>
+<tr class="even">
+<td><code>circle_radius</code></td>
+<td><code>center</code> (<code>c</code>), <code>radius</code>
+(<code>r</code>)</td>
+<td>1 círculo</td>
+<td>Círculo em <code>center</code> com raio <code>radius</code></td>
+</tr>
+<tr class="odd">
+<td><code>compass</code></td>
+<td><code>center</code> (<code>c</code>), <code>p1</code>,
+<code>p2</code></td>
+<td>1 círculo</td>
+<td>Círculo com raio <code>d(p1,p2)</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="interseções-e-objetos-livres">3. Interseções e objetos
+livres</h2>
+<table>
+<colgroup>
+<col style="width: 13%" />
+<col style="width: 43%" />
+<col style="width: 11%" />
+<col style="width: 31%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Função</th>
+<th>Parâmetros (apelidos)</th>
+<th>Retorna</th>
+<th>Descrição</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>intersection</code></td>
+<td><code>obj1</code> (<code>curve1</code>, <code>c1</code>),
+<code>obj2</code> (<code>curve2</code>, <code>c2</code>)</td>
+<td>1–2 pontos</td>
+<td>Interseção(ões) de duas curvas</td>
+</tr>
+<tr class="even">
+<td><code>point</code></td>
+<td><code>x</code>, <code>y</code>, opcional <code>name</code></td>
+<td>1 ponto</td>
+<td>Ponto livre em <code>(x, y)</code></td>
+</tr>
+<tr class="odd">
+<td><code>number</code></td>
+<td><code>value</code>, opcional <code>name</code></td>
+<td>1 número</td>
+<td>Parâmetro escalar livre (<code>1.0</code>)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="construções-compostas">4. Construções compostas</h2>
+<table>
+<colgroup>
+<col style="width: 22%" />
+<col style="width: 35%" />
+<col style="width: 11%" />
+<col style="width: 31%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Função</th>
+<th>Parâmetros (apelidos)</th>
+<th>Retorna</th>
+<th>Descrição</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>midpoint</code></td>
+<td><code>p1</code>, <code>p2</code></td>
+<td>1 ponto</td>
+<td>Ponto médio hiperbólico</td>
+</tr>
+<tr class="even">
+<td><code>perpendicular</code></td>
+<td><code>line</code> (<code>base</code>), <code>point</code>
+(<code>p1</code>, <code>p</code>)</td>
+<td>1 reta</td>
+<td>Perpendicular a <code>line</code> por <code>point</code></td>
+</tr>
+<tr class="odd">
+<td><code>perpendicular_bisector</code></td>
+<td><code>p1</code>, <code>p2</code></td>
+<td>1 reta</td>
+<td>Mediatriz de <code>p1</code> e <code>p2</code></td>
+</tr>
+<tr class="even">
+<td><code>angle_bisector</code></td>
+<td><code>p1</code>, <code>vertex</code> (<code>v</code>),
+<code>p2</code></td>
+<td>1 semirreta</td>
+<td>Bissetriz do ângulo</td>
+</tr>
+<tr class="odd">
+<td><code>equilateral_triangle</code></td>
+<td><code>p1</code>, <code>p2</code></td>
+<td>1 ponto</td>
+<td>3º vértice do triângulo equilátero</td>
+</tr>
+<tr class="even">
+<td><code>limiting_parallel</code></td>
+<td><code>line</code> (<code>base</code>), <code>point</code>
+(<code>p</code>)</td>
+<td>1–2 retas</td>
+<td>Paralela(s) limite</td>
+</tr>
+<tr class="odd">
+<td><code>common_perpendicular</code></td>
+<td><code>line1</code> (<code>l1</code>), <code>line2</code>
+(<code>l2</code>)</td>
+<td>1 reta</td>
+<td>Perpendicular comum</td>
+</tr>
+<tr class="even">
+<td><code>saccheri_summit</code></td>
+<td><code>p1</code> (<code>a</code>), <code>p2</code> (<code>b</code>),
+<code>height</code> (<code>h</code>)</td>
+<td>1–2 pontos</td>
+<td>Vértices superiores do quadrilátero</td>
+</tr>
+</tbody>
+</table>
+<h2 id="medidas-e-aritmética">5. Medidas e aritmética</h2>
+<table>
+<colgroup>
+<col style="width: 13%" />
+<col style="width: 38%" />
+<col style="width: 10%" />
+<col style="width: 37%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Função</th>
+<th>Parâmetros (apelidos)</th>
+<th>Retorna</th>
+<th>Descrição</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>distance</code></td>
+<td><code>p1</code>, <code>p2</code></td>
+<td>1 número</td>
+<td>Distância hiperbólica</td>
+</tr>
+<tr class="even">
+<td><code>angle</code></td>
+<td><code>p1</code>, <code>vertex</code> (<code>v</code>),
+<code>p2</code></td>
+<td>1 número</td>
+<td>Ângulo conforme em graus</td>
+</tr>
+<tr class="odd">
+<td><code>sum</code></td>
+<td><code>$n1, $n2, ...</code></td>
+<td>1 número</td>
+<td>Soma de dois ou mais números</td>
+</tr>
+</tbody>
+</table>
+<h2 id="chamar-outras-macros">6. Chamar outras macros</h2>
+<table>
+<colgroup>
+<col style="width: 7%" />
+<col style="width: 42%" />
+<col style="width: 18%" />
+<col style="width: 31%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Função</th>
+<th>Parâmetros</th>
+<th>Retorna</th>
+<th>Descrição</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>macro</code></td>
+<td><code>"Macro Name"</code>, <code>$arg1</code>, <code>$arg2</code>,
+…</td>
+<td>Saídas da macro</td>
+<td>Executa uma macro carregada</td>
+</tr>
+</tbody>
+</table>
+<p>Voltar para <a href="macros.html">Macros e Scripts</a> ou <a
+href="macro_language.html">Linguagem de Macros</a>.</p>
+</body>
+</html>

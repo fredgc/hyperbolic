@@ -35,6 +35,7 @@ class _SplashWidgetState extends State<SplashWidget> {
     _fileListener = widget.fileManager.statusStream().listen((_) {
       if (mounted) setState(() {});
     });
+    widget.fileManager.activeTutorial.addListener(_onTutorialChanged);
     _driveListener = widget.fileManager.driveAccess.statusStream().listen((
       status,
     ) {
@@ -49,10 +50,15 @@ class _SplashWidgetState extends State<SplashWidget> {
     });
   }
 
+  void _onTutorialChanged() {
+    if (mounted) setState(() {});
+  }
+
   @override
   void dispose() {
     _settingsListener.cancel();
     _fileListener.cancel();
+    widget.fileManager.activeTutorial.removeListener(_onTutorialChanged);
     _driveListener.cancel();
     super.dispose();
   }

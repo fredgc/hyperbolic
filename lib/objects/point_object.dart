@@ -9,7 +9,7 @@ class PointObject extends SceneObject {
     required super.id,
     required super.name,
     this.point = const HyperbolicPoint.origin(),
-    super.color = 0xFF5C6BC0, // Indigo accent
+    super.color = 2,
     super.visible = true,
     super.locked = false,
     super.constraintId,
@@ -32,7 +32,7 @@ class PointObject extends SceneObject {
       point: json['point'] != null
           ? HyperbolicPoint.fromJson(json['point'] as Map<String, dynamic>)
           : const HyperbolicPoint.origin(),
-      color: (json['color'] as num?)?.toInt() ?? 0xFF5C6BC0,
+      color: SceneObject.parseColorIndex(json['color'], defaultIndex: 2),
       visible: json['visible'] as bool? ?? true,
       locked: json['locked'] as bool? ?? false,
       constraintId: json['constraintId'] as String?,

@@ -10,6 +10,7 @@ import 'color.dart';
 import 'l10n/l10n_extension.dart';
 import 'navigation.dart';
 import 'printer.dart';
+import 'script/macro.dart';
 import 'js_stub.dart' if (dart.library.html) 'js_interface.dart';
 
 enum SettingsStatus { notInitialized, initialized }
@@ -188,6 +189,89 @@ class SavableInt extends Savable<int> {
   }
 }
 
+class SavableString extends Savable<String> {
+  TextEditingController? _controller;
+  final Key? fieldKey;
+  final Key? saveButtonKey;
+  final Future<void> Function()? onQuickSave;
+  final double width;
+
+  SavableString(
+    super.name,
+    super.description,
+    super.value, {
+    super.tip = "",
+    super.debugOnly = false,
+    this.fieldKey,
+    this.saveButtonKey,
+    this.onQuickSave,
+    this.width = 140,
+  });
+
+  void setValue(String newValue) {
+    value = newValue;
+    if (_controller != null && _controller!.text != newValue) {
+      _controller!.text = newValue;
+    }
+  }
+
+  @override
+  void load(SharedPreferencesWithCache prefs) {
+    value = prefs.getString(name) ?? value;
+  }
+
+  @override
+  void save(SharedPreferencesWithCache prefs) {
+    if (_controller != null) {
+      value = _controller!.text;
+    }
+    prefs.setString(name, value);
+  }
+
+  @override
+  List<Widget?> build(BuildContext context, VoidCallback rebuild) {
+    _controller ??= TextEditingController(text: value);
+    if (_controller!.text != value) {
+      _controller!.text = value;
+    }
+    return [
+      Row(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Flexible(child: Text("$description: ")),
+          SizedBox(
+            width: width,
+            child: TextField(
+              key: fieldKey,
+              controller: _controller,
+              decoration: InputDecoration(hintText: tip),
+              onChanged: (text) => value = text,
+            ),
+          ),
+          if (onQuickSave != null) ...[
+            const SizedBox(width: 8),
+            ElevatedButton(
+              key: saveButtonKey,
+              onPressed: () {
+                value = _controller?.text ?? value;
+                onQuickSave!();
+              },
+              child: Text(context.l10n.save),
+            ),
+          ],
+        ],
+      ),
+    ];
+  }
+
+  @override
+  void dispose() {
+    _controller?.dispose();
+    _controller = null;
+  }
+}
+
 class EndOfGroup extends Savable<int> {
   static int count = 0;
   EndOfGroup() : super("row $count", "UI Feature", count++);
@@ -259,6 +343,22 @@ class Settings {
     tip: "Enable debug settings and controls.",
   );
 
+  final SavableBool showAllTools = SavableBool(
+    "show_all_tools",
+    "Show All Tools",
+    false,
+    tip: "Unlock all construction tools without completing tutorials.",
+  );
+
+  final SavableDouble hitDistance = SavableDouble(
+    "hit_distance",
+    "Hit Distance",
+    14.0,
+    tip: "How close in pixels a tap must be to select a point or line.",
+  );
+
+  final Set<String> completedTutorials = {};
+
   static const bool kDebugEnabled =
       foundation.kDebugMode ||
       bool.fromEnvironment('DEBUG_ENABLED', defaultValue: false);
@@ -269,11 +369,84 @@ class Settings {
   final StreamController<SettingsStatus> _statusStream =
       StreamController<SettingsStatus>.broadcast();
 
+  static const String lastSeenVersionKey = 'last_seen_app_version';
+
+  /// The most recent release version whose Recent Changes page should open
+  /// automatically the first time a user launches the app on or after that
+  /// version. Bump this constant for releases with important user-facing
+  /// changes; leave it unchanged for minor/bugfix releases.
+  static const String latestImportantChangesVersion = '2.0.0';
+
   String appName = "uninitialized";
   String version = "uninitialized";
   String buildNumber = "-";
+  String? lastSeenVersion;
+  bool shouldShowRecentChanges = false;
   bool noKeyboard = false;
   Future<void>? _loadingFuture;
+
+  late final SavableString lastSeenVersionSetting = SavableString(
+    lastSeenVersionKey,
+    "Saved App Version",
+    "",
+    tip: "e.g. 1.0.0",
+    debugOnly: true,
+    fieldKey: const ValueKey('saved_app_version_field'),
+  );
+
+  /// Parses a semantic version string (ignoring any `+build` suffix) into
+  /// `[major, minor, patch]`, or returns null if unparseable.
+  static List<int>? parseVersion(String? raw) {
+    if (raw == null) return null;
+    final clean = raw.trim().split('+').first.split('-').first;
+    if (clean.isEmpty) return null;
+    final parts = clean.split('.');
+    if (parts.isEmpty) return null;
+    final nums = <int>[];
+    for (final p in parts) {
+      final n = int.tryParse(p);
+      if (n == null) return null;
+      nums.add(n);
+    }
+    while (nums.length < 3) {
+      nums.add(0);
+    }
+    return nums.sublist(0, 3);
+  }
+
+  /// Compares two semantic version strings (ignoring `+build` metadata).
+  /// Returns negative if [a] < [b], 0 if equal, positive if [a] > [b],
+  /// or null if either version cannot be parsed.
+  static int? compareVersions(String? a, String? b) {
+    final pa = parseVersion(a);
+    final pb = parseVersion(b);
+    if (pa == null || pb == null) return null;
+    for (int i = 0; i < 3; i++) {
+      if (pa[i] != pb[i]) return pa[i].compareTo(pb[i]);
+    }
+    return 0;
+  }
+
+  /// Returns true if the Recent Changes page should automatically open for
+  /// [currentVersion] given the [previousVersion] stored in preferences.
+  static bool computeShouldShowRecentChanges({
+    required String? previousVersion,
+    required String currentVersion,
+    String importantVersion = latestImportantChangesVersion,
+  }) {
+    final cmpCurrent = compareVersions(currentVersion, importantVersion);
+    if (cmpCurrent == null || cmpCurrent < 0) {
+      return false;
+    }
+    if (previousVersion == null || previousVersion.isEmpty) {
+      return true;
+    }
+    final cmpPrev = compareVersions(previousVersion, importantVersion);
+    if (cmpPrev == null) {
+      return true;
+    }
+    return cmpPrev < 0;
+  }
 
   String get fullVersion {
     if (version == "uninitialized") return "1.0.0+1";
@@ -295,6 +468,7 @@ class Settings {
     if (kDebugEnabled) {
       add(EndOfGroup());
       add(enableDebug);
+      add(lastSeenVersionSetting);
     }
   }
 
@@ -364,6 +538,40 @@ class Settings {
     for (var s in savables) {
       s.load(prefs);
     }
+    lastSeenVersion = prefs.getString(lastSeenVersionKey);
+    shouldShowRecentChanges = computeShouldShowRecentChanges(
+      previousVersion: lastSeenVersion,
+      currentVersion: version,
+    );
+    if (!shouldShowRecentChanges && parseVersion(version) != null) {
+      if (lastSeenVersion != version) {
+        lastSeenVersion = version;
+        await prefs.setString(lastSeenVersionKey, version);
+      }
+    }
+    lastSeenVersionSetting.setValue(lastSeenVersion ?? '');
+    completedTutorials
+      ..clear()
+      ..addAll(prefs.getStringList('completed_tutorials') ?? const []);
+    inactiveMacroIds
+      ..clear()
+      ..addAll(prefs.getStringList('inactive_macros') ?? const []);
+    userMacros.clear();
+    final rawMacros = prefs.getString('user_macros');
+    if (rawMacros != null && rawMacros.isNotEmpty) {
+      try {
+        final decoded = jsonDecode(rawMacros);
+        if (decoded is List) {
+          for (final item in decoded) {
+            if (item is Map<String, dynamic>) {
+              userMacros.add(MacroDefinition.fromJson(item));
+            }
+          }
+        }
+      } catch (e) {
+        Log.settings.log('Error loading user_macros: $e');
+      }
+    }
     Log.settings.log("Settings done initialized.");
     status = SettingsStatus.initialized;
     _loadingFuture = null;
@@ -413,15 +621,109 @@ class Settings {
     }
   }
 
+  Future<void> markRecentChangesShown() async {
+    shouldShowRecentChanges = false;
+    if (parseVersion(version) != null) {
+      lastSeenVersion = version;
+      lastSeenVersionSetting.setValue(version);
+      final prefs = await getPrefs();
+      await prefs.setString(lastSeenVersionKey, version);
+    }
+  }
+
   Future<void> save() async {
     final prefs = await getPrefs();
     for (var s in savables) {
       s.save(prefs);
     }
+    if (kDebugEnabled) {
+      final trimmed = lastSeenVersionSetting.value.trim();
+      if (trimmed.isEmpty) {
+        lastSeenVersion = null;
+        await prefs.remove(lastSeenVersionKey);
+      } else {
+        lastSeenVersion = trimmed;
+        await prefs.setString(lastSeenVersionKey, trimmed);
+      }
+    }
   }
 
   void notify() {
     if (_statusStream.hasListener) _statusStream.add(_status);
+  }
+
+  final List<MacroDefinition> userMacros = [];
+  final Set<String> inactiveMacroIds = {};
+
+  List<MacroDefinition> get builtInMacros => MacroDefinition.builtInMacros;
+
+  List<MacroDefinition> get allMacros {
+    final userIds = userMacros.map((m) => m.id).toSet();
+    return [
+      for (final m in builtInMacros)
+        if (!userIds.contains(m.id)) m,
+      ...userMacros,
+    ];
+  }
+
+  List<MacroDefinition> get activeMacros =>
+      allMacros.where((m) => !inactiveMacroIds.contains(m.id)).toList();
+
+  bool isMacroActive(String id) => !inactiveMacroIds.contains(id);
+
+  Future<void> setMacroActive(String id, bool active) async {
+    bool changed;
+    if (active) {
+      changed = inactiveMacroIds.remove(id);
+    } else {
+      changed = inactiveMacroIds.add(id);
+    }
+    if (!changed) return;
+    notify();
+    final prefs = await getPrefs();
+    await prefs.setStringList('inactive_macros', inactiveMacroIds.toList());
+  }
+
+  Future<void> saveUserMacro(MacroDefinition macro) async {
+    final idx = userMacros.indexWhere((m) => m.id == macro.id);
+    if (idx >= 0) {
+      userMacros[idx] = macro;
+    } else {
+      userMacros.add(macro);
+    }
+    inactiveMacroIds.remove(macro.id);
+    notify();
+    final prefs = await getPrefs();
+    await prefs.setString(
+      'user_macros',
+      jsonEncode(userMacros.map((m) => m.toJson()).toList()),
+    );
+    await prefs.setStringList('inactive_macros', inactiveMacroIds.toList());
+  }
+
+  Future<void> removeUserMacro(String id) async {
+    userMacros.removeWhere((m) => m.id == id);
+    inactiveMacroIds.remove(id);
+    notify();
+    final prefs = await getPrefs();
+    await prefs.setString(
+      'user_macros',
+      jsonEncode(userMacros.map((m) => m.toJson()).toList()),
+    );
+    await prefs.setStringList('inactive_macros', inactiveMacroIds.toList());
+  }
+
+  bool isTutorialCompleted(String path) => completedTutorials.contains(path);
+
+  Future<void> markTutorialCompleted(String path) async {
+    if (completedTutorials.add(path)) {
+      notify();
+      final prefs = await getPrefs();
+      await prefs.setStringList(
+        'completed_tutorials',
+        completedTutorials.toList(),
+      );
+    }
   }
 
   void resetColorsAndNotify() {

@@ -25,13 +25,26 @@ class TutorialController extends ChangeNotifier {
 
   String? get currentHighlightId => currentStep?.highlightIdFor(scene);
 
-  /// If the current step highlights a recommended point on the canvas to place a point.
+  /// Visual cue (pulsing point or moving hand) to draw on the canvas, or null.
+  TutorialCanvasCue? get canvasCue {
+    final step = currentStep;
+    if (step == null) return null;
+    for (final d in step.directives) {
+      if (!d.isSetupAction && !d.isSatisfied(scene)) {
+        return d.canvasCueFor(scene);
+      }
+    }
+    return null;
+  }
+
+  /// If the current step highlights a recommended point on the canvas to place
+  /// or pick a point.
   HyperbolicPoint? get highlightedPoint {
     final step = currentStep;
-    if (step == null || currentHighlightId != 'canvas.point') return null;
+    if (step == null) return null;
     for (final d in step.directives) {
-      if (d is AddPointDirective && !d.isSatisfied(scene)) {
-        return d.targetPoint;
+      if (!d.isSetupAction && !d.isSatisfied(scene)) {
+        return d.highlightedPointFor(scene);
       }
     }
     return null;

@@ -8,18 +8,126 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:http/http.dart' as http;
 
 import 'package:flutter/services.dart' show rootBundle;
-import 'webview_stub.dart' if (dart.library.html) 'webview_web.dart';
+import 'webview_stub.dart' if (dart.library.js_interop) 'webview_web.dart';
 
 import "printer.dart";
 import 'l10n/l10n_extension.dart';
 import 'settings.dart';
 import 'navigation.dart';
 
+/// Metadata for a single user-facing help page, shared between the Help
+/// sidebar and the main page Help dropdown menu so both stay in sync.
+class HelpPageEntry {
+  final String title;
+  final String filename;
+  final String route;
+  final IconData icon;
+  final bool isLegal;
+
+  const HelpPageEntry({
+    required this.title,
+    required this.filename,
+    required this.route,
+    required this.icon,
+    this.isLegal = false,
+  });
+}
+
 class HelpScreen extends StatefulWidget {
   final Settings settings;
   final String initialPage;
   static const routeName = "/help";
   const HelpScreen(this.settings, {this.initialPage = "about.html", super.key});
+
+  /// Canonical ordered list of user-facing help pages (with Terms and Privacy
+  /// last). Shared by both the Help navigation sidebar and the main toolbar
+  /// Help dropdown menu.
+  static List<HelpPageEntry> userHelpPages(AppLocalizations l10n) => [
+    HelpPageEntry(
+      title: l10n.aboutHyperbolic,
+      filename: 'about.html',
+      route: '/about',
+      icon: Icons.info_outline,
+    ),
+    HelpPageEntry(
+      title: l10n.helpRecentChanges,
+      filename: 'changes.html',
+      route: '/changes',
+      icon: Icons.new_releases_outlined,
+    ),
+    HelpPageEntry(
+      title: l10n.overview,
+      filename: 'overview.html',
+      route: '/help?page=overview.html',
+      icon: Icons.visibility_outlined,
+    ),
+    HelpPageEntry(
+      title: l10n.toolbarAndSliders,
+      filename: 'controls.html',
+      route: '/help?page=controls.html',
+      icon: Icons.tune,
+    ),
+    HelpPageEntry(
+      title: l10n.hyperbolicObjects,
+      filename: 'objects.html',
+      route: '/help?page=objects.html',
+      icon: Icons.category_outlined,
+    ),
+    HelpPageEntry(
+      title: l10n.fileManagement,
+      filename: 'files.html',
+      route: '/help?page=files.html',
+      icon: Icons.folder_open_outlined,
+    ),
+    HelpPageEntry(
+      title: l10n.menuTutorials,
+      filename: 'tutorials.html',
+      route: '/help?page=tutorials.html',
+      icon: Icons.school_outlined,
+    ),
+    HelpPageEntry(
+      title: l10n.helpMacros,
+      filename: 'macros.html',
+      route: '/help?page=macros.html',
+      icon: Icons.auto_fix_high,
+    ),
+    HelpPageEntry(
+      title: l10n.helpMacroLanguage,
+      filename: 'macro_language.html',
+      route: '/help?page=macro_language.html',
+      icon: Icons.code,
+    ),
+    HelpPageEntry(
+      title: l10n.helpMacroFunctions,
+      filename: 'macro_functions.html',
+      route: '/help?page=macro_functions.html',
+      icon: Icons.functions,
+    ),
+    HelpPageEntry(
+      title: l10n.termsOfService,
+      filename: 'terms.html',
+      route: '/terms',
+      icon: Icons.gavel_outlined,
+      isLegal: true,
+    ),
+    HelpPageEntry(
+      title: l10n.privacyPolicy,
+      filename: 'privacy.html',
+      route: '/privacy',
+      icon: Icons.privacy_tip_outlined,
+      isLegal: true,
+    ),
+  ];
+
+  static String decodeHttpResponse(http.Response response) {
+    return utf8.decode(response.bodyBytes, allowMalformed: true);
+  }
+
+  /// Detects when Firebase Hosting's SPA catch-all rewrite returned the app's
+  /// own `index.html` (HTTP 200) for a missing localized asset.
+  static bool isSpaFallback(String html) {
+    return html.contains('flutter_bootstrap.js');
+  }
 
   static String colorToHex(Color color) {
     return '#${color.toARGB32().toRadixString(16).padLeft(8, '0').substring(2)}';
@@ -31,6 +139,22 @@ class HelpScreen extends StatefulWidget {
     final sectionHex = colorToHex(scheme.surfaceContainerHighest);
     final primaryHex = colorToHex(scheme.primary);
     final borderHex = colorToHex(scheme.outline);
+    final darkSyntaxCss = scheme.brightness == Brightness.dark
+        ? '''
+code span.fu { color: #8ab4f8 !important; }
+code span.va { color: #9cdcfe !important; }
+code span.kw, code span.cf, code span.bu, code span.im, code span.ot { color: #81c995 !important; }
+code span.st, code span.ch, code span.sc, code span.vs { color: #a8c7fa !important; }
+code span.co, code span.an, code span.cv, code span.in, code span.wa { color: #9aa0a6 !important; }
+code span.dt, code span.cn, code span.do { color: #f28b82 !important; }
+code span.dv, code span.bn, code span.fl { color: #b5cea8 !important; }
+code span.op { color: #d4d4d4 !important; }
+code span.at { color: #c5e1a5 !important; }
+code span.pp { color: #fdd663 !important; }
+code span.ss { color: #f48fb1 !important; }
+code span.al, code span.er { color: #ff6b6b !important; }
+'''
+        : '';
 
     return '''
 <style id="theme-style">
@@ -78,7 +202,7 @@ header, footer {
   background: inherit !important;
   color: $textHex !important;
 }
-</style>
+$darkSyntaxCss</style>
 ''';
   }
 
@@ -95,6 +219,7 @@ class _HelpScreenState extends State<HelpScreen> {
   Color? _lastLoadedSurface;
   Color? _lastLoadedPrimary;
   late final StreamSubscription<SettingsStatus> _settingsListener;
+  HelpNavUnsubscribe? _helpNavUnsubscribe;
 
   @override
   void initState() {
@@ -102,6 +227,13 @@ class _HelpScreenState extends State<HelpScreen> {
     _currentFilename = widget.initialPage;
     if (kIsWeb) {
       initWebviewPlatform();
+      _helpNavUnsubscribe = listenHelpNavMessages((String page) {
+        if (!mounted) return;
+        setState(() {
+          _currentFilename = page;
+        });
+        loadHelpFile(page);
+      });
     }
     webViewController = WebViewController();
     try {
@@ -124,6 +256,22 @@ class _HelpScreenState extends State<HelpScreen> {
             _applyTheme();
           },
           onNavigationRequest: (NavigationRequest request) {
+            final uri = Uri.tryParse(request.url);
+            if (uri != null &&
+                (uri.host == 'hyperbolic.local' ||
+                    !request.url.startsWith('http')) &&
+                uri.path.endsWith('.html')) {
+              final page = uri.pathSegments.isNotEmpty
+                  ? uri.pathSegments.last
+                  : uri.path;
+              if (page.isNotEmpty) {
+                setState(() {
+                  _currentFilename = page;
+                });
+                loadHelpFile(page);
+                return NavigationDecision.prevent;
+              }
+            }
             if (request.url.startsWith("http")) {
               launchUrl(
                 Uri.parse(request.url),
@@ -142,6 +290,22 @@ class _HelpScreenState extends State<HelpScreen> {
             });
           },
           onNavigationRequest: (NavigationRequest request) {
+            final uri = Uri.tryParse(request.url);
+            if (uri != null &&
+                (uri.host == 'hyperbolic.local' ||
+                    !request.url.startsWith('http')) &&
+                uri.path.endsWith('.html')) {
+              final page = uri.pathSegments.isNotEmpty
+                  ? uri.pathSegments.last
+                  : uri.path;
+              if (page.isNotEmpty) {
+                setState(() {
+                  _currentFilename = page;
+                });
+                loadHelpFile(page);
+                return NavigationDecision.prevent;
+              }
+            }
             if (request.url.startsWith("http")) {
               launchUrl(
                 Uri.parse(request.url),
@@ -176,6 +340,7 @@ class _HelpScreenState extends State<HelpScreen> {
 
   @override
   void dispose() {
+    _helpNavUnsubscribe?.call();
     LocaleController.currentLocale.removeListener(_onLocaleChanged);
     _settingsListener.cancel();
     super.dispose();
@@ -253,6 +418,10 @@ class _HelpScreenState extends State<HelpScreen> {
 
       String htmlContent;
       String cssContent;
+      if (cleanBase == 'changes.html' &&
+          widget.settings.shouldShowRecentChanges) {
+        unawaited(widget.settings.markRecentChangesShown());
+      }
       if (kIsWeb) {
         final versionTag =
             '${widget.settings.version}+${widget.settings.buildNumber}';
@@ -266,28 +435,30 @@ class _HelpScreenState extends State<HelpScreen> {
         var htmlResponse = await http.get(htmlUri);
         final cssResponse = await http.get(cssUri);
 
-        if (htmlResponse.statusCode != 200 && targetFilename != cleanBase) {
+        String? tryDecode(http.Response response) {
+          if (response.statusCode != 200) return null;
+          final text = HelpScreen.decodeHttpResponse(response);
+          return HelpScreen.isSpaFallback(text) ? null : text;
+        }
+
+        final localizedHtml = tryDecode(htmlResponse);
+        if (localizedHtml != null) {
+          htmlContent = localizedHtml;
+        } else if (targetFilename != cleanBase) {
           targetFilename = cleanBase;
           htmlResponse = await http.get(
             Uri.parse('assets/assets/$cleanBase?v=$versionTag'),
           );
+          htmlContent =
+              tryDecode(htmlResponse) ??
+              await rootBundle.loadString('assets/$cleanBase');
+        } else {
+          htmlContent = await rootBundle.loadString('assets/$cleanBase');
         }
 
-        if (htmlResponse.statusCode == 200) {
-          htmlContent = utf8.decode(htmlResponse.bodyBytes);
-        } else {
-          try {
-            htmlContent = await rootBundle.loadString('assets/$targetFilename');
-          } catch (_) {
-            htmlContent = await rootBundle.loadString('assets/$cleanBase');
-          }
-        }
-
-        if (cssResponse.statusCode == 200) {
-          cssContent = utf8.decode(cssResponse.bodyBytes);
-        } else {
-          cssContent = await rootBundle.loadString('assets/css/doc_style.css');
-        }
+        cssContent =
+            tryDecode(cssResponse) ??
+            await rootBundle.loadString('assets/css/doc_style.css');
       } else {
         try {
           htmlContent = await rootBundle.loadString('assets/$targetFilename');
@@ -295,6 +466,13 @@ class _HelpScreenState extends State<HelpScreen> {
           htmlContent = await rootBundle.loadString('assets/$cleanBase');
         }
         cssContent = await rootBundle.loadString('assets/css/doc_style.css');
+      }
+
+      if (htmlContent.contains('{{ VERSION }}')) {
+        htmlContent = htmlContent.replaceAll(
+          '{{ VERSION }}',
+          widget.settings.fullVersion,
+        );
       }
 
       // Ensure external links and /version5/ links open in the top browser tab/window
@@ -377,7 +555,35 @@ class _HelpScreenState extends State<HelpScreen> {
           );
         }
       }
-      await webViewController.loadHtmlString(htmlContent);
+      if (kIsWeb) {
+        const navScript = '''
+<script>
+document.addEventListener('click', function(e) {
+  var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+  if (!a) return;
+  var href = a.getAttribute('href');
+  if (!href || /^(https?:|mailto:|#)/i.test(href)) return;
+  var clean = href.split('#')[0].split('?')[0];
+  if (clean.endsWith('.html')) {
+    e.preventDefault();
+    window.parent.postMessage('hyperbolic-help-nav:' + clean, '*');
+  }
+});
+</script>
+''';
+        if (htmlContent.contains('</body>')) {
+          htmlContent = htmlContent.replaceFirst(
+            '</body>',
+            '$navScript</body>',
+          );
+        } else {
+          htmlContent = '$htmlContent$navScript';
+        }
+      }
+      await webViewController.loadHtmlString(
+        htmlContent,
+        baseUrl: kIsWeb ? null : 'https://hyperbolic.local/',
+      );
     } catch (e) {
       Log.help.log("Error loading help file: $e");
     }
@@ -475,62 +681,27 @@ class _HelpScreenState extends State<HelpScreen> {
           ),
         ),
       ),
-      buildDrawerItem(
-        context,
-        context.l10n.aboutHyperbolic,
-        "about.html",
-        Icons.info_outline,
-        isSidebar: isSidebar,
-      ),
-      buildDrawerItem(
-        context,
-        context.l10n.privacyPolicy,
-        "privacy.html",
-        Icons.privacy_tip_outlined,
-        isSidebar: isSidebar,
-      ),
-      buildDrawerItem(
-        context,
-        context.l10n.termsOfService,
-        "terms.html",
-        Icons.gavel_outlined,
-        isSidebar: isSidebar,
-      ),
-      buildDrawerItem(
-        context,
-        context.l10n.overview,
-        "overview.html",
-        Icons.visibility_outlined,
-        isSidebar: isSidebar,
-      ),
-      buildDrawerItem(
-        context,
-        context.l10n.toolbarAndSliders,
-        "controls.html",
-        Icons.tune,
-        isSidebar: isSidebar,
-      ),
-      buildDrawerItem(
-        context,
-        context.l10n.hyperbolicObjects,
-        "objects.html",
-        Icons.category_outlined,
-        isSidebar: isSidebar,
-      ),
-      buildDrawerItem(
-        context,
-        context.l10n.hyperbolicGeometry,
-        "transformations.html",
-        Icons.transform,
-        isSidebar: isSidebar,
-      ),
-      buildDrawerItem(
-        context,
-        context.l10n.fileManagement,
-        "files.html",
-        Icons.folder_open_outlined,
-        isSidebar: isSidebar,
-      ),
+      for (final page in HelpScreen.userHelpPages(
+        context.l10n,
+      ).where((p) => !p.isLegal))
+        buildDrawerItem(
+          context,
+          page.title,
+          page.filename,
+          page.icon,
+          isSidebar: isSidebar,
+        ),
+      const Divider(),
+      for (final page in HelpScreen.userHelpPages(
+        context.l10n,
+      ).where((p) => p.isLegal))
+        buildDrawerItem(
+          context,
+          page.title,
+          page.filename,
+          page.icon,
+          isSidebar: isSidebar,
+        ),
     ];
     if (Settings.kDebugEnabled && Settings.debugEnabled) {
       items.addAll([
@@ -568,9 +739,9 @@ class _HelpScreenState extends State<HelpScreen> {
         ),
         buildDrawerItem(
           context,
-          "Tutorial Plan",
-          "dev/tutorial_plan.html",
-          Icons.assignment_outlined,
+          "Constraint Solver",
+          "dev/solver.html",
+          Icons.calculate_outlined,
           isSidebar: isSidebar,
         ),
       ]);
