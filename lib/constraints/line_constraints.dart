@@ -298,3 +298,126 @@ class AngleBisectorConstraint extends Constraint {
     lineId: lineId,
   );
 }
+
+/// A geodesic through [pointId] asymptotic to [baseLineId] at one of its two
+/// ideal endpoints ([index] = 0 or 1).
+class LimitingParallelConstraint extends Constraint {
+  final int index;
+
+  LimitingParallelConstraint({
+    required super.id,
+    required String baseLineId,
+    required String pointId,
+    required String lineId,
+    this.index = 0,
+  }) : super(inputIds: [baseLineId, pointId], outputIds: [lineId]);
+
+  @override
+  String get type => 'limitingParallel';
+
+  String get baseLineId => inputIds[0];
+  String get pointId => inputIds[1];
+  String get lineId => outputIds[0];
+
+  @override
+  void evaluate(ConstraintLookup lookup) {
+    final baseLineObj = lookup.getLine(baseLineId);
+    final ptObj = lookup.getPoint(pointId);
+    final lineObj = lookup.getLine(lineId);
+    if (baseLineObj == null || ptObj == null || lineObj == null) return;
+    if (baseLineObj.line == null) return;
+
+    final ideal = index == 0
+        ? baseLineObj.line!.idealPoint1
+        : baseLineObj.line!.idealPoint2;
+    lineObj.line = HyperbolicLine.fromPointAndIdeal(ptObj.point, ideal);
+  }
+
+  @override
+  Map<String, dynamic> toJson() => {...super.toJson(), 'index': index};
+
+  factory LimitingParallelConstraint.fromJson(Map<String, dynamic> json) {
+    final inputs = List<String>.from(json['inputIds'] as List);
+    final outputs = List<String>.from(json['outputIds'] as List);
+    return LimitingParallelConstraint(
+      id: json['id'] as String,
+      baseLineId: inputs[0],
+      pointId: inputs[1],
+      lineId: outputs[0],
+      index: (json['index'] as num?)?.toInt() ?? 0,
+    );
+  }
+
+  @override
+  LimitingParallelConstraint clone() => LimitingParallelConstraint(
+    id: id,
+    baseLineId: baseLineId,
+    pointId: pointId,
+    lineId: lineId,
+    index: index,
+  );
+}
+
+/// The unique geodesic orthogonal to two ultraparallel lines [line1Id] and
+/// [line2Id]. Automatically hides when the two lines intersect or are limiting
+/// parallel.
+class CommonPerpendicularConstraint extends Constraint {
+  bool _hiddenBecauseUndefined = false;
+
+  CommonPerpendicularConstraint({
+    required super.id,
+    required String line1Id,
+    required String line2Id,
+    required String lineId,
+  }) : super(inputIds: [line1Id, line2Id], outputIds: [lineId]);
+
+  @override
+  String get type => 'commonPerpendicular';
+
+  String get line1Id => inputIds[0];
+  String get line2Id => inputIds[1];
+  String get lineId => outputIds[0];
+
+  @override
+  void evaluate(ConstraintLookup lookup) {
+    final l1Obj = lookup.getLine(line1Id);
+    final l2Obj = lookup.getLine(line2Id);
+    final outObj = lookup.getLine(lineId);
+    if (l1Obj == null || l2Obj == null || outObj == null) return;
+    if (l1Obj.line == null || l2Obj.line == null) return;
+
+    final perp = HyperbolicLine.commonPerpendicular(l1Obj.line!, l2Obj.line!);
+    if (perp == null) {
+      if (outObj.visible) {
+        outObj.visible = false;
+        _hiddenBecauseUndefined = true;
+      }
+      return;
+    }
+
+    if (_hiddenBecauseUndefined) {
+      outObj.visible = true;
+      _hiddenBecauseUndefined = false;
+    }
+    outObj.line = perp;
+  }
+
+  factory CommonPerpendicularConstraint.fromJson(Map<String, dynamic> json) {
+    final inputs = List<String>.from(json['inputIds'] as List);
+    final outputs = List<String>.from(json['outputIds'] as List);
+    return CommonPerpendicularConstraint(
+      id: json['id'] as String,
+      line1Id: inputs[0],
+      line2Id: inputs[1],
+      lineId: outputs[0],
+    );
+  }
+
+  @override
+  CommonPerpendicularConstraint clone() => CommonPerpendicularConstraint(
+    id: id,
+    line1Id: line1Id,
+    line2Id: line2Id,
+    lineId: lineId,
+  );
+}

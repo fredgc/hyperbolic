@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'scene_object.dart';
 
 /// Semantic unit or interpretation of a numeric parameter.
@@ -35,7 +37,7 @@ class NumberObject extends SceneObject {
     this.min = 0.0,
     this.max = 10.0,
     this.unit = NumberUnit.scalar,
-    super.color = 0xFFFB8C00, // Orange
+    super.color = 6,
     super.visible = true,
     super.locked = false,
     super.constraintId,
@@ -43,6 +45,27 @@ class NumberObject extends SceneObject {
 
   @override
   ObjectType get type => ObjectType.number;
+
+  /// Whether this number represents an angle (stored internally in radians).
+  bool get isAngle =>
+      unit == NumberUnit.angleRadians || unit == NumberUnit.angleDegrees;
+
+  /// Value converted to display units (degrees when [unit] is
+  /// [NumberUnit.angleDegrees], otherwise raw [value]).
+  double get displayValue =>
+      unit == NumberUnit.angleDegrees ? value * 180.0 / math.pi : value;
+
+  /// Minimum limit converted to display units.
+  double get displayMin =>
+      unit == NumberUnit.angleDegrees ? min * 180.0 / math.pi : min;
+
+  /// Maximum limit converted to display units.
+  double get displayMax =>
+      unit == NumberUnit.angleDegrees ? max * 180.0 / math.pi : max;
+
+  /// Converts a value in display units back to internal storage units.
+  double fromDisplayValue(double v) =>
+      unit == NumberUnit.angleDegrees ? v * math.pi / 180.0 : v;
 
   @override
   Map<String, dynamic> toJson() {
@@ -62,7 +85,7 @@ class NumberObject extends SceneObject {
       min: (json['min'] as num?)?.toDouble() ?? 0.0,
       max: (json['max'] as num?)?.toDouble() ?? 10.0,
       unit: NumberUnit.fromJson(json['unit'] as String? ?? 'scalar'),
-      color: (json['color'] as num?)?.toInt() ?? 0xFFFB8C00,
+      color: SceneObject.parseColorIndex(json['color'], defaultIndex: 6),
       visible: json['visible'] as bool? ?? true,
       locked: json['locked'] as bool? ?? false,
       constraintId: json['constraintId'] as String?,

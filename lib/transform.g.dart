@@ -6,15 +6,6 @@ part of 'transform.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-HyperbolicPoint _$HyperbolicPointFromJson(Map<String, dynamic> json) =>
-    HyperbolicPoint(
-      (json['x'] as num?)?.toDouble() ?? 0.0,
-      (json['y'] as num?)?.toDouble() ?? 0.0,
-    );
-
-Map<String, dynamic> _$HyperbolicPointToJson(HyperbolicPoint instance) =>
-    <String, dynamic>{'x': instance.x, 'y': instance.y};
-
 MobiusTransform _$MobiusTransformFromJson(Map<String, dynamic> json) =>
     MobiusTransform(
       translation: json['translation'] == null

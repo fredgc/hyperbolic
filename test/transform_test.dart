@@ -432,4 +432,30 @@ void main() {
       expect(screenPos.dy, closeTo(transform.screenCenter.dy, 1e-11));
     });
   });
+
+  group('Near-Boundary Hybrid Representation', () {
+    test('preserves precision beyond 36.0 and round-trips JSON', () {
+      final p = HyperbolicPoint.nearBoundary(3.0, 4.0, 1e-20);
+      expect(p.isNearBoundary, isTrue);
+      expect(p.isInsideDisk, isTrue);
+
+      final expectedDist = math.log((2.0 - 1e-20) / 1e-20);
+      expect(
+        const HyperbolicPoint.origin().hyperbolicDistance(p),
+        closeTo(expectedDist, 1e-9),
+      );
+      expect(expectedDist, greaterThan(46.0));
+
+      final restored = HyperbolicPoint.fromJson(p.toJson());
+      expect(restored.isNearBoundary, isTrue);
+      expect(restored.boundaryDeficit, closeTo(1e-20, 1e-30));
+      expect(restored, equals(p));
+    });
+
+    test('hysteresis switches back to Cartesian when d >= 2e-4', () {
+      final p = HyperbolicPoint.nearBoundary(1.0, 0.0, 2e-4);
+      expect(p.isNearBoundary, isFalse);
+      expect(p.x, closeTo(1.0 - 2e-4, 1e-12));
+    });
+  });
 }

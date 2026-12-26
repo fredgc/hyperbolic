@@ -36,6 +36,7 @@ void main() {
     );
     SharedPreferencesAsyncPlatform.instance =
         InMemorySharedPreferencesAsync.empty();
+    LocaleController.currentLocale.value = null;
   });
 
   group('Release Accessibility & Layout Audit', () {
@@ -51,7 +52,7 @@ void main() {
       final viewportSize = entry.value;
 
       testWidgets(
-        'Layout stability across locales on $viewportName with 1.5x text scaling',
+        'Layout stability across locales on $viewportName with 2.0x text scaling',
         (WidgetTester tester) async {
           tester.view.physicalSize = viewportSize;
           tester.view.devicePixelRatio = 1.0;
@@ -69,7 +70,7 @@ void main() {
               MediaQuery(
                 data: MediaQueryData(
                   size: viewportSize,
-                  textScaler: const TextScaler.linear(1.5),
+                  textScaler: const TextScaler.linear(2.0),
                 ),
                 child: app.build(),
               ),
@@ -80,12 +81,41 @@ void main() {
               tester.takeException(),
               isNull,
               reason:
-                  'Layout overflow/error under locale $locale on $viewportName',
+                  'Layout overflow/error under locale $locale on $viewportName at 2.0x scale',
             );
           }
         },
       );
     }
+
+    testWidgets('Poincaré canvas exposes Semantics label and value', (
+      WidgetTester tester,
+    ) async {
+      tester.view.physicalSize = const Size(1280, 800);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      final SemanticsHandle handle = tester.ensureSemantics();
+
+      final app = MyApp.fullApp();
+      app.manager.driveAccess.isTesting = true;
+      await app.initialize();
+
+      await tester.pumpWidget(app.build());
+      await tester.pumpAndSettle();
+
+      final canvasSemantics = tester.getSemantics(
+        find.byKey(const ValueKey('poincare_canvas')),
+      );
+      expect(
+        canvasSemantics.label,
+        contains('Poincaré disk hyperbolic geometry canvas'),
+      );
+      expect(canvasSemantics.value, isNotEmpty);
+
+      handle.dispose();
+    });
 
     testWidgets('Interactive elements satisfy accessibility guidelines', (
       WidgetTester tester,
@@ -106,6 +136,69 @@ void main() {
 
       // Verify interactive widgets have labels for screen readers
       await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+      // Verify WCAG minimum text contrast
+      await expectLater(tester, meetsGuideline(textContrastGuideline));
+      // Report Android 48x48 dp tap target compliance for tracking
+      final tapTargetResult = await androidTapTargetGuideline.evaluate(tester);
+      if (!tapTargetResult.passed) {
+        debugPrint(
+          'androidTapTargetGuideline (informational, compact desktop toolbar): '
+          '${tapTargetResult.reason}',
+        );
+      }
+
+      handle.dispose();
+    });
+
+    testWidgets('Open dialogs and menus satisfy layout and a11y guidelines', (
+      WidgetTester tester,
+    ) async {
+      tester.view.physicalSize = const Size(1280, 800);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      final SemanticsHandle handle = tester.ensureSemantics();
+
+      final app = MyApp.fullApp();
+      app.manager.driveAccess.isTesting = true;
+      await app.initialize();
+
+      await tester.pumpWidget(app.build());
+      await tester.pumpAndSettle();
+
+      // 1. Open drawer menu
+      await tester.tap(find.byIcon(Icons.menu));
+      await tester.pumpAndSettle();
+      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+      expect(tester.takeException(), isNull);
+      await tester.tapAt(const Offset(1000, 400));
+      await tester.pumpAndSettle();
+
+      // 2. Open Objects dialog
+      await tester.tap(find.byKey(const ValueKey('objects_list_btn')));
+      await tester.pumpAndSettle();
+      expect(find.text('Objects'), findsOneWidget);
+      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+      expect(tester.takeException(), isNull);
+      await tester.tap(find.text('Close'));
+      await tester.pumpAndSettle();
+
+      // 3. Open Construct menu and launch Manage Macros dialog
+      final constructFinder = find.byTooltip('Construct options');
+      if (constructFinder.evaluate().isNotEmpty) {
+        await tester.tap(constructFinder.first);
+        await tester.pumpAndSettle();
+        expect(find.text('Manage Macros...'), findsOneWidget);
+        expect(find.text('Record Macro / Tutorial...'), findsOneWidget);
+        await tester.tap(find.text('Manage Macros...'));
+        await tester.pumpAndSettle();
+        expect(find.text('Manage Macros & Scripts'), findsOneWidget);
+        await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+        expect(tester.takeException(), isNull);
+        await tester.tap(find.byTooltip('Close'));
+        await tester.pumpAndSettle();
+      }
 
       handle.dispose();
     });

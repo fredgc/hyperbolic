@@ -469,22 +469,86 @@ When the user selects and drags an object (or adjusts a `Number` slider):
 ## Macro / Tutorials
 
 There will be a macro system unified with the tutorial system
-(`lib/script.dart` and `lib/tutorial_widget.dart` from `spacetime`). When a
-user runs a macro, it executes a sequence of steps, pausing to prompt the user
-to select or place required input objects.
+(`lib/script.dart` and `lib/tutorial_widget.dart` from `spacetime`). A single
+script format supports both interactive tutorials and reusable construction
+macros that can be authored, saved, edited, and shared by users.
+
+### Dual Execution Modes
+
+Once loaded, a construction script can run in either of two modes:
+
+1. **Tutorial Mode (Single-Step)**: Runs interactively in `TutorialCard`,
+   walking through each step with instructions, highlights, and verification so
+   the user can learn or test the construction step by step.
+
+2. **Tool Mode (Custom Construction Tool)**: Registers as an item in the
+   **Construct** toolbar menu. When selected, it performs the minimum user
+   interaction required—prompting only for the declared input objects (points,
+   lines, circles, or numbers)—then executes all intermediate steps silently in
+   a single undoable transaction, hides intermediate helper objects, and leaves
+   the final output object(s) in the scene.
+
+### Script Variables, Inputs, and Outputs
+
+To run the same macro repeatedly in any scene without name collisions (e.g.
+hardcoded `A`, `B`, `x1`, `x2`), macro scripts extend the tutorial directive
+syntax with scoped variables and explicit I/O:
+
+- **Inputs**: Declared at the top or in step directives (e.g.
+  `> input $A: point`, `> input $B: point`, `> input $L: line`). In Tutorial
+  Mode these can fall back to `setup:` objects; in Tool Mode each input pauses
+  for a canvas pick.
+
+- **Intermediate Bindings**: Directives bind created objects to local variables
+  for subsequent steps (e.g. `> $c1 = circle(center=$A, point=$B)`,
+  `> $x1, $x2 = intersection($c1, $c2)`, `> $bisector = line(p1=$x1, p2=$x2)`).
+  Each invocation maps `$var` to fresh object IDs in the scene.
+
+- **Outputs & Auto-Hiding**: Final objects are marked with `> output $bisector`
+  (or intermediate steps flagged `intermediate=true`). In Tool Mode, any object
+  created by the macro that is not declared as an output is automatically
+  hidden while keeping its constraint dependencies intact so outputs remain
+  reactive when input points are dragged.
+
+### Storage, Persistence, and Tool Registration
+
+- User-authored macros/tutorials use the existing `FileManager` / `FileHolder`
+  storage pipeline (local storage, file import/export, clipboard, and Google
+  Drive) so they can be saved, reopened, and shared like scenes.
+
+- Loaded user macros can be pinned/registered into the **Construct** tool menu
+  and persisted in `Settings` (storing file holder metadata or cached script
+  content so custom tools survive reloads).
+
+### Authoring and Editing
+
+1. **Raw Script Editor (Stage 1)**: A text editor dialog (similar to
+   `JsonSyntaxEditorDialog`) allowing users to write or edit the markdown/script
+   source directly, with syntax validation, **Save** (Local / Google Drive),
+   **Run as Tutorial**, and **Add to Construct Menu** actions.
+
+2. **Interactive Graph-to-Macro Extraction (Stage 2)**: Because `SceneData` is
+   already a directed acyclic constraint graph, users can construct a diagram
+   normally on the canvas, choose **Create Macro from Scene**, select the input
+   objects and desired output objects, and let the app topologically walk the
+   dependency subgraph from inputs to outputs to generate the parameterized
+   macro script automatically. The generated script then opens in the editor
+   for optional step descriptions, renaming, and saving.
 
 For example, to construct a line perpendicular to a given line $L$ through a
 point $P$:
 
-1. Find/place two points $A, B$ on the line $L$.
+1. Declare inputs `$L: line` and `$P: point`.
 
-2. Construct two circles centered at $A$ and $B$ passing through $P$ (or two
-   equal-radius circles from $P$ intersecting $L$ at $A, B$ and then
-   equal-radius circles around $A$ and $B$).
+2. Find/place two points `$A, $B` on `$L` (or draw a circle from `$P`
+   intersecting `$L` at `$A, $B`).
 
-3. Find the intersection points of those two circles.
+3. Construct two circles centered at `$A` and `$B` passing through `$P` (or
+   equal-radius circles around `$A` and `$B`).
 
-4. Construct the hyperbolic line through those intersection points.
+4. Intersect those two circles to get `$x1, $x2`.
+
+5. Construct and output the hyperbolic line through `$x1` and `$x2`.
 
 ## TODO / Next Steps
 
@@ -528,8 +592,8 @@ point $P$:
 - [ ] Revisit Google Cloud Console OAuth Verification Center & Audience
       settings
       (`https://console.cloud.google.com/auth/overview?project=fredgc-hyperbolic`)
-      to complete app verification (or test-user configuration) for the
-      `https://www.googleapis.com/auth/drive` scope once the app is ready.
+      to complete app verification for the non-sensitive
+      `https://www.googleapis.com/auth/drive.file` scope (see Phase 6 below).
 
 ### Phase 2: Hyperbolic Math & Coordinate Transform (`lib/transform.dart`)
 
@@ -594,130 +658,264 @@ point $P$:
 
 ### Phase 5: Implement Tutorials and Macros
 
-#### Proposed Standard Tutorials (For User Review)
+#### Progressive Tool Unlocking
 
-1. **`01_welcome_to_poincare.md` - Welcome to the PoincaréDisk**
+* **Basic Tools (Always Enabled)**: Select, Move Disk, Pan/Zoom, Point,
+  Line, Segment, Ray, Extend Line, Circle, Circle by Radius, Intersection,
+  Distance, Angle, Coordinate X/Y, and Free Parameter.
 
-   - **Concepts**: The unit disk $\mathbb{D} = \{z \in \mathbb{C} : |z| <
-     1\}$, boundary circle at infinity $\partial \mathbb{D}$, and geodesic
-     lines (circular arcs orthogonal to the boundary circle and Euclidean
-     diameters).
+* **Locked Construction Tools**: Advanced construction tools (`midpoint`,
+  `perpendicularBisector`, `angleBisector`, `perpendicular`,
+  `equilateralTriangle`, and future macro tools) start grayed out / disabled
+  in the toolbar with a tooltip indicating which construction tutorial unlocks
+  them.
 
-   - **Activities**: Place points, draw geodesic lines and segments, and
-     inspect orthogonal intersections with the boundary circle.
+* **Completion & Settings Override**: Completing a construction tutorial via
+  `FileManager.finishTutorial()` persists its ID in `Settings`
+  (`completedTutorials`) and unlocks the corresponding tool. A `Settings`
+  toggle (`showAllTools`, default `false`) lets users skip tutorials and
+  unlock all tools immediately.
 
-   - **Takeaway**: Hyperbolic lines appear curved to Euclidean eyes, but
-     inside hyperbolic space they represent straight, shortest-path geodesics.
+#### Planned Tutorials
 
-2. **`02_exponential_distance.md` - Distance & The Edge of the Universe**
+**Part A: Tool Usage & Hyperbolic Exploration**
 
-   - **Concepts**: The hyperbolic distance metric $d(u, v) = 2
-     \operatorname{artanh}\left|\frac{u - v}{1 - \bar{u}v}\right|$ and
-     exponential metric expansion near the boundary circle.
+1. **`01_introduction.md` - Using the Hyperbolic Geometry Tool**
 
-   - **Activities**: Measure distances with the Distance measurement tool,
-     drag points closer to the boundary, and adjust numeric sliders.
+   * *Concepts*: The Poincaré disk $\mathbb{D}$, geodesic lines, segments,
+     rays, circles, selecting/dragging points, and Möbius translation (**Move
+     Disk**).
 
-   - **Takeaway**: The boundary circle is infinitely far away; an infinite
-     universe is represented faithfully inside a finite drawing.
+   * *Activities*: Place points, draw a geodesic line and circle, select and
+     drag a point, and pan/translate the disk.
 
-3. **`03_mobius_translations.md` - Hyperbolic Translations & Homogeneity**
+2. **`02_distance_and_boundary.md` - Distance & The Edge of the Universe**
 
-   - **Concepts**: Möbius disk automorphisms $z \mapsto \frac{z - a}{1 -
-     \bar{a}z}$. Hyperbolic space is homogeneous: every point has identical
-     geometry.
+   * *Concepts*: Hyperbolic distance $d(u, v)$ and exponential expansion near
+     $\partial \mathbb{D}$.
 
-   - **Activities**: Use the **Move Disk** tool to translate an off-center
-     cluster to the origin; observe the preservation of hyperbolic lengths and
-     conformal angles.
+   * *Activities*: Measure distances, drag points toward the boundary circle,
+     and adjust numeric sliders.
 
-   - **Takeaway**: Apparent boundary distortion is an artifact of Euclidean
-     projection; any point can be centered and viewed without distortion.
+3. **`03_tiling_and_zoom.md` - Möbius Translations & Why Triangles Don't Tile**
 
-4. **`04_hyperbolic_circles.md` - Circles with Shifted Centers**
+   * *Concepts*: Local Euclidean appearance vs global hyperbolic curvature;
+     equilateral triangle angles are $< 60^\circ$ so six equilateral triangles
+     around a vertex leave a gap instead of tiling the plane.
 
-   - **Concepts**: Hyperbolic circles are Euclidean circles, but the Euclidean
-     center $C_E$ is shifted closer to the origin than the true hyperbolic
-     center $P$: $C_E = \frac{1 - t^2}{1 - p^2 t^2} P$.
+   * *Activities*: Chain equilateral triangles around a shared vertex to see
+     the gap, use **Move Disk** to center a vertex, and **Pan/Zoom** in close
+     to a small triangle to observe that it looks nearly Euclidean.
 
-   - **Activities**: Construct hyperbolic circles by center and radius,
-     compare hyperbolic vs Euclidean radius, and translate the center to the
-     origin to observe $C_E$ and $P$ align.
+**Part B: Construction Tutorials (Unlocking Toolbar Tools)**
 
-   - **Takeaway**: The metric gradient shifts the Euclidean center while the
-     hyperbolic radius remains constant in all directions.
+4. **`04_midpoint.md` - Construct a Midpoint** *(unlocks Midpoint)*
 
-5. **`05_parallel_postulate.md` - The Failure of Euclid's Fifth Postulate**
+   * *Activities*: Intersect two equal-radius circles centered at $A$ and $B$
+     and intersect the resulting perpendicular bisector with segment $AB$.
 
-   - **Concepts**: The core difference between Euclidean and hyperbolic
-     geometry. Through a point $P \notin L$, there are infinitely many
-     non-intersecting lines.
+5. **`05_perpendicular_bisector.md` - Perpendicular Bisector** *(unlocks
+   Perpendicular Bisector)*
 
-   - **Activities**: Given line $L$ and point $P$, construct the two limiting
-     parallels (asymptotic rays meeting $L$ at the boundary circle) and the
-     fan of divergent ultraparallel lines between them.
+   * *Activities*: Construct the geodesic orthogonal to segment $AB$ through
+     its midpoint using intersecting circles.
 
-   - **Takeaway**: Directly experiencing the non-Euclidean property that
-     launched modern geometry.
+6. **`06_angle_bisector.md` - Angle Bisector** *(unlocks Angle Bisector)*
 
-6. **`06_triangles_and_defect.md` - Triangles & The Angle Defect**
+   * *Activities*: Draw a circle at vertex $B$ to mark equidistant points on
+     both rays, intersect equal-radius circles from those points, and draw the
+     bisecting ray/line.
 
-   - **Concepts**: The angle sum in hyperbolic triangles is strictly less than
-     $180^\circ$ ($\sum \alpha < \pi$). Area is directly proportional to the
-     angle defect: $\text{Area} = \pi - (\alpha + \beta + \gamma)$.
+7. **`07_perpendicular_on_line.md` - Perpendicular Through a Point on a Line**
+   *(unlocks Perpendicular)*
 
-   - **Activities**: Construct a triangle $ABC$, measure the three angles with
-     the Angle tool, drag vertices to vary the triangle's size, and construct
-     an ideal triangle with all vertices on the boundary circle ($\sum \alpha
-     = 0$).
+   * *Activities*: Draw a circle centered at $P \in L$ to find two equidistant
+     points on $L$, then construct their perpendicular bisector.
 
-   - **Takeaway**: There are no similar triangles of different sizes in
-     hyperbolic geometry; scale determines shape and area.
+8. **`08_drop_perpendicular.md` - Drop Perpendicular from External Point**
+   *(also reinforces/unlocks Perpendicular)*
 
-7. **`07_perpendicular_bisector.md` - Classical Compass Constructions**
+   * *Activities*: Draw a circle centered at $P \notin L$ large enough to
+     meet $L$ in two points, then construct their perpendicular bisector
+     through $P$.
 
-   - **Concepts**: Classical straightedge-and-compass constructions in
-     hyperbolic geometry using intersecting circles.
+9. **`09_equilateral_triangle.md` - Equilateral Triangle** *(unlocks
+   Equilateral Triangle)*
 
-   - **Activities**: Construct the perpendicular bisector and midpoint of a
-     segment $AB$ by intersecting equal-radius hyperbolic circles centered at
-     $A$ and $B$.
+   * *Activities*: Intersect circles of radius $AB$ centered at $A$ and $B$
+     and connect the triangle edges.
 
-   - **Takeaway**: Neutral geometry constructions from Euclid's Book I hold
-     without modification in hyperbolic space.
+10. **`10_compass_transfer.md` - Copy Segment (Compass Transfer)** *(unlocks
+    Compass)*
 
-8. **`08_saccheri_quadrilaterals.md` - Saccheri & Lambert Quadrilaterals**
+    * *Activities*: Transfer distance $d(A, B)$ to a target point/ray using
+      circles and measurements.
 
-   - **Concepts**: Quadrilaterals with right angles and equal legs whose
-     summit angles are strictly acute ($< 90^\circ$).
+11. **`11_circumcircle_incircle.md` - Circumcircle & Incircle**
 
-   - **Activities**: Construct a Saccheri quadrilateral, measure summit
-     angles, and observe how the summit curve diverges from a geodesic.
+    * *Activities*: Construct the circumcenter (intersection of perpendicular
+      bisectors, when in $\mathbb{D}$) and incenter (intersection of angle
+      bisectors) of a triangle.
 
-   - **Takeaway**: Retracing the historical investigations of Omar Khayyam,
-     Saccheri, and Lambert.
+12. **`12_limiting_parallel.md` - Limiting Parallels (Euclid's Fifth
+    Postulate)**
 
-#### Architecture Tasks
+    * *Activities*: Given line $L$ and external point $P$, construct limiting
+      parallels meeting $L$ at $\partial \mathbb{D}$ and divergent
+      ultraparallels between them.
 
-- [ ] Adapt the script engine (`lib/script/tutorial_step.dart`,
+13. **`13_ultraparallel_perpendicular.md` - Common Perpendicular of
+    Ultraparallels**
+
+    * *Activities*: Construct the unique geodesic orthogonal to two
+      ultraparallel lines and observe the shortest-distance foot points.
+
+14. **`14_saccheri_quadrilateral.md` - Saccheri & Lambert Quadrilaterals**
+
+    * *Activities*: Construct a quadrilateral with right base angles and equal
+      legs, measure the acute summit angles, and vary leg height.
+
+#### Architecture & Implementation Tasks
+
+- [x] Adapt the script engine (`lib/script/tutorial_step.dart`,
       `tutorial_parser.dart`, `tutorial_controller.dart`, and
       `lib/tutorial_widget.dart`) to support hyperbolic objects, constraints,
       tool selection, point placement, dragging, and sliders.
 
-- [ ] Create debug tutorial (`assets/dev/tutorials/debug_test.md`) testing
-      directives: `reset`, `setup`, `object`, `tool`, `add`, `select`, `drag`,
-      `slider`, and `ok`.
-
-- [ ] Connect `generate_tutorials.py` and register the tutorial overlay card
+- [x] Connect `generate_tutorials.py` and register the tutorial overlay card
       in `AppWidget`.
 
-- [ ] Implement reusable construction macros that pause for user selection of
-      inputs (perpendiculars, angle bisectors, midpoints, ultraparallels).
-
-- [ ] Author standard interactive tutorials in `assets/tutorials/`.
-
-- [ ] Write unit and widget tests (`test/tutorial_test.dart`) verifying
+- [x] Write unit and widget tests (`test/tutorial_test.dart`) verifying
       directive satisfaction and tutorial card interactions.
+
+- [x] Implement progressive tool unlocking in `Settings` (`completedTutorials`,
+      `showAllTools`), `FileManager.finishTutorial()`, and `AppWidget`
+      toolbar chips (grayed out with tutorial tooltip until unlocked).
+
+- [x] Extend `tutorial_step.dart` with any needed directives for zoom/pan,
+      disk translation, and geometric construction verification (e.g., checking
+      that a constructed line/point matches a target constraint or geometry).
+
+- [x] Author the tool-usage and construction tutorials in `assets/tutorials/`
+      and run `generate_tutorials.py`.
+
+- [x] Implement user-authored macro system (Stage 1):
+
+  - Extend script parser/engine with `$var` bindings, `input` / `output`
+    declarations, and `MacroRunner` (prompts for inputs only, executes steps in
+    one undo transaction, auto-hides intermediates).
+
+  - Support saving macro scripts to Local Storage (`Settings`) and Google
+    Drive (`DriveHolder`), and registering loaded macros as tools in the
+    **Construct** menu.
+
+  - Add raw script text editor dialog with validation, Save, Run as Tutorial,
+    and Register as Tool actions.
+
+- [ ] Implement interactive macro authoring & Drive loading (Stage 2):
+
+  - Add **Load from Drive** / `.md` file import in `MacroEditorDialog` and
+    `FileManager` so saved macro scripts can be reopened from Google Drive or
+    local files.
+
+  - Add **Create Macro from Scene** flow that extracts a parameterized macro
+    script from the constraint graph given user-selected input and output
+    objects.
+
+- [ ] Implement remaining built-in macro/compound constructors (Circumcircle,
+      Incircle, Limiting Parallel, Common Perpendicular, Saccheri
+      Quadrilateral) as needed for Part B tutorials.
+
+### Phase 6: Android Release & Dual-Type Google Drive Integration
+
+Hyperbolic supports two distinct file types across Web Drive, Android Drive,
+Android `ACTION_VIEW`, and local file import/export (no Android TV support):
+
+* **Scene Files (JSON)**: MIME type `application/hyperbolic`, file extension
+  `.hyperbolic`.
+
+* **Tutorial / Construction / Macro Scripts (Markdown)**: MIME type
+  `application/hyperbolic-script`, file extension `.hyperbolic.md`.
+
+#### Stage 1: OAuth Scope, `about.html` & Dual-Type Drive Support
+
+- [ ] Switch `MyDriveAccess.scopes` in `lib/drive/drive_auth.dart` from
+      `DriveApi.driveScope` (restricted) to `DriveApi.driveFileScope`
+      (`.../auth/drive.file`, non-sensitive, free verification).
+
+- [ ] Update `doc/about.md` so `<title>` and `<h1>` match the OAuth App name
+      verbatim (`Hyperbolic Drawing Tool`), explain optional Drive usage, and
+      link to `https://hyperbolic.gchouse.org/`, `privacy.html`, and
+      `terms.html`. Update `Makefile` to build `web/about.html` with
+      `(v{{ VERSION }})` stripped.
+
+- [ ] Refactor `MyDriveAccess`, `DriveHolder`, `DriveTab`/`DriveDialog`,
+      `UploadRow`, and `MacroEditorDialog` to support both
+      `application/hyperbolic` (`.hyperbolic`) and
+      `application/hyperbolic-script` (`.hyperbolic.md`).
+
+- [ ] Auto-detect scene vs. script from Drive metadata `mimeType` and filename
+      extension when opening files via `?drive=`, Drive Web "Open with"
+      (`?state=`), local upload, or Android `ACTION_VIEW`.
+
+#### Stage 2: Android Build, Release Signing & `ACTION_VIEW`
+
+- [ ] Configure `upload-keystore.jks` release signing (`KEYSTORE_PW` /
+      `~/.android/key.properties` with `debug` fallback) in
+      `android/app/build.gradle.kts`, and add `SHELL := /bin/bash`, `aab`, and
+      `play-store-assets` targets to `Makefile`.
+
+- [ ] Add `<uses-permission android:name="android.permission.INTERNET"/>` and
+      `ACTION_VIEW` `<intent-filter>` blocks for both `application/hyperbolic`
+      (`.hyperbolic`) and `application/hyperbolic-script` (`.hyperbolic.md`) in
+      `android/app/src/main/AndroidManifest.xml`.
+
+- [ ] Implement `MethodChannel('org.gchouse.hyperbolic/intent')` in
+      `android/app/src/main/kotlin/org/gchouse/hyperbolic/MainActivity.kt`
+      (passing `content`, `name`, and `mimeType`), add `lib/platform_io.dart`
+      and `lib/platform_stub.dart`, and wire `_openFromIntentPayload` in
+      `FileManager.initialize()`.
+
+- [ ] Generate Play Store graphics (`make play-store-assets`) and capture
+      Phone/Tablet screenshots in `play_store_images/` with
+      `android-screenshots`.
+
+#### Stage 3: Firebase, Google Cloud & Play Console Registration
+
+- [ ] In **Firebase Console** (`fredgc-hyperbolic` > `org.gchouse.hyperbolic`),
+      add Debug SHA-256 and Upload (`upload-keystore.jks`) SHA-1/SHA-256.
+
+- [ ] In **Google Play Console**, create `org.gchouse.hyperbolic` ("Use a new
+      app signing key"), bump `roll_build_number.sh --android`, build
+      `make aab`, and upload to **Internal testing** to generate the Play App
+      Signing certificate.
+
+- [ ] Add **Google Play App Signing (Classical)** SHA-1/SHA-256 to Firebase
+      Console (6 fingerprints total) and re-run `flutterfire configure -y` to
+      refresh `android/app/google-services.json`.
+
+- [ ] In **Google Cloud Console** (`fredgc-hyperbolic`):
+
+  - Confirm **Google Drive API** is enabled and configure **Drive UI
+    Integration** (upload `assets/icons/drive-icon-*.png`, Open URL
+    `https://hyperbolic.gchouse.org/`, register both `application/hyperbolic` /
+    `.hyperbolic` and `application/hyperbolic-script` / `.hyperbolic.md`).
+
+  - Configure **Google Auth Platform > Branding & Data Access**
+    (`.../auth/drive.file`, `about.html`, `privacy.html`, `terms.html`,
+    verified domain `gchouse.org`).
+
+  - Verify Web OAuth Authorized JavaScript Origins (`localhost:5510`,
+    `localhost:5004`, `https://hyperbolic.gchouse.org`,
+    `https://fredgc-hyperbolic.web.app`) and click **Verify ownership** on the
+    Play App Signing Android client.
+
+  - Switch **Audience** to **In production** and submit for OAuth verification.
+
+- [ ] Complete Google Play Console questionnaires per `android-build.md`
+      (App access: optional Drive note; IARC: No user-to-user exchange; Target
+      audience: 13+; Data safety: Name, Email, User IDs, Files and docs —
+      Collected, not shared, not ephemeral, optional, App functionality).
 
 ### For first release
 

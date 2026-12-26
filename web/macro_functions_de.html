@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Makrofunktionen</title>
+  <style>
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <link rel="stylesheet" href="css/doc_style.css" />
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">Makrofunktionen</h1>
+</header>
+<p>Diese Seite listet alle 20 integrierten Funktionen der Makrosprache
+auf. Funktionsnamen und benannte Parameter unterscheiden nicht zwischen
+Groß- und Kleinschreibung.</p>
+<h2 id="geraden-strecken-strahlen">1. Geraden, Strecken &amp;
+Strahlen</h2>
+<table>
+<colgroup>
+<col style="width: 10%" />
+<col style="width: 35%" />
+<col style="width: 9%" />
+<col style="width: 43%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Funktion</th>
+<th>Parameter (Aliase)</th>
+<th>Rückgabe</th>
+<th>Beschreibung</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>line</code></td>
+<td><code>p1</code> (<code>from</code>), <code>p2</code>
+(<code>to</code>)</td>
+<td>1 Gerade</td>
+<td>Geodätische Gerade durch p1, p2</td>
+</tr>
+<tr class="even">
+<td><code>segment</code></td>
+<td><code>p1</code> (<code>from</code>), <code>p2</code>
+(<code>to</code>)</td>
+<td>1 Gerade</td>
+<td>Geodätische Strecke zwischen p1, p2</td>
+</tr>
+<tr class="odd">
+<td><code>ray</code></td>
+<td><code>p1</code> (<code>from</code>), <code>p2</code>
+(<code>to</code>)</td>
+<td>1 Gerade</td>
+<td>Geodätischer Strahl von p1 durch p2</td>
+</tr>
+</tbody>
+</table>
+<p>Mit <code>?=</code> (<code>find_or_create</code>) akzeptieren alle
+drei optional <code>style=any</code>.</p>
+<h2 id="kreise-zirkel">2. Kreise &amp; Zirkel</h2>
+<table>
+<colgroup>
+<col style="width: 15%" />
+<col style="width: 35%" />
+<col style="width: 8%" />
+<col style="width: 41%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Funktion</th>
+<th>Parameter (Aliase)</th>
+<th>Rückgabe</th>
+<th>Beschreibung</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>circle</code></td>
+<td><code>center</code> (<code>c</code>), <code>point</code>
+(<code>p</code>)</td>
+<td>1 Kreis</td>
+<td>Kreis um <code>center</code> durch <code>point</code></td>
+</tr>
+<tr class="even">
+<td><code>circle_radius</code></td>
+<td><code>center</code> (<code>c</code>), <code>radius</code>
+(<code>r</code>)</td>
+<td>1 Kreis</td>
+<td>Kreis um <code>center</code> mit Radius <code>radius</code></td>
+</tr>
+<tr class="odd">
+<td><code>compass</code></td>
+<td><code>center</code> (<code>c</code>), <code>p1</code>,
+<code>p2</code></td>
+<td>1 Kreis</td>
+<td>Kreis um <code>center</code> mit Radius <code>d(p1,p2)</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="schnittpunkte-freie-objekte">3. Schnittpunkte &amp; freie
+Objekte</h2>
+<table>
+<colgroup>
+<col style="width: 12%" />
+<col style="width: 41%" />
+<col style="width: 12%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Funktion</th>
+<th>Parameter (Aliase)</th>
+<th>Rückgabe</th>
+<th>Beschreibung</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>intersection</code></td>
+<td><code>obj1</code> (<code>curve1</code>, <code>c1</code>),
+<code>obj2</code> (<code>curve2</code>, <code>c2</code>)</td>
+<td>1 oder 2 Punkte</td>
+<td>Schnittpunkt(e) zweier Kurven</td>
+</tr>
+<tr class="even">
+<td><code>point</code></td>
+<td><code>x</code>, <code>y</code>, optional <code>name</code></td>
+<td>1 Punkt</td>
+<td>Freier Punkt bei <code>(x, y)</code></td>
+</tr>
+<tr class="odd">
+<td><code>number</code></td>
+<td><code>value</code>, optional <code>name</code></td>
+<td>1 Zahl</td>
+<td>Freier Skalarparameter (Standard <code>1.0</code>)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="zusammengesetzte-konstruktionen">4. Zusammengesetzte
+Konstruktionen</h2>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 32%" />
+<col style="width: 12%" />
+<col style="width: 34%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Funktion</th>
+<th>Parameter (Aliase)</th>
+<th>Rückgabe</th>
+<th>Beschreibung</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>midpoint</code></td>
+<td><code>p1</code>, <code>p2</code></td>
+<td>1 Punkt</td>
+<td>Hyperbolischer Mittelpunkt</td>
+</tr>
+<tr class="even">
+<td><code>perpendicular</code></td>
+<td><code>line</code> (<code>base</code>), <code>point</code>
+(<code>p1</code>, <code>p</code>)</td>
+<td>1 Gerade</td>
+<td>Senkrechte zu <code>line</code> durch <code>point</code></td>
+</tr>
+<tr class="odd">
+<td><code>perpendicular_bisector</code></td>
+<td><code>p1</code>, <code>p2</code></td>
+<td>1 Gerade</td>
+<td>Mittelsenkrechte von <code>p1</code> und <code>p2</code></td>
+</tr>
+<tr class="even">
+<td><code>angle_bisector</code></td>
+<td><code>p1</code>, <code>vertex</code> (<code>v</code>),
+<code>p2</code></td>
+<td>1 Strahl</td>
+<td>Winkelhalbierende von <code>p1-vertex-p2</code></td>
+</tr>
+<tr class="odd">
+<td><code>equilateral_triangle</code></td>
+<td><code>p1</code>, <code>p2</code></td>
+<td>1 Punkt</td>
+<td>Dritter Eckpunkt des gleichseitigen △</td>
+</tr>
+<tr class="even">
+<td><code>limiting_parallel</code></td>
+<td><code>line</code> (<code>base</code>), <code>point</code>
+(<code>p</code>)</td>
+<td>1 oder 2 Geraden</td>
+<td>Grenzparallele(n) zu <code>line</code> durch <code>point</code></td>
+</tr>
+<tr class="odd">
+<td><code>common_perpendicular</code></td>
+<td><code>line1</code> (<code>l1</code>), <code>line2</code>
+(<code>l2</code>)</td>
+<td>1 Gerade</td>
+<td>Gemeinsame Senkrechte zweier Ultraparallelen</td>
+</tr>
+<tr class="even">
+<td><code>saccheri_summit</code></td>
+<td><code>p1</code> (<code>a</code>), <code>p2</code> (<code>b</code>),
+<code>height</code> (<code>h</code>)</td>
+<td>1 oder 2 Punkte</td>
+<td>Scheitelpunkte <code>D</code>, <code>C</code> eines
+Saccheri-Vierecks</td>
+</tr>
+</tbody>
+</table>
+<h2 id="messungen-arithmetik">5. Messungen &amp; Arithmetik</h2>
+<table>
+<colgroup>
+<col style="width: 11%" />
+<col style="width: 34%" />
+<col style="width: 9%" />
+<col style="width: 45%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Funktion</th>
+<th>Parameter (Aliase)</th>
+<th>Rückgabe</th>
+<th>Beschreibung</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>distance</code></td>
+<td><code>p1</code>, <code>p2</code></td>
+<td>1 Zahl</td>
+<td>Hyperbolischer Abstand <code>d(p1, p2)</code></td>
+</tr>
+<tr class="even">
+<td><code>angle</code></td>
+<td><code>p1</code>, <code>vertex</code> (<code>v</code>),
+<code>p2</code></td>
+<td>1 Zahl</td>
+<td>Konformer Winkel in Grad</td>
+</tr>
+<tr class="odd">
+<td><code>sum</code></td>
+<td><code>$n1, $n2, ...</code> (positional)</td>
+<td>1 Zahl</td>
+<td>Summe von zwei oder mehr Zahlen</td>
+</tr>
+</tbody>
+</table>
+<h2 id="andere-makros-aufrufen">6. Andere Makros aufrufen</h2>
+<table>
+<colgroup>
+<col style="width: 8%" />
+<col style="width: 38%" />
+<col style="width: 15%" />
+<col style="width: 37%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Funktion</th>
+<th>Parameter</th>
+<th>Rückgabe</th>
+<th>Beschreibung</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>macro</code></td>
+<td><code>"Macro Name"</code>, <code>$arg1</code>, <code>$arg2</code>,
+…</td>
+<td>Makro-Ausgaben</td>
+<td>Führt ein geladenes Makro aus</td>
+</tr>
+</tbody>
+</table>
+<p>Erforderliche Makros werden mit
+<code>&gt; requires "Macro Name"</code> deklariert.</p>
+<p>Zurück zu <a href="macros.html">Makros &amp; Skripte</a> oder <a
+href="macro_language.html">Makrosprache</a>.</p>
+</body>
+</html>

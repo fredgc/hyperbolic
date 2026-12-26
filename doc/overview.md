@@ -3,10 +3,10 @@ title: Hyperbolic Overview
 ---
 
 The Hyperbolic Drawing Tool is an interactive canvas for constructing and
-exploring hyperbolic geometry within the **PoincaréDisk model** ($\mathbb{D} =
+exploring hyperbolic geometry within the **Poincaré Disk model** ($\mathbb{D} =
 \{z \in \mathbb{C} : |z| < 1\}$).
 
-In the Poincarédisk, all of neutral geometry (Euclid's postulates without the
+In the Poincaré disk, all of neutral geometry (Euclid's postulates without the
 parallel postulate) holds, while the parallel postulate fails: given a line
 $L$ and an external point $P \notin L$, there are infinitely many distinct
 lines through $P$ that never meet $L$.
@@ -21,7 +21,7 @@ lines through $P$ that never meet $L$.
   Euclidean circular arcs that intersect the unit circle at right angles
   ($90^\circ$), as well as Euclidean diameters passing through the origin.
 
-* **Conformal Angles**: The Poincarédisk is conformal: the angle between two
+* **Conformal Angles**: The Poincaré disk is conformal: the angle between two
   hyperbolic lines equals the Euclidean angle between their tangent vectors at
   the intersection point.
 

@@ -84,8 +84,7 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -93,9 +92,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -1189,6 +1186,600 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Select a point to extract its Y coordinate'**
   String get promptMeasureCoordY;
+
+  /// Tool label for summing multiple numbers
+  ///
+  /// In en, this message translates to:
+  /// **'Sum Numbers'**
+  String get toolSumNumbers;
+
+  /// Prompt when no numbers are selected for summing
+  ///
+  /// In en, this message translates to:
+  /// **'Select numbers in the Parameters panel to sum'**
+  String get promptSumNumbers;
+
+  /// Prompt when one number is selected for summing
+  ///
+  /// In en, this message translates to:
+  /// **'Select at least one more number to sum (1 selected)'**
+  String get promptSumNumbersOne;
+
+  /// Prompt when two or more numbers are selected for summing
+  ///
+  /// In en, this message translates to:
+  /// **'Select more numbers or click Done ({count} selected)'**
+  String promptSumNumbersReady(int count);
+
+  /// Tool label for adding free number parameters
+  ///
+  /// In en, this message translates to:
+  /// **'Free Number'**
+  String get toolFreeNumber;
+
+  /// Tool label for reordering numbers in the Parameters panel
+  ///
+  /// In en, this message translates to:
+  /// **'Reorder Numbers'**
+  String get toolReorderNumbers;
+
+  /// Prompt when Free Number tool is active
+  ///
+  /// In en, this message translates to:
+  /// **'Click + at the bottom of the Parameters list to add a free number'**
+  String get promptFreeNumber;
+
+  /// Prompt when Reorder Numbers tool is active
+  ///
+  /// In en, this message translates to:
+  /// **'Drag the handle on any number in the Parameters panel to reorder'**
+  String get promptReorderNumbers;
+
+  /// Help navigation item for Macros & Scripts
+  ///
+  /// In en, this message translates to:
+  /// **'Macros & Scripts'**
+  String get helpMacros;
+
+  /// Help navigation item for Macro Language
+  ///
+  /// In en, this message translates to:
+  /// **'Macro Language'**
+  String get helpMacroLanguage;
+
+  /// Help navigation item for Macro Functions Reference
+  ///
+  /// In en, this message translates to:
+  /// **'Macro Functions'**
+  String get helpMacroFunctions;
+
+  /// Tooltip for the help button in Manage Macros dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Macro Help'**
+  String get macroHelpTooltip;
+
+  /// Help menu item for the Recent Changes page
+  ///
+  /// In en, this message translates to:
+  /// **'Recent Changes'**
+  String get helpRecentChanges;
+
+  /// Title and tooltip for the objects list dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Objects'**
+  String get objectsTitle;
+
+  /// Empty state message in the objects list dialog
+  ///
+  /// In en, this message translates to:
+  /// **'No objects in scene.'**
+  String get noObjectsInScene;
+
+  /// Placeholder name for an unnamed scene object
+  ///
+  /// In en, this message translates to:
+  /// **'(unnamed)'**
+  String get unnamedObject;
+
+  /// Tooltip to hide an object
+  ///
+  /// In en, this message translates to:
+  /// **'Hide'**
+  String get hideTooltip;
+
+  /// Tooltip to show a hidden object
+  ///
+  /// In en, this message translates to:
+  /// **'Show'**
+  String get showTooltip;
+
+  /// Checkbox label to apply color to newly created objects
+  ///
+  /// In en, this message translates to:
+  /// **'Use for new objects'**
+  String get useForNewObjects;
+
+  /// Construct menu item to open the macro manager
+  ///
+  /// In en, this message translates to:
+  /// **'Manage Macros...'**
+  String get manageMacrosMenuItem;
+
+  /// Construct menu item to start recording a macro or tutorial
+  ///
+  /// In en, this message translates to:
+  /// **'Record Macro / Tutorial...'**
+  String get recordMacroTutorialMenuItem;
+
+  /// Tooltip to switch angle display unit to radians
+  ///
+  /// In en, this message translates to:
+  /// **'Switch to radians'**
+  String get switchToRadiansTooltip;
+
+  /// Tooltip to switch angle display unit to degrees
+  ///
+  /// In en, this message translates to:
+  /// **'Switch to degrees'**
+  String get switchToDegreesTooltip;
+
+  /// Title of the number slider limits dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Limits: {name}'**
+  String limitsDialogTitle(String name);
+
+  /// Label for minimum value input
+  ///
+  /// In en, this message translates to:
+  /// **'Min'**
+  String get minLabel;
+
+  /// Label for maximum value input
+  ///
+  /// In en, this message translates to:
+  /// **'Max'**
+  String get maxLabel;
+
+  /// Label before angle display unit chips
+  ///
+  /// In en, this message translates to:
+  /// **'Display unit: '**
+  String get displayUnitLabel;
+
+  /// Short label for radians unit
+  ///
+  /// In en, this message translates to:
+  /// **'rad'**
+  String get unitRad;
+
+  /// Short label for degrees unit
+  ///
+  /// In en, this message translates to:
+  /// **'deg (°)'**
+  String get unitDeg;
+
+  /// Validation error when min is not finite or not less than max
+  ///
+  /// In en, this message translates to:
+  /// **'Min must be a finite number less than Max.'**
+  String get limitsValidationError;
+
+  /// Dialog title shown before clearing canvas for macro recording
+  ///
+  /// In en, this message translates to:
+  /// **'Start Recording on Blank Scene'**
+  String get startRecordingBlankTitle;
+
+  /// Dialog message when starting recording with unsaved changes
+  ///
+  /// In en, this message translates to:
+  /// **'Recording starts on a blank canvas. Your current drawing has unsaved changes. Would you like to stash it (and restore it when recording ends), save it, or discard it?'**
+  String get startRecordingUnsavedMessage;
+
+  /// Dialog message when starting recording with a saved scene
+  ///
+  /// In en, this message translates to:
+  /// **'Recording starts on a blank canvas. Would you like to stash your current drawing (and restore it when recording ends) or clear it?'**
+  String get startRecordingSavedMessage;
+
+  /// Button label to clear the canvas
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get clearAction;
+
+  /// Button label to stash the current scene temporarily
+  ///
+  /// In en, this message translates to:
+  /// **'Stash'**
+  String get stashAction;
+
+  /// Recorder card title during the input creation phase
+  ///
+  /// In en, this message translates to:
+  /// **'Record: Create Inputs'**
+  String get recordCreateInputsTitle;
+
+  /// Recorder card title during step recording
+  ///
+  /// In en, this message translates to:
+  /// **'Recording — Step {step}'**
+  String recordingStepTitle(int step);
+
+  /// Tooltip for closing and cancelling macro recording
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel Recording'**
+  String get cancelRecordingTooltip;
+
+  /// Instructions in recorder card during input phase
+  ///
+  /// In en, this message translates to:
+  /// **'Create the starting objects on the canvas (points, lines, circles, or numbers), then click Start Steps.'**
+  String get recordInputsInstructions;
+
+  /// Empty state text when no input objects have been created
+  ///
+  /// In en, this message translates to:
+  /// **'No input objects yet.'**
+  String get noInputObjectsYet;
+
+  /// Instructions in recorder card during step recording phase
+  ///
+  /// In en, this message translates to:
+  /// **'Perform constructions, hide, rename, or change colors. Click Next Step to group actions into separate tutorial steps.'**
+  String get recordStepsInstructions;
+
+  /// Count of previously recorded steps
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 previous step recorded.} other{{count} previous steps recorded.}}'**
+  String previousStepsRecorded(int count);
+
+  /// Empty state text when no actions have been recorded in the current step
+  ///
+  /// In en, this message translates to:
+  /// **'No actions in this step yet.'**
+  String get noActionsInStepYet;
+
+  /// Button label to advance from input phase to step recording
+  ///
+  /// In en, this message translates to:
+  /// **'Start Steps'**
+  String get startStepsButton;
+
+  /// Button label to start a new tutorial step while recording
+  ///
+  /// In en, this message translates to:
+  /// **'Next Step'**
+  String get nextStepButton;
+
+  /// Title of output picker dialog when finishing a recording
+  ///
+  /// In en, this message translates to:
+  /// **'Finish Recording'**
+  String get finishRecordingTitle;
+
+  /// Default title for a newly recorded macro or tutorial
+  ///
+  /// In en, this message translates to:
+  /// **'Custom Construction'**
+  String get defaultCustomConstructionTitle;
+
+  /// Input label for optional description field
+  ///
+  /// In en, this message translates to:
+  /// **'Description (optional)'**
+  String get descriptionOptionalLabel;
+
+  /// Heading showing selected macro output count
+  ///
+  /// In en, this message translates to:
+  /// **'Macro Outputs ({count})'**
+  String macroOutputsHeading(int count);
+
+  /// Helper text explaining macro output selection
+  ///
+  /// In en, this message translates to:
+  /// **'Selected objects stay visible when run as a macro; unselected intermediate objects are hidden.'**
+  String get macroOutputsHelp;
+
+  /// Message when a recorded script has no derived output objects
+  ///
+  /// In en, this message translates to:
+  /// **'No derived construction objects (will save as tutorial-only).'**
+  String get noDerivedOutputsMessage;
+
+  /// Object name with hidden suffix
+  ///
+  /// In en, this message translates to:
+  /// **'{name} (hidden)'**
+  String objectHiddenSuffix(String name);
+
+  /// Button to return to recording from output picker
+  ///
+  /// In en, this message translates to:
+  /// **'Keep Recording'**
+  String get keepRecordingButton;
+
+  /// Button to confirm outputs and open the script editor
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Script'**
+  String get editScriptButton;
+
+  /// Lowercase kind label for a point object
+  ///
+  /// In en, this message translates to:
+  /// **'point'**
+  String get objectKindPoint;
+
+  /// Lowercase kind label for a circle object
+  ///
+  /// In en, this message translates to:
+  /// **'circle'**
+  String get objectKindCircle;
+
+  /// Lowercase kind label for a number object
+  ///
+  /// In en, this message translates to:
+  /// **'number'**
+  String get objectKindNumber;
+
+  /// Lowercase fallback kind label for a generic object
+  ///
+  /// In en, this message translates to:
+  /// **'object'**
+  String get objectKindObject;
+
+  /// Title of the macro editor and manager dialog
+  ///
+  /// In en, this message translates to:
+  /// **'Manage Macros & Scripts'**
+  String get manageMacrosTitle;
+
+  /// Heading for the active macros list pane
+  ///
+  /// In en, this message translates to:
+  /// **'Active Macros'**
+  String get activeMacrosHeading;
+
+  /// Tooltip for creating a new macro
+  ///
+  /// In en, this message translates to:
+  /// **'New Macro'**
+  String get newMacroTooltip;
+
+  /// Tooltip for loading a macro or tutorial script
+  ///
+  /// In en, this message translates to:
+  /// **'Load Script...'**
+  String get loadScriptTooltip;
+
+  /// Section header for loaded and user-defined macros
+  ///
+  /// In en, this message translates to:
+  /// **'Loaded & Custom'**
+  String get loadedAndCustomHeading;
+
+  /// Label indicating a built-in macro
+  ///
+  /// In en, this message translates to:
+  /// **'Built-in'**
+  String get builtInLabel;
+
+  /// Tooltip for removing a custom macro
+  ///
+  /// In en, this message translates to:
+  /// **'Remove macro'**
+  String get removeMacroTooltip;
+
+  /// Button label to load a script
+  ///
+  /// In en, this message translates to:
+  /// **'Load...'**
+  String get loadEllipsis;
+
+  /// Button label to save a script with a new name or location
+  ///
+  /// In en, this message translates to:
+  /// **'Save As...'**
+  String get saveAsEllipsis;
+
+  /// Button label to copy a shareable link
+  ///
+  /// In en, this message translates to:
+  /// **'Share Link'**
+  String get shareLinkButton;
+
+  /// Button label to start recording a macro
+  ///
+  /// In en, this message translates to:
+  /// **'Record...'**
+  String get recordEllipsis;
+
+  /// Notice shown when editing a built-in macro
+  ///
+  /// In en, this message translates to:
+  /// **'Editing a built-in script saves a custom copy.'**
+  String get editingBuiltInNotice;
+
+  /// Button label to run the current script as a tutorial
+  ///
+  /// In en, this message translates to:
+  /// **'Run as Tutorial'**
+  String get runAsTutorialButton;
+
+  /// Button label to save the macro as a tool
+  ///
+  /// In en, this message translates to:
+  /// **'Save Tool'**
+  String get saveToolButton;
+
+  /// Button label to save and immediately activate the macro tool
+  ///
+  /// In en, this message translates to:
+  /// **'Save & Run Tool'**
+  String get saveAndRunToolButton;
+
+  /// Default title for an unnamed script
+  ///
+  /// In en, this message translates to:
+  /// **'Custom Script'**
+  String get defaultCustomScriptTitle;
+
+  /// Warning when script references unloaded macros
+  ///
+  /// In en, this message translates to:
+  /// **'Warning: Required macro(s) not loaded: {names}. You can edit the script here, but load the required macro(s) before running.'**
+  String macroWarningMissing(String names);
+
+  /// Error when trying to run a macro with missing dependencies
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot run \"{name}\": required macro(s) not loaded: {names}.'**
+  String macroErrorMissingForRun(String name, String names);
+
+  /// Status message after saving a macro
+  ///
+  /// In en, this message translates to:
+  /// **'Saved \"{name}\" to active macros.'**
+  String macroSavedStatus(String name);
+
+  /// Status message after removing a macro
+  ///
+  /// In en, this message translates to:
+  /// **'Removed \"{name}\" from active macros.'**
+  String macroRemovedStatus(String name);
+
+  /// Error when attempting to run an empty script
+  ///
+  /// In en, this message translates to:
+  /// **'Script is empty.'**
+  String get macroErrorEmptyScript;
+
+  /// Error when script has no markdown step headings
+  ///
+  /// In en, this message translates to:
+  /// **'Script must contain at least one ## step to run as a tutorial.'**
+  String get macroErrorNoTutorialSteps;
+
+  /// Error when running a tutorial with missing macro dependencies
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot run tutorial \"{title}\": required macro(s) not loaded: {names}.'**
+  String tutorialErrorMissingForRun(String title, String names);
+
+  /// Error when a loaded script file is empty
+  ///
+  /// In en, this message translates to:
+  /// **'Loaded script is empty.'**
+  String get macroErrorLoadedEmpty;
+
+  /// Status message after loading a tutorial-only script
+  ///
+  /// In en, this message translates to:
+  /// **'Loaded tutorial \"{title}\". Edit and use Run as Tutorial or Save As... to save/share.'**
+  String macroStatusLoadedTutorial(String title);
+
+  /// Status message after loading a built-in macro
+  ///
+  /// In en, this message translates to:
+  /// **'Loaded built-in \"{name}\". Edit and Save Tool or Save As... to keep your copy.'**
+  String macroStatusLoadedBuiltIn(String name);
+
+  /// Status message after loading a custom macro
+  ///
+  /// In en, this message translates to:
+  /// **'Loaded \"{name}\" and added to active macros.'**
+  String macroStatusLoadedCustom(String name);
+
+  /// Status message when a loaded script has validation errors
+  ///
+  /// In en, this message translates to:
+  /// **'Loaded script with validation errors.'**
+  String get macroStatusLoadedWithErrors;
+
+  /// Error message when loading a script throws
+  ///
+  /// In en, this message translates to:
+  /// **'Load error: {error}'**
+  String macroErrorLoadFailed(String error);
+
+  /// Error when trying to save an empty script
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot save an empty script.'**
+  String get macroErrorSaveEmpty;
+
+  /// Error when saving a script returns false
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to save script.'**
+  String get macroErrorSaveFailed;
+
+  /// Status message after copying script URL
+  ///
+  /// In en, this message translates to:
+  /// **'Copied shareable URL for \"{title}\" to clipboard.'**
+  String macroStatusCopiedUrl(String title);
+
+  /// Status message after copying script text to clipboard
+  ///
+  /// In en, this message translates to:
+  /// **'Copied \"{title}\" to clipboard.'**
+  String macroStatusCopiedClipboard(String title);
+
+  /// Status message after saving script to local storage
+  ///
+  /// In en, this message translates to:
+  /// **'Saved \"{title}\" to local storage.'**
+  String macroStatusSavedLocal(String title);
+
+  /// Status message after saving script to Google Drive
+  ///
+  /// In en, this message translates to:
+  /// **'Saved \"{title}\" to Google Drive.'**
+  String macroStatusSavedDrive(String title);
+
+  /// Generic status message after saving a script
+  ///
+  /// In en, this message translates to:
+  /// **'Saved \"{title}\".'**
+  String macroStatusSavedGeneric(String title);
+
+  /// Error message when saving a script throws
+  ///
+  /// In en, this message translates to:
+  /// **'Save error: {error}'**
+  String macroErrorSaveFailedDetail(String error);
+
+  /// Error when attempting to share an empty script
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot share an empty script.'**
+  String get macroErrorShareEmpty;
+
+  /// Status message after copying a shareable script link
+  ///
+  /// In en, this message translates to:
+  /// **'Copied shareable link for \"{title}\" to clipboard.'**
+  String macroStatusCopiedShareLink(String title);
+
+  /// Accessibility semantics label for the main drawing canvas
+  ///
+  /// In en, this message translates to:
+  /// **'Poincaré disk hyperbolic geometry canvas'**
+  String get poincareCanvasLabel;
+
+  /// Accessibility semantics value summarizing objects on the canvas
+  ///
+  /// In en, this message translates to:
+  /// **'{points, plural, =0{No points} =1{1 point} other{{points} points}}, {lines, plural, =0{no lines} =1{1 line} other{{lines} lines}}, {circles, plural, =0{no circles} =1{1 circle} other{{circles} circles}}'**
+  String poincareCanvasValue(int points, int lines, int circles);
 }
 
 class _AppLocalizationsDelegate

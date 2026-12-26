@@ -50,8 +50,10 @@ void main() {
       await tester.pumpWidget(app.build());
       await tester.pumpAndSettle();
 
+      expect(find.byTooltip('Free Number'), findsOneWidget);
+      await tester.tap(find.byIcon(Icons.menu));
+      await tester.pumpAndSettle();
       expect(find.byIcon(Icons.language_rounded), findsOneWidget);
-      expect(find.byTooltip('Add Free Parameter'), findsOneWidget);
     });
 
     testWidgets('App renders in Spanish when Locale is es', (tester) async {
@@ -63,7 +65,7 @@ void main() {
       await tester.pumpWidget(app.build());
       await tester.pumpAndSettle();
 
-      expect(find.byTooltip('Añadir parámetro libre'), findsOneWidget);
+      expect(find.byTooltip('Número libre'), findsOneWidget);
     });
 
     testWidgets(
@@ -102,12 +104,12 @@ void main() {
       await tester.pumpWidget(app.build());
       await tester.pumpAndSettle();
 
-      expect(find.byTooltip('Añadir parámetro libre'), findsOneWidget);
+      expect(find.byTooltip('Número libre'), findsOneWidget);
 
       await LocaleController.setLocale(null);
       await tester.pumpAndSettle();
 
-      expect(find.byTooltip('Add Free Parameter'), findsOneWidget);
+      expect(find.byTooltip('Free Number'), findsOneWidget);
     });
 
     testWidgets('App renders across all supported locales', (tester) async {
@@ -119,7 +121,7 @@ void main() {
 
         await tester.pumpWidget(app.build());
         await tester.pumpAndSettle();
-        expect(find.byIcon(Icons.language_rounded), findsOneWidget);
+        expect(find.byIcon(Icons.menu), findsOneWidget);
       }
     });
 

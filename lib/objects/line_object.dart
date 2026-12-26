@@ -40,7 +40,7 @@ class LineObject extends SceneObject {
     this.line,
     this.p1,
     this.p2,
-    super.color = 0xFF1E88E5, // Blue
+    super.color = 2,
     super.visible = true,
     super.locked = false,
     super.constraintId,
@@ -71,7 +71,7 @@ class LineObject extends SceneObject {
       p2: json['p2'] != null
           ? HyperbolicPoint.fromJson(json['p2'] as Map<String, dynamic>)
           : null,
-      color: (json['color'] as num?)?.toInt() ?? 0xFF1E88E5,
+      color: SceneObject.parseColorIndex(json['color'], defaultIndex: 2),
       visible: json['visible'] as bool? ?? true,
       locked: json['locked'] as bool? ?? false,
       constraintId: json['constraintId'] as String?,

@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Makrokomandos ir scenarijai</title>
+  <style>
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <link rel="stylesheet" href="css/doc_style.css" />
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">Makrokomandos ir scenarijai</h1>
+</header>
+<p><strong>Makrokomanda</strong> yra pakartotinai naudojama hiperbolinė
+konstrukcija, supakuota kaip vienas įrankis. Užuot kaskart kartojus
+kelių žingsnių konstrukciją liniuote ir skriestuvu, pasirenkate
+makrokomandą, spustelite jos įvesties objektus drobėje ir įrankis
+sukuria visą konstrukciją iš karto.</p>
+<p>Makrokomandos ir interaktyvios pamokos naudoja tą patį Markdown
+scenarijų formatą (<code>.hyperbolic.md</code>).</p>
+<h2 id="kaip-veikia-makrokomandos">1. Kaip veikia makrokomandos</h2>
+<p>Vykdant makrokomandą iš meniu <strong>Konstruoti</strong>:</p>
+<ul>
+<li><p><strong>Įvesties raginimai:</strong> Įrankis iš eilės prašo
+pasirinkti kiekvieną įvestį (taškus, tieses, apskritimus ar
+skaičius).</p></li>
+<li><p><strong>Reaktyvi konstrukcija:</strong> Kiekvienas žingsnis
+prideda tikrus objektus ir apribojimus į scenos grafą. Vėliau perkėlus
+įvestį, išvestys automatiškai atnaujinamos.</p></li>
+<li><p><strong>Paslėpti tarpiniai objektai:</strong> Matomi lieka tik
+kintamieji, nurodyti <code>&gt; output ...</code> (arba paskutinio
+žingsnio kintamieji, jei <code>output</code> nenurodyta).</p></li>
+<li><p><strong>Vienas atšaukimo žingsnis:</strong> Visos makrokomandos
+sukurtos figūros atšaukiamos vienu veiksmu.</p></li>
+</ul>
+<h2 id="aktyvių-makrokomandų-tvarkymas">2. Aktyvių makrokomandų
+tvarkymas</h2>
+<p>Atidarykite <strong>Tvarkyti makrokomandas ir scenarijus</strong> iš
+meniu <strong>Konstruoti</strong>, kad galėtumėte:</p>
+<ul>
+<li><p><strong>Įjungti arba išjungti makrokomandas</strong> žymimuoju
+langeliu.</p></li>
+<li><p><strong>Kurti ir redaguoti:</strong> spustelėkite
+<strong>+</strong>, pasirinkite makrokomandą arba naudokite
+<strong>Įrašyti…</strong>.</p></li>
+<li><p><strong>Įkelti, išsaugoti ir bendrinti:</strong> naudokite
+<strong>Įkelti…</strong>, <strong>Išsaugoti</strong>, <strong>Išsaugoti
+kaip…</strong> ir <strong>Bendrinti nuorodą</strong>.</p></li>
+<li><p><strong>Išsaugoti įrankį / Išsaugoti ir
+vykdyti.</strong></p></li>
+</ul>
+<p>Integruotos makrokomandos niekada neperrašomos; išsaugojus sukuriama
+pasirinktinė kopija.</p>
+<h2 id="makrokomanda-ir-pamoka">3. Makrokomanda ir pamoka</h2>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 36%" />
+<col style="width: 43%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Aspektas</th>
+<th>Vykdyti kaip makrokomandą</th>
+<th>Vykdyti kaip pamoką</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Vykdymas</td>
+<td>Visi žingsniai iš karto</td>
+<td>Po vieną <code>##</code> skyrių</td>
+</tr>
+<tr class="even">
+<td>Įvestys</td>
+<td>Esami scenos objektai</td>
+<td>Sukuriami pavyzdiniai objektai</td>
+</tr>
+<tr class="odd">
+<td>Tarpiniai</td>
+<td>Automatiškai paslepiami</td>
+<td>Rodomi žingsnis po žingsnio</td>
+</tr>
+<tr class="even">
+<td>Pagalba</td>
+<td>Tik įvesties raginimas</td>
+<td>Kortelė, paryškinimas ir automatika</td>
+</tr>
+<tr class="odd">
+<td>Atšaukimas</td>
+<td>Viena transakcija</td>
+<td>Kiekvienas veiksmas atskirai</td>
+</tr>
+</tbody>
+</table>
+<h2 id="kiti-puslapiai">4. Kiti puslapiai</h2>
+<ul>
+<li><p><a href="macro_language.html">Makrokomandų kalba</a> — sintaksė,
+įvestys, kintamieji, <code>find_or_create</code> ir išvestys.</p></li>
+<li><p><a href="macro_functions.html">Makrokomandų funkcijos</a> — visų
+20 integruotų funkcijų sąrašas.</p></li>
+</ul>
+</body>
+</html>

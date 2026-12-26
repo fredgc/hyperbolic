@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>宏函数参考</title>
+  <style>
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <link rel="stylesheet" href="css/doc_style.css" />
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">宏函数参考</h1>
+</header>
+<p>本页列出宏语言中可用的全部 20 个内置函数。</p>
+<h2 id="直线线段与射线">1. 直线、线段与射线</h2>
+<table>
+<colgroup>
+<col style="width: 13%" />
+<col style="width: 38%" />
+<col style="width: 11%" />
+<col style="width: 35%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>函数</th>
+<th>参数 (别名)</th>
+<th>返回值</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>line</code></td>
+<td><code>p1</code> (<code>from</code>), <code>p2</code>
+(<code>to</code>)</td>
+<td>1 条直线</td>
+<td>过 p1 和 p2 的测地线</td>
+</tr>
+<tr class="even">
+<td><code>segment</code></td>
+<td><code>p1</code> (<code>from</code>), <code>p2</code>
+(<code>to</code>)</td>
+<td>1 条直线</td>
+<td>p1 与 p2 之间的测地线段</td>
+</tr>
+<tr class="odd">
+<td><code>ray</code></td>
+<td><code>p1</code> (<code>from</code>), <code>p2</code>
+(<code>to</code>)</td>
+<td>1 条直线</td>
+<td>从 p1 出发过 p2 的射线</td>
+</tr>
+</tbody>
+</table>
+<h2 id="圆与圆规">2. 圆与圆规</h2>
+<table>
+<colgroup>
+<col style="width: 18%" />
+<col style="width: 37%" />
+<col style="width: 7%" />
+<col style="width: 36%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>函数</th>
+<th>参数 (别名)</th>
+<th>返回值</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>circle</code></td>
+<td><code>center</code> (<code>c</code>), <code>point</code>
+(<code>p</code>)</td>
+<td>1 个圆</td>
+<td>以 <code>center</code> 为圆心过 <code>point</code></td>
+</tr>
+<tr class="even">
+<td><code>circle_radius</code></td>
+<td><code>center</code> (<code>c</code>), <code>radius</code>
+(<code>r</code>)</td>
+<td>1 个圆</td>
+<td>以 <code>center</code> 为圆心、半径为 <code>r</code></td>
+</tr>
+<tr class="odd">
+<td><code>compass</code></td>
+<td><code>center</code> (<code>c</code>), <code>p1</code>,
+<code>p2</code></td>
+<td>1 个圆</td>
+<td>以 <code>d(p1,p2)</code> 为半径的圆</td>
+</tr>
+</tbody>
+</table>
+<h2 id="交点与自由对象">3. 交点与自由对象</h2>
+<table>
+<colgroup>
+<col style="width: 15%" />
+<col style="width: 51%" />
+<col style="width: 8%" />
+<col style="width: 24%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>函数</th>
+<th>参数 (别名)</th>
+<th>返回值</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>intersection</code></td>
+<td><code>obj1</code> (<code>curve1</code>, <code>c1</code>),
+<code>obj2</code> (<code>curve2</code>, <code>c2</code>)</td>
+<td>1–2 个点</td>
+<td>两条曲线的交点</td>
+</tr>
+<tr class="even">
+<td><code>point</code></td>
+<td><code>x</code>, <code>y</code>, 可选 <code>name</code></td>
+<td>1 个点</td>
+<td>坐标 <code>(x, y)</code> 的自由点</td>
+</tr>
+<tr class="odd">
+<td><code>number</code></td>
+<td><code>value</code>, 可选 <code>name</code></td>
+<td>1 个数字</td>
+<td>自由标量参数（默认 1.0）</td>
+</tr>
+</tbody>
+</table>
+<h2 id="复合构造">4. 复合构造</h2>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 39%" />
+<col style="width: 10%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>函数</th>
+<th>参数 (别名)</th>
+<th>返回值</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>midpoint</code></td>
+<td><code>p1</code>, <code>p2</code></td>
+<td>1 个点</td>
+<td>双曲中点</td>
+</tr>
+<tr class="even">
+<td><code>perpendicular</code></td>
+<td><code>line</code> (<code>base</code>), <code>point</code>
+(<code>p1</code>, <code>p</code>)</td>
+<td>1 条直线</td>
+<td>过 <code>point</code> 的垂线</td>
+</tr>
+<tr class="odd">
+<td><code>perpendicular_bisector</code></td>
+<td><code>p1</code>, <code>p2</code></td>
+<td>1 条直线</td>
+<td>垂直平分线</td>
+</tr>
+<tr class="even">
+<td><code>angle_bisector</code></td>
+<td><code>p1</code>, <code>vertex</code> (<code>v</code>),
+<code>p2</code></td>
+<td>1 条射线</td>
+<td>角平分线</td>
+</tr>
+<tr class="odd">
+<td><code>equilateral_triangle</code></td>
+<td><code>p1</code>, <code>p2</code></td>
+<td>1 个点</td>
+<td>等边三角形的第三个顶点</td>
+</tr>
+<tr class="even">
+<td><code>limiting_parallel</code></td>
+<td><code>line</code> (<code>base</code>), <code>point</code>
+(<code>p</code>)</td>
+<td>1–2 条直线</td>
+<td>极限平行线</td>
+</tr>
+<tr class="odd">
+<td><code>common_perpendicular</code></td>
+<td><code>line1</code> (<code>l1</code>), <code>line2</code>
+(<code>l2</code>)</td>
+<td>1 条直线</td>
+<td>超平行线的公垂线</td>
+</tr>
+<tr class="even">
+<td><code>saccheri_summit</code></td>
+<td><code>p1</code> (<code>a</code>), <code>p2</code> (<code>b</code>),
+<code>height</code> (<code>h</code>)</td>
+<td>1–2 个点</td>
+<td>萨凯里四边形顶边顶点</td>
+</tr>
+</tbody>
+</table>
+<h2 id="测量与运算">5. 测量与运算</h2>
+<table>
+<colgroup>
+<col style="width: 16%" />
+<col style="width: 41%" />
+<col style="width: 12%" />
+<col style="width: 29%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>函数</th>
+<th>参数 (别名)</th>
+<th>返回值</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>distance</code></td>
+<td><code>p1</code>, <code>p2</code></td>
+<td>1 个数字</td>
+<td>双曲距离 <code>d(p1,p2)</code></td>
+</tr>
+<tr class="even">
+<td><code>angle</code></td>
+<td><code>p1</code>, <code>vertex</code> (<code>v</code>),
+<code>p2</code></td>
+<td>1 个数字</td>
+<td>角度（度）</td>
+</tr>
+<tr class="odd">
+<td><code>sum</code></td>
+<td><code>$n1, $n2, ...</code></td>
+<td>1 个数字</td>
+<td>多个数字之和</td>
+</tr>
+</tbody>
+</table>
+<h2 id="调用其他宏">6. 调用其他宏</h2>
+<table>
+<colgroup>
+<col style="width: 10%" />
+<col style="width: 54%" />
+<col style="width: 11%" />
+<col style="width: 23%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>函数</th>
+<th>参数</th>
+<th>返回值</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>macro</code></td>
+<td><code>"Macro Name"</code>, <code>$arg1</code>, <code>$arg2</code>,
+…</td>
+<td>宏的输出</td>
+<td>运行已加载的宏</td>
+</tr>
+</tbody>
+</table>
+<p>返回<a href="macros.html">宏与脚本</a>或<a
+href="macro_language.html">宏语言</a>。</p>
+</body>
+</html>

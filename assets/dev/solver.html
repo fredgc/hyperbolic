@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>solver</title>
+  <style>
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <link rel="stylesheet" href="../css/doc_style.css" />
+</head>
+<body>
+<h1 id="constraint-solver-and-animation-steps">Constraint Solver and
+Animation Steps</h1>
+<p>This document describes the bipartite constraint graph, forward
+evaluation, numerical inverse solver (<code>ConstraintGraph</code> in
+<code>lib/constraints/constraint_graph.dart</code>), failure handling,
+and UI/animation update steps.</p>
+<h2 id="bipartite-constraint-graph-and-forward-evaluation">1. Bipartite
+Constraint Graph and Forward Evaluation</h2>
+<p>The scene state is modeled as a directed acyclic graph (DAG) of
+<code>SceneObject</code> nodes (<code>PointObject</code>,
+<code>LineObject</code>, <code>CircleObject</code>,
+<code>NumberObject</code>) and <code>Constraint</code> nodes.</p>
+<ol type="1">
+<li><p><strong>Topological Ordering
+(<code>getTopologicalOrder</code>)</strong>: Computes Kahn’s topological
+sort over all constraints using <code>inputIds</code> and
+<code>outputIds</code>. Results are cached in
+<code>_cachedTopologicalOrder</code> until objects or constraints are
+added or removed.</p></li>
+<li><p><strong>Forward Evaluation (<code>evaluateAll</code>)</strong>:
+Iterates through the topological order and calls
+<code>c.evaluate(this)</code> on each constraint to recompute all
+derived objects from free parameters.</p></li>
+</ol>
+<h2 id="numerical-inverse-solver-dragpoint-and-setnumbervalue">2.
+Numerical Inverse Solver (<code>dragPoint</code> and
+<code>setNumberValue</code>)</h2>
+<p>When the user drags a point or changes a number, the solver updates
+unlocked parameters while keeping locked descendants fixed and
+preserving any <code>IntersectionConstraint</code> that is currently
+non-empty.</p>
+<h3 id="setup-steps">Setup Steps</h3>
+<ol type="1">
+<li><p>Run <code>evaluateAll()</code> to ensure the graph is
+consistent.</p></li>
+<li><p>Capture <code>_GraphSnapshot</code> (all point positions,
+numbers, visibilities).</p></li>
+<li><p>Capture <code>lockedTargets</code> (all locked, non-free derived
+objects) and <code>validIntersections</code> (all intersections that
+currently have &gt;= 1 point).</p></li>
+<li><p>Clamp the requested target
+(<code>magnitudeSquared &lt; 1.0</code> via <code>0.9999</code> scaling
+for points, <code>[min, max]</code> for numbers).</p></li>
+</ol>
+<h3 id="free-point-free-number-path">Free Point / Free Number Path</h3>
+<ol type="1">
+<li><p><strong>Direct Move (<code>tryMoveFreePoint</code> /
+<code>trySetFreeNumber</code>)</strong>: Restore snapshot, set the
+dragged object to the target, and call
+<code>evaluateAll()</code>.</p></li>
+<li><p><strong>Compensate Drifted Locks</strong>: If any
+<code>lockedTargets</code> exceed <code>lockTol</code>
+(<code>1e-4</code>), find unlocked ancestor parameters of the drifted
+locks <em>excluding</em> the dragged object. If any exist, run
+<code>_solveResiduals</code> on <code>lockedTargets</code>
+(<code>tolerance * 0.25</code>).</p></li>
+<li><p><strong>Lock-Manifold Projection (Free Point Only)</strong>: If
+step 2 fails and <code>lockedTargets</code> is non-empty, retry
+<code>_solveResiduals</code> <em>including</em> the dragged point in the
+parameter list so it projects onto the lock manifold (e.g., sliding
+along a locked-distance circle). Succeeds only if locks hold,
+intersections stay valid, and the point moved more than
+<code>lockTol * 5.0</code>.</p></li>
+<li><p><strong>Binary Search Fallback</strong>: If direct moves fail,
+run a 12-step binary search for <code>alpha</code> in
+<code>[0.0, 1.0]</code> along the segment from <code>initialPos</code>
+to <code>safeTarget</code>. If <code>bestAlpha &gt; 1e-3</code> (and
+moved &gt; <code>lockTol * 5.0</code>), accept the boundary
+position.</p></li>
+<li><p><strong>Restore on Failure</strong>: If no valid move is found,
+restore <code>_GraphSnapshot</code>, call <code>evaluateAll()</code>,
+and return <code>false</code>.</p></li>
+</ol>
+<h3 id="constrained-point-constrained-number-path">Constrained Point /
+Constrained Number Path</h3>
+<ol type="1">
+<li><p><strong>Ancestor Lookup</strong>: Call
+<code>getUnlockedAncestorParamsForObjects</code> on the dragged object.
+If empty, return <code>false</code>.</p></li>
+<li><p><strong>Weighted Solve (<code>tryMoveConstrainedPoint</code> /
+<code>trySolveConstrainedNumber</code>)</strong>: Restore snapshot, then
+run <code>_solveResiduals</code> (<code>maxIterations = 12</code>,
+<code>tolerance = 1e-4</code>, <code>damping = 1e-3</code>) with:</p>
+<ul>
+<li><p>Target residual on the dragged object (weight
+<code>1.0</code>)</p></li>
+<li><p><code>lockedTargets</code> residuals (weight
+<code>4.0</code>)</p></li>
+<li><p>Parameters = union of unlocked ancestors of the dragged object
+and unlocked ancestors of <code>lockedTargets</code></p></li>
+</ul></li>
+<li><p><strong>Lock Polish Pass</strong>: If
+<code>_maxTargetError(lockedTargets) &gt; lockTol</code>, run a second
+<code>_solveResiduals</code> pass targeting only
+<code>lockedTargets</code>.</p></li>
+<li><p><strong>Binary Search Fallback</strong>: If locks or
+<code>validIntersections</code> still fail, run a 12-step binary search
+for <code>alpha</code> in <code>[0.0, 1.0]</code> along
+<code>initialPos -&gt; safeTarget</code>. If
+<code>bestAlpha &gt; 1e-4</code>, apply <code>bestCandidate</code> and
+return <code>true</code>. Otherwise, restore
+<code>_GraphSnapshot</code>, call <code>evaluateAll()</code>, and return
+<code>false</code>.</p></li>
+</ol>
+<h2 id="levenberg-marquardt-core-_solveresiduals">3. Levenberg-Marquardt
+Core (<code>_solveResiduals</code>)</h2>
+<p>For <code>iter = 0 .. maxIterations - 1</code> (default
+<code>12</code>):</p>
+<ol type="1">
+<li><p>Call <code>evaluateAll()</code> and collect residual vector
+<code>e</code> of length <code>M</code> from all targets.</p></li>
+<li><p>Compute <code>errorSq = sum(e[i]^2)</code>. Stop if
+<code>errorSq &lt; tolerance^2</code> or if <code>errorSq</code> is
+non-finite (<code>NaN</code>/<code>Infinity</code>).</p></li>
+<li><p>Compute the <code>M x N</code> Jacobian <code>J</code> by finite
+differences (<code>delta = 1e-5</code>) over each scalar parameter
+(<code>PointObject.x</code>, <code>PointObject.y</code>,
+<code>NumberObject.value</code>), calling <code>evaluateAll()</code> for
+each column.</p></li>
+<li><p>Form the <code>N x N</code> damped normal equations:
+<code>(J^T J + damping * I) * step = J^T * e</code>.</p></li>
+<li><p>Solve via Gaussian elimination with partial pivoting
+(<code>_solveLinearSystem</code>). If the pivot is <code>NaN</code> or
+<code>&lt; 1e-15</code>, abort the loop.</p></li>
+<li><p>Scale <code>step</code> so
+<code>max(|step[j]|) &lt;= 0.25</code>, apply updates, clamp points
+inside the unit disk (<code>0.9999</code>), and clamp numbers to
+<code>[min, max]</code>.</p></li>
+</ol>
+<h2 id="what-happens-when-no-solution-exists-and-lockup-causes">4. What
+Happens When No Solution Exists (and Lockup Causes)</h2>
+<p>When a target is unreachable (past a lock limit, tangency, or disk
+boundary):</p>
+<ul>
+<li><p><code>_solveResiduals</code> stops at <code>maxIterations</code>
+(12) or on a singular matrix (<code>_solveLinearSystem == null</code>),
+without adapting <code>damping</code>.</p></li>
+<li><p><code>dragPoint</code> / <code>setNumberValue</code> falls back
+to the 12-step binary search to stop at the closest valid
+boundary.</p></li>
+<li><p>If even small steps fail,
+<code>_GraphSnapshot.restore(this)</code> reverts the scene to its
+pre-drag state and returns <code>false</code>.</p></li>
+</ul>
+<p><strong>Why UI lockups can occur when dragging past
+limits:</strong></p>
+<ul>
+<li><p><strong>Synchronous UI-thread cost</strong>: Every
+<code>PointerMoveEvent</code> calls <code>dragPoint</code>
+synchronously. When a target fails, the 12-step binary search runs up to
+<code>14</code> solve attempts (each up to <code>24</code> LM
+iterations, each calling <code>evaluateAll()</code> <code>N + 2</code>
+times). On complex graphs, queued pointer events can stall the main
+thread.</p></li>
+<li><p><strong>Non-finite propagation</strong>: Prior to the
+<code>NaN</code> guard in <code>_solveLinearSystem</code> and
+<code>_solveResiduals</code>, <code>NaN &lt; 1e-15</code> evaluated to
+<code>false</code>, allowing <code>NaN</code> to propagate into points
+and stall rendering/evaluation.</p></li>
+</ul>
+<h2 id="animation-and-pointer-update-steps">5. Animation and Pointer
+Update Steps</h2>
+<h3
+id="pointer-drag-sceneview.onpointermove-in-libscenescene_view.dart">Pointer
+Drag (<code>SceneView.onPointerMove</code> in
+<code>lib/scene/scene_view.dart</code>)</h3>
+<ol type="1">
+<li><p>Convert pointer <code>localPosition</code> to disk coordinates
+(<code>transform.screenToDisk</code>).</p></li>
+<li><p>If dragging a <code>PointObject</code> with
+<code>diskPt.magnitudeSquared &lt; 1.0</code>, call
+<code>data.graph.dragPoint(ptObj.id, diskPt)</code>
+synchronously.</p></li>
+<li><p>Call <code>requestRepaintScene()</code>, which increments
+<code>repaintCounter.value++</code> to trigger a
+<code>CustomPaint</code> redraw.</p></li>
+<li><p>On <code>onPointerUp</code>, compare
+<code>_dragStartDiskPos</code> with <code>ptObj.point</code> and record
+an <code>UndoCallback</code> if the point moved.</p></li>
+</ol>
+<h3
+id="slider-drag-and-animation-myslider-and-appwidget._onsliderchanged">Slider
+Drag and Animation (<code>MySlider</code> and
+<code>AppWidget._onSliderChanged</code>)</h3>
+<ol type="1">
+<li><p><strong>Slider Step (<code>MySlider.updateTime(dt)</code> in
+<code>lib/slider.dart</code>)</strong>:</p>
+<ul>
+<li><p>If <code>speed == 0</code>, returns <code>false</code>.</p></li>
+<li><p>If dwelling on a sticky point
+(<code>currentSticky &gt;= 0</code>), accumulates <code>dt</code> until
+<code>stickyDelay.value</code> elapses.</p></li>
+<li><p>Advances <code>_value += speed * dt</code>, snapping to
+<code>nextSticky</code> if crossed, and either wraps (<code>loop</code>)
+or clamps and zeroes <code>speed</code> at
+<code>[min, max]</code>.</p></li>
+<li><p>Calls <code>notifyListeners()</code>.</p></li>
+</ul></li>
+<li><p><strong>Solver Sync (<code>AppWidget._onSliderChanged</code> and
+<code>Ticker</code> loop in
+<code>lib/widgets/app_widget.dart</code>)</strong>:</p>
+<ul>
+<li><p><code>AppWidgetState</code> mixes in
+<code>SingleTickerProviderStateMixin</code> and drives
+<code>_numberSlider.updateTime(dt)</code> via <code>_ticker</code> when
+<code>speed != 0.0</code> (from flinging the slider or clicking the
+speed buttons).</p></li>
+<li><p><code>_onSliderChanged</code> is guarded by
+<code>_updatingSlider</code> to prevent re-entrant recursion when
+writing <code>_boundNumber!.value</code> back to
+<code>_numberSlider.value</code> (for example, when
+<code>MySlider.stickAtZero</code> snaps a clamped small positive value
+back to <code>0.0</code>, which previously caused a synchronous stack
+overflow / <code>"Aw snap!"</code> crash).</p></li>
+<li><p>Reads <code>_numberSlider.value</code>.</p></li>
+<li><p>If bound to a <code>CoordinateMeasurementConstraint</code>, calls
+<code>graph.dragPoint</code> on the measured point; otherwise calls
+<code>graph.setNumberValue</code>.</p></li>
+<li><p>If animating (<code>_numberSlider.speed != 0.0</code>) and the
+solver blocks or clamps the change
+(<code>(_boundNumber!.value - newVal).abs() &gt; 1e-4</code> or
+<code>(_boundNumber!.value - prevVal).abs() &lt; 1e-9</code>), stops
+animation via <code>_numberSlider.setSpeed(0.0)</code> and
+<code>_stopAnimation()</code>. Animation also stops when
+<code>_numberSlider.updateTime(dt)</code> hits
+<code>min</code>/<code>max</code> or when the selected number changes or
+becomes locked.</p></li>
+<li><p>If the solver clamped or rejected the move, writes
+<code>_boundNumber.value</code> back to <code>_numberSlider.value</code>
+(safely ignored by <code>_updatingSlider</code>).</p></li>
+<li><p>Calls <code>widget.fileManager.maybeChange()</code> and
+<code>widget.sceneViewer.requestRepaintScene()</code>.</p></li>
+</ul></li>
+</ol>
+</body>
+</html>

@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>マクロ関数リファレンス</title>
+  <style>
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <link rel="stylesheet" href="css/doc_style.css" />
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">マクロ関数リファレンス</h1>
+</header>
+<p>このページでは、マクロ言語で利用可能な 20
+個の組み込み関数をすべて一覧で示します。</p>
+<h2 id="直線線分半直線">1. 直線・線分・半直線</h2>
+<table>
+<colgroup>
+<col style="width: 13%" />
+<col style="width: 37%" />
+<col style="width: 8%" />
+<col style="width: 40%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>関数</th>
+<th>パラメータ (別名)</th>
+<th>戻り値</th>
+<th>説明</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>line</code></td>
+<td><code>p1</code> (<code>from</code>), <code>p2</code>
+(<code>to</code>)</td>
+<td>直線 1</td>
+<td>p1, p2 を通る測地線</td>
+</tr>
+<tr class="even">
+<td><code>segment</code></td>
+<td><code>p1</code> (<code>from</code>), <code>p2</code>
+(<code>to</code>)</td>
+<td>直線 1</td>
+<td>p1 と p2 を結ぶ測地線分</td>
+</tr>
+<tr class="odd">
+<td><code>ray</code></td>
+<td><code>p1</code> (<code>from</code>), <code>p2</code>
+(<code>to</code>)</td>
+<td>直線 1</td>
+<td>p1 から p2 方向の半直線</td>
+</tr>
+</tbody>
+</table>
+<h2 id="円とコンパス">2. 円とコンパス</h2>
+<table>
+<colgroup>
+<col style="width: 17%" />
+<col style="width: 35%" />
+<col style="width: 6%" />
+<col style="width: 40%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>関数</th>
+<th>パラメータ (別名)</th>
+<th>戻り値</th>
+<th>説明</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>circle</code></td>
+<td><code>center</code> (<code>c</code>), <code>point</code>
+(<code>p</code>)</td>
+<td>円 1</td>
+<td>中心 <code>center</code> で <code>point</code> を通る円</td>
+</tr>
+<tr class="even">
+<td><code>circle_radius</code></td>
+<td><code>center</code> (<code>c</code>), <code>radius</code>
+(<code>r</code>)</td>
+<td>円 1</td>
+<td>中心 <code>center</code> で半径 <code>radius</code> の円</td>
+</tr>
+<tr class="odd">
+<td><code>compass</code></td>
+<td><code>center</code> (<code>c</code>), <code>p1</code>,
+<code>p2</code></td>
+<td>円 1</td>
+<td>中心 <code>center</code> で半径 <code>d(p1,p2)</code> の円</td>
+</tr>
+</tbody>
+</table>
+<h2 id="交点と自由オブジェクト">3. 交点と自由オブジェクト</h2>
+<table>
+<colgroup>
+<col style="width: 15%" />
+<col style="width: 50%" />
+<col style="width: 6%" />
+<col style="width: 27%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>関数</th>
+<th>パラメータ (別名)</th>
+<th>戻り値</th>
+<th>説明</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>intersection</code></td>
+<td><code>obj1</code> (<code>curve1</code>, <code>c1</code>),
+<code>obj2</code> (<code>curve2</code>, <code>c2</code>)</td>
+<td>点 1–2</td>
+<td>2 つの曲線の交点</td>
+</tr>
+<tr class="even">
+<td><code>point</code></td>
+<td><code>x</code>, <code>y</code>, 任意 <code>name</code></td>
+<td>点 1</td>
+<td>座標 <code>(x, y)</code> の自由点</td>
+</tr>
+<tr class="odd">
+<td><code>number</code></td>
+<td><code>value</code>, 任意 <code>name</code></td>
+<td>数値 1</td>
+<td>自由パラメータ（既定 1.0）</td>
+</tr>
+</tbody>
+</table>
+<h2 id="複合構成">4. 複合構成</h2>
+<table>
+<colgroup>
+<col style="width: 23%" />
+<col style="width: 36%" />
+<col style="width: 7%" />
+<col style="width: 32%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>関数</th>
+<th>パラメータ (別名)</th>
+<th>戻り値</th>
+<th>説明</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>midpoint</code></td>
+<td><code>p1</code>, <code>p2</code></td>
+<td>点 1</td>
+<td><code>p1</code> と <code>p2</code> の双曲中点</td>
+</tr>
+<tr class="even">
+<td><code>perpendicular</code></td>
+<td><code>line</code> (<code>base</code>), <code>point</code>
+(<code>p1</code>, <code>p</code>)</td>
+<td>直線 1</td>
+<td><code>point</code> を通り <code>line</code> に垂直な直線</td>
+</tr>
+<tr class="odd">
+<td><code>perpendicular_bisector</code></td>
+<td><code>p1</code>, <code>p2</code></td>
+<td>直線 1</td>
+<td><code>p1</code> と <code>p2</code> の垂直二等分線</td>
+</tr>
+<tr class="even">
+<td><code>angle_bisector</code></td>
+<td><code>p1</code>, <code>vertex</code> (<code>v</code>),
+<code>p2</code></td>
+<td>半直線 1</td>
+<td>角 <code>p1-vertex-p2</code> の二等分線</td>
+</tr>
+<tr class="odd">
+<td><code>equilateral_triangle</code></td>
+<td><code>p1</code>, <code>p2</code></td>
+<td>点 1</td>
+<td>正三角形の 3 番目の頂点</td>
+</tr>
+<tr class="even">
+<td><code>limiting_parallel</code></td>
+<td><code>line</code> (<code>base</code>), <code>point</code>
+(<code>p</code>)</td>
+<td>直線 1–2</td>
+<td><code>point</code> を通る極限平行線</td>
+</tr>
+<tr class="odd">
+<td><code>common_perpendicular</code></td>
+<td><code>line1</code> (<code>l1</code>), <code>line2</code>
+(<code>l2</code>)</td>
+<td>直線 1</td>
+<td>超平行線の共通垂線</td>
+</tr>
+<tr class="even">
+<td><code>saccheri_summit</code></td>
+<td><code>p1</code> (<code>a</code>), <code>p2</code> (<code>b</code>),
+<code>height</code> (<code>h</code>)</td>
+<td>点 1–2</td>
+<td>サッケリ四辺形の上頂点 <code>D</code>, <code>C</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="計測と演算">5. 計測と演算</h2>
+<table>
+<colgroup>
+<col style="width: 14%" />
+<col style="width: 38%" />
+<col style="width: 8%" />
+<col style="width: 38%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>関数</th>
+<th>パラメータ (別名)</th>
+<th>戻り値</th>
+<th>説明</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>distance</code></td>
+<td><code>p1</code>, <code>p2</code></td>
+<td>数値 1</td>
+<td>双曲距離 <code>d(p1, p2)</code></td>
+</tr>
+<tr class="even">
+<td><code>angle</code></td>
+<td><code>p1</code>, <code>vertex</code> (<code>v</code>),
+<code>p2</code></td>
+<td>数値 1</td>
+<td>角度（度）</td>
+</tr>
+<tr class="odd">
+<td><code>sum</code></td>
+<td><code>$n1, $n2, ...</code> (位置引数)</td>
+<td>数値 1</td>
+<td>2 つ以上の数値の合計</td>
+</tr>
+</tbody>
+</table>
+<h2 id="他のマクロの呼び出し">6. 他のマクロの呼び出し</h2>
+<table>
+<colgroup>
+<col style="width: 8%" />
+<col style="width: 44%" />
+<col style="width: 14%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>関数</th>
+<th>パラメータ</th>
+<th>戻り値</th>
+<th>説明</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>macro</code></td>
+<td><code>"Macro Name"</code>, <code>$arg1</code>, <code>$arg2</code>,
+…</td>
+<td>マクロの出力</td>
+<td>読み込み済みマクロを実行</td>
+</tr>
+</tbody>
+</table>
+<p><a href="macros.html">マクロとスクリプト</a> または <a
+href="macro_language.html">マクロ言語</a> に戻ります。</p>
+</body>
+</html>

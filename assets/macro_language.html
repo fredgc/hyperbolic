@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Macro Language</title>
+  <style>
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <link rel="stylesheet" href="css/doc_style.css" />
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">Macro Language</h1>
+</header>
+<p>Macro scripts are plain Markdown files (<code>.hyperbolic.md</code>).
+Normal Markdown headings and paragraphs describe the macro (and appear
+as step instructions when run as a tutorial), while blockquote lines
+starting with <code>&gt;</code> contain the executable directives.</p>
+<h2 id="script-structure">1. Script Structure</h2>
+<p>A macro script has four parts:</p>
+<ol type="1">
+<li><p><strong>Title</strong> (<code># Macro Name</code>): First level-1
+heading sets the macro’s display name.</p></li>
+<li><p><strong>Description</strong>: Any plain text before the first
+<code>##</code> heading becomes the macro’s description.</p></li>
+<li><p><strong>Sections</strong> (<code>## Step Title</code>): Optional
+level-2 headings organize steps and define the individual pages when the
+script is run as a tutorial.</p></li>
+<li><p><strong>Directives</strong> (<code>&gt; ...</code>): Input
+declarations, construction steps, and output declarations.</p></li>
+</ol>
+<h2 id="declaring-inputs">2. Declaring Inputs</h2>
+<p>Declare each input object with <code>input</code>:</p>
+<pre class="text"><code>&gt; input $A: point
+&gt; input $B: point &quot;Second endpoint&quot;</code></pre>
+<ul>
+<li><p>Variable names start with <code>$</code> followed by a letter or
+underscore, then letters, digits, or underscores (for example
+<code>$A</code>, <code>$p1</code>, <code>$base_line</code>).</p></li>
+<li><p>An optional quoted label at the end provides a custom prompt
+description.</p></li>
+<li><p>Supported input types (case-insensitive):</p></li>
+</ul>
+<table>
+<colgroup>
+<col style="width: 12%" />
+<col style="width: 33%" />
+<col style="width: 53%" />
+</colgroup>
+<thead>
+<tr>
+<th>Type</th>
+<th>Aliases</th>
+<th>Matches</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>point</code></td>
+<td><code>pt</code></td>
+<td>Any hyperbolic point</td>
+</tr>
+<tr>
+<td><code>line</code></td>
+<td><code>segment</code>, <code>ray</code></td>
+<td>Any geodesic line, segment, or ray</td>
+</tr>
+<tr>
+<td><code>circle</code></td>
+<td>—</td>
+<td>Any hyperbolic circle</td>
+</tr>
+<tr>
+<td><code>number</code></td>
+<td><code>num</code></td>
+<td>Any numeric parameter</td>
+</tr>
+</tbody>
+</table>
+<h2 id="construction-steps-variables">3. Construction Steps &amp;
+Variables</h2>
+<p>Each construction step assigns one or two variables to a built-in
+function:</p>
+<pre class="text"><code>&gt; $c1 = circle(center=$A, point=$B)
+&gt; $x1, $x2 = intersection($c1, $c2)</code></pre>
+<ul>
+<li><p><strong>Named vs. Positional Arguments</strong>: Functions accept
+either named arguments (<code>center=$A, point=$B</code>) or positional
+arguments (<code>$A, $B</code>). Named arguments may appear in any
+order.</p></li>
+<li><p><strong>Variable References</strong>: Pass previously declared
+inputs or step outputs using <code>$var</code>. If an argument does not
+start with <code>$</code>, the runner falls back to looking up an
+existing object in the scene by name or ID.</p></li>
+<li><p><strong>Multiple Outputs</strong>: Commands that can produce two
+objects (<code>intersection</code>, <code>limiting_parallel</code>,
+<code>saccheri_summit</code>) accept either one output variable
+(<code>$x1 = ...</code>) or two (<code>$x1, $x2 = ...</code>).</p></li>
+<li><p><strong>Validation</strong>: Every variable referenced in a step
+must be declared earlier as an <code>input</code> or assigned by an
+earlier step.</p></li>
+</ul>
+<h2 id="reusing-existing-objects">4. Reusing Existing Objects
+(<code>?=</code>)</h2>
+<p>By default, <code>=</code> always creates a new object. If a helper
+object might already exist in the scene (for example, the line
+connecting two input points), use <code>?=</code> (or
+<code>find_or_create</code>) to reuse a matching object if one exists
+and create it otherwise:</p>
+<pre class="text"><code>&gt; $ab ?= line(p1=$A, p2=$B, style=any)
+&gt; $ab = find_or_create line(p1=$A, p2=$B)
+&gt; $ab = find_or_create(line(p1=$A, p2=$B))</code></pre>
+<p>All three forms are equivalent. For <code>line</code>,
+<code>segment</code>, and <code>ray</code>, adding
+<code>style=any</code> allows matching any line style (full line,
+segment, or ray) connecting the two points.</p>
+<h2 id="declaring-outputs">5. Declaring Outputs</h2>
+<p>List the variables that should remain visible after the macro
+finishes:</p>
+<pre class="text"><code>&gt; output $center, $circ</code></pre>
+<ul>
+<li><p>Any created object <strong>not</strong> listed in
+<code>output</code> is automatically hidden (though it stays active in
+the constraint graph).</p></li>
+<li><p>If a reused object was previously hidden and is listed in
+<code>output</code>, the macro makes it visible again.</p></li>
+<li><p>If a script omits <code>output</code>, the variables created by
+the <strong>last step</strong> remain visible by default.</p></li>
+</ul>
+<h2 id="complete-example">6. Complete Example</h2>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode markdown"><code class="sourceCode markdown"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu"># Midpoint</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>Constructs the hyperbolic midpoint between two points.</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="fu">## 1. Pick Inputs</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>Select two points A and B.</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a><span class="at">&gt; input $A: point</span></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a><span class="at">&gt; input $B: point</span></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a><span class="fu">## 2. Construct Midpoint</span></span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a><span class="at">&gt; $ab ?= line(p1=$A, p2=$B, style=any)</span></span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a><span class="at">&gt; $c1 = circle(center=$A, point=$B)</span></span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a><span class="at">&gt; $c2 = circle(center=$B, point=$A)</span></span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a><span class="at">&gt; $x1, $x2 = intersection($c1, $c2)</span></span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a><span class="at">&gt; $bisector = line(p1=$x1, p2=$x2)</span></span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a><span class="at">&gt; $mid = intersection($ab, $bisector)</span></span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a><span class="at">&gt; output $mid</span></span></code></pre></div>
+<p>See <a href="macro_functions.html">Macro Functions Reference</a> for
+the complete list of supported functions, or return to <a
+href="macros.html">Macros &amp; Scripts</a>.</p>
+</body>
+</html>

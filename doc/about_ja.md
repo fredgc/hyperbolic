@@ -17,6 +17,8 @@ title: Hyperbolic について (v{{ VERSION }})
 
 設定は端末内（`SharedPreferences` / `localStorage`）にのみ保存されます。個人情報は一切収集されません。
 
-[gchouse]: https://www.gchouse.org [github]:
-https://github.com/fredgc/hyperbolic [issues]:
-https://github.com/fredgc/hyperbolic/issues
+[gchouse]: https://www.gchouse.org
+
+[github]: https://github.com/fredgc/hyperbolic
+
+[issues]: https://github.com/fredgc/hyperbolic/issues

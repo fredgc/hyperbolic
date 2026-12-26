@@ -89,4 +89,19 @@ void main() {
     expect(slider.value, closeTo(1.0, epsilon));
     expect(holder.status, AnimationStatus.completed);
   });
+
+  test('Single sticky value snaps when within stickyRadius', () {
+    final slider = MySlider('R', 0.0, 10.0, 1.0);
+    slider.setSticky([2.0]);
+
+    // 10 * 1.0 * 0.01 = 0.1 stickyWidth, so 2.05 snaps to 2.0.
+    slider.value = 2.05;
+    expect(slider.value, equals(2.0));
+    expect(slider.currentSticky, equals(0));
+
+    // Outside stickyWidth: does not snap.
+    slider.value = 2.5;
+    expect(slider.value, equals(2.5));
+    expect(slider.currentSticky, equals(-1));
+  });
 }

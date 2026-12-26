@@ -1,6 +1,8 @@
 import 'dart:convert';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
+import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
 import 'package:hyperbolic/file_holder.dart';
 import 'package:hyperbolic/file_manager.dart';
@@ -15,6 +17,8 @@ void main() {
     String? clipboardText;
 
     setUp(() {
+      SharedPreferencesAsyncPlatform.instance =
+          InMemorySharedPreferencesAsync.empty();
       clipboardText = null;
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
           .setMockMethodCallHandler(SystemChannels.platform, (call) async {
@@ -70,6 +74,46 @@ void main() {
       final loadedJson = await loadHolder.loadData(manager);
       final loadedScene = SceneData.fromJsonString(loadedJson);
       expect(loadedScene.title, equals("Poincare Disk Geodesic"));
+    });
+
+    test(
+      'ClipboardHolder saves and loads script URLs (?script=... and #/scene?script=...)',
+      () async {
+        final settings = Settings();
+        final manager = FileManager(settings);
+        const script = '# Shared Tutorial\n\n## 1. Step\n\n> ok\n';
+
+        final saveHolder = ClipboardHolder(true, kind: FileKind.tutorial);
+        final saved = await saveHolder.saveData(script, manager);
+        expect(saved, isTrue);
+        expect(clipboardText, isNotNull);
+        expect(
+          clipboardText!,
+          startsWith('https://hyperbolic.gchouse.org/scene?script='),
+        );
+
+        final loadHolder = ClipboardHolder(false, kind: FileKind.tutorial);
+        final loaded = await loadHolder.loadData(manager);
+        expect(loaded, equals(script));
+
+        clipboardText =
+            'https://hyperbolic.gchouse.org/#/scene?script=${Uri.encodeQueryComponent(script)}';
+        final loadedHash = await loadHolder.loadData(manager);
+        expect(loadedHash, equals(script));
+      },
+    );
+
+    test('JsonHolder.saveData copies updated scene URL to clipboard', () async {
+      final settings = Settings();
+      final manager = FileManager(settings);
+      final holder = JsonHolder('{"title":"Old"}');
+      const updated = '{"title":"Updated"}';
+
+      final saved = await holder.saveData(updated, manager);
+      expect(saved, isTrue);
+      expect(holder.id, equals(updated));
+      expect(clipboardText, isNotNull);
+      expect(clipboardText!, contains('/scene?json='));
     });
   });
 }

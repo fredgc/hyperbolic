@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Makros &amp; Skripte</title>
+  <style>
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <link rel="stylesheet" href="css/doc_style.css" />
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">Makros &amp; Skripte</h1>
+</header>
+<p>Ein <strong>Makro</strong> ist eine wiederverwendbare hyperbolische
+Konstruktion, die als einzelnes Werkzeug verpackt ist. Anstatt eine
+mehrstufige Lineal-und-Zirkel-Abfolge jedes Mal zu wiederholen, wählen
+Sie ein Makro, klicken auf seine Eingabeobjekte auf der Zeichenfläche,
+und das Werkzeug erstellt die gesamte Konstruktion auf einmal.</p>
+<p>Makros und interaktive Tutorials teilen dasselbe
+Markdown-Skriptformat (<code>.hyperbolic.md</code>). Sie können ein
+Skript entweder als <strong>Makro</strong> (sofortiges
+Konstruktionswerkzeug) oder als <strong>Tutorial</strong> (geführte
+Schritt-für-Schritt-Lektion) ausführen.</p>
+<h2 id="wie-makros-funktionieren">1. Wie Makros funktionieren</h2>
+<p>Wenn Sie ein Makro aus dem Werkzeugmenü <strong>Konstruieren</strong>
+ausführen:</p>
+<ul>
+<li><p><strong>Eingabeaufforderungen:</strong> Das Werkzeug fragt
+nacheinander jedes deklarierte Eingabeobjekt ab (Punkte, Geraden, Kreise
+oder Zahlen).</p></li>
+<li><p><strong>Reaktive Konstruktion:</strong> Jeder Schritt fügt echte
+Objekte und Constraints zum Graphen der Szene hinzu. Das spätere
+Verschieben eines Eingabeobjekts aktualisiert die Ausgaben
+automatisch.</p></li>
+<li><p><strong>Versteckte Zwischenobjekte:</strong> Nur die in
+<code>&gt; output ...</code> aufgeführten Variablen (bzw. die Variablen
+des letzten Schritts, falls keine <code>output</code>-Zeile angegeben
+ist) bleiben sichtbar. Alle Hilfskreise, -geraden und -punkte bleiben im
+Graphen, werden jedoch ausgeblendet.</p></li>
+<li><p><strong>Einzelner Rückgängig-Schritt:</strong> Das Ausführen
+eines Makros wird als eine einzige Aktion aufgezeichnet.
+<strong>Rückgängig</strong> entfernt alle vom Makro erstellten Objekte
+auf einmal.</p></li>
+</ul>
+<h2 id="aktive-makros-verwalten">2. Aktive Makros verwalten</h2>
+<p>Öffnen Sie <strong>Makros &amp; Skripte verwalten</strong> im Menü
+<strong>Konstruieren</strong>, um:</p>
+<ul>
+<li><p><strong>Makros zu aktivieren oder deaktivieren:</strong> Schalten
+Sie das Kontrollkästchen neben jedem integrierten oder
+benutzerdefinierten Makro um, um es im Untermenü
+<strong>Konstruieren</strong> ein- oder auszublenden.</p></li>
+<li><p><strong>Zu erstellen &amp; bearbeiten:</strong> Klicken Sie auf
+<strong>+</strong> für eine Vorlage, wählen Sie ein Makro zum Bearbeiten
+oder nutzen Sie <strong>Aufzeichnen…</strong>.</p></li>
+<li><p><strong>Zu laden, speichern und teilen:</strong> Verwenden Sie
+<strong>Laden…</strong>, <strong>Speichern</strong>, <strong>Speichern
+unter…</strong> und <strong>Link teilen</strong> für lokalen Speicher,
+Google Drive, Datei-Upload/-Download, Zwischenablage oder teilbare
+URLs.</p></li>
+<li><p><strong>Werkzeug speichern / Speichern &amp; ausführen:</strong>
+Prüft das Skript, fügt es zur Liste der aktiven Makros hinzu und
+aktiviert es optional sofort.</p></li>
+</ul>
+<p>Das Bearbeiten eines integrierten Makros überschreibt niemals das
+Original; beim Speichern entsteht eine eigene Kopie unter
+<strong>Geladen &amp; Benutzerdefiniert</strong>.</p>
+<h2 id="als-makro-vs.-als-tutorial-ausführen">3. Als Makro vs. als
+Tutorial ausführen</h2>
+<table>
+<colgroup>
+<col style="width: 17%" />
+<col style="width: 39%" />
+<col style="width: 43%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Aspekt</th>
+<th>Als Makro ausführen</th>
+<th>Als Tutorial ausführen</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Ausführung</td>
+<td>Führt alle Schritte auf einmal aus</td>
+<td>Schreitet einen <code>##</code>-Abschnitt weiter</td>
+</tr>
+<tr class="even">
+<td>Eingaben</td>
+<td>Klick auf vorhandene Szenenobjekte</td>
+<td>Erstellt Beispieleingaben auf der Fläche</td>
+</tr>
+<tr class="odd">
+<td>Zwischenobjekte</td>
+<td>Automatisch ausgeblendet</td>
+<td>Schrittweise während des Aufbaus gezeigt</td>
+</tr>
+<tr class="even">
+<td>Führung</td>
+<td>Nur Hinweiszeile für Eingaben</td>
+<td>Schwebende Karte, Hinweise, Auto-Aktion</td>
+</tr>
+<tr class="odd">
+<td>Rückgängig</td>
+<td>Eine einzelne Transaktion</td>
+<td>Jede interaktive Aktion einzeln</td>
+</tr>
+</tbody>
+</table>
+<h2 id="weitere-seiten">4. Weitere Seiten</h2>
+<ul>
+<li><p><a href="macro_language.html">Makrosprache</a> — Skriptsyntax,
+Eingaben, Variablen, <code>find_or_create</code> und Ausgaben.</p></li>
+<li><p><a href="macro_functions.html">Makrofunktionen</a> — Vollständige
+Liste aller 20 integrierten Makrofunktionen und ihrer
+Argumente.</p></li>
+</ul>
+</body>
+</html>

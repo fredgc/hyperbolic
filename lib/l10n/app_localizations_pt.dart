@@ -580,4 +580,390 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get promptMeasureCoordY =>
       'Selecione um ponto para extrair sua coordenada Y';
+
+  @override
+  String get toolSumNumbers => 'Somar números';
+
+  @override
+  String get promptSumNumbers =>
+      'Selecione números no painel Parâmetros para somar';
+
+  @override
+  String get promptSumNumbersOne =>
+      'Selecione pelo menos mais um número para somar (1 selecionado)';
+
+  @override
+  String promptSumNumbersReady(int count) {
+    return 'Selecione mais números ou clique em Concluído ($count selecionados)';
+  }
+
+  @override
+  String get toolFreeNumber => 'Número livre';
+
+  @override
+  String get toolReorderNumbers => 'Reordenar números';
+
+  @override
+  String get promptFreeNumber =>
+      'Clique em + na parte inferior da lista de Parâmetros para adicionar um número livre';
+
+  @override
+  String get promptReorderNumbers =>
+      'Arraste a alça de qualquer número no painel Parâmetros para reordenar';
+
+  @override
+  String get helpMacros => 'Macros e Scripts';
+
+  @override
+  String get helpMacroLanguage => 'Linguagem de Macros';
+
+  @override
+  String get helpMacroFunctions => 'Funções de Macros';
+
+  @override
+  String get macroHelpTooltip => 'Ajuda de Macros';
+
+  @override
+  String get helpRecentChanges => 'Alterações Recentes';
+
+  @override
+  String get objectsTitle => 'Objetos';
+
+  @override
+  String get noObjectsInScene => 'Nenhum objeto na cena.';
+
+  @override
+  String get unnamedObject => '(sem nome)';
+
+  @override
+  String get hideTooltip => 'Ocultar';
+
+  @override
+  String get showTooltip => 'Mostrar';
+
+  @override
+  String get useForNewObjects => 'Usar para novos objetos';
+
+  @override
+  String get manageMacrosMenuItem => 'Gerenciar macros...';
+
+  @override
+  String get recordMacroTutorialMenuItem => 'Gravar macro / tutorial...';
+
+  @override
+  String get switchToRadiansTooltip => 'Mudar para radianos';
+
+  @override
+  String get switchToDegreesTooltip => 'Mudar para graus';
+
+  @override
+  String limitsDialogTitle(String name) {
+    return 'Limites: $name';
+  }
+
+  @override
+  String get minLabel => 'Mín';
+
+  @override
+  String get maxLabel => 'Máx';
+
+  @override
+  String get displayUnitLabel => 'Unidade de exibição: ';
+
+  @override
+  String get unitRad => 'rad';
+
+  @override
+  String get unitDeg => 'deg (°)';
+
+  @override
+  String get limitsValidationError =>
+      'Mín deve ser um número finito menor que Máx.';
+
+  @override
+  String get startRecordingBlankTitle => 'Iniciar gravação em cena vazia';
+
+  @override
+  String get startRecordingUnsavedMessage =>
+      'A gravação começa em uma tela em branco. Seu desenho atual tem alterações não salvas. Deseja guardá-lo temporariamente (e restaurá-lo ao final), salvá-lo ou descartá-lo?';
+
+  @override
+  String get startRecordingSavedMessage =>
+      'A gravação começa em uma tela em branco. Deseja guardar temporariamente seu desenho atual (e restaurá-lo ao final) ou limpá-lo?';
+
+  @override
+  String get clearAction => 'Limpar';
+
+  @override
+  String get stashAction => 'Guardar';
+
+  @override
+  String get recordCreateInputsTitle => 'Gravar: Criar entradas';
+
+  @override
+  String recordingStepTitle(int step) {
+    return 'Gravando — Passo $step';
+  }
+
+  @override
+  String get cancelRecordingTooltip => 'Cancelar gravação';
+
+  @override
+  String get recordInputsInstructions =>
+      'Crie os objetos iniciais na tela (pontos, retas, círculos ou números) e clique em Iniciar passos.';
+
+  @override
+  String get noInputObjectsYet => 'Nenhum objeto de entrada ainda.';
+
+  @override
+  String get recordStepsInstructions =>
+      'Realize construções, oculte, renomeie ou altere cores. Clique em Próximo passo para agrupar ações em passos separados.';
+
+  @override
+  String previousStepsRecorded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count passos anteriores gravados.',
+      one: '1 passo anterior gravado.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noActionsInStepYet => 'Nenhuma ação neste passo ainda.';
+
+  @override
+  String get startStepsButton => 'Iniciar passos';
+
+  @override
+  String get nextStepButton => 'Próximo passo';
+
+  @override
+  String get finishRecordingTitle => 'Concluir gravação';
+
+  @override
+  String get defaultCustomConstructionTitle => 'Construção personalizada';
+
+  @override
+  String get descriptionOptionalLabel => 'Descrição (opcional)';
+
+  @override
+  String macroOutputsHeading(int count) {
+    return 'Saídas da macro ($count)';
+  }
+
+  @override
+  String get macroOutputsHelp =>
+      'Os objetos selecionados permanecem visíveis ao executar como macro; objetos intermediários não selecionados são ocultados.';
+
+  @override
+  String get noDerivedOutputsMessage =>
+      'Nenhum objeto de construção derivado (será salvo apenas como tutorial).';
+
+  @override
+  String objectHiddenSuffix(String name) {
+    return '$name (oculto)';
+  }
+
+  @override
+  String get keepRecordingButton => 'Continuar gravando';
+
+  @override
+  String get editScriptButton => 'Editar script';
+
+  @override
+  String get objectKindPoint => 'ponto';
+
+  @override
+  String get objectKindCircle => 'círculo';
+
+  @override
+  String get objectKindNumber => 'número';
+
+  @override
+  String get objectKindObject => 'objeto';
+
+  @override
+  String get manageMacrosTitle => 'Gerenciar macros e scripts';
+
+  @override
+  String get activeMacrosHeading => 'Macros ativas';
+
+  @override
+  String get newMacroTooltip => 'Nova macro';
+
+  @override
+  String get loadScriptTooltip => 'Carregar script...';
+
+  @override
+  String get loadedAndCustomHeading => 'Carregadas e personalizadas';
+
+  @override
+  String get builtInLabel => 'Integrada';
+
+  @override
+  String get removeMacroTooltip => 'Remover macro';
+
+  @override
+  String get loadEllipsis => 'Carregar...';
+
+  @override
+  String get saveAsEllipsis => 'Salvar como...';
+
+  @override
+  String get shareLinkButton => 'Compartilhar link';
+
+  @override
+  String get recordEllipsis => 'Gravar...';
+
+  @override
+  String get editingBuiltInNotice =>
+      'Editar um script integrado salva uma cópia personalizada.';
+
+  @override
+  String get runAsTutorialButton => 'Executar como tutorial';
+
+  @override
+  String get saveToolButton => 'Salvar ferramenta';
+
+  @override
+  String get saveAndRunToolButton => 'Salvar e executar';
+
+  @override
+  String get defaultCustomScriptTitle => 'Script personalizado';
+
+  @override
+  String macroWarningMissing(String names) {
+    return 'Aviso: macro(s) necessária(s) não carregada(s): $names. Você pode editar o script aqui, mas carregue-as antes de executar.';
+  }
+
+  @override
+  String macroErrorMissingForRun(String name, String names) {
+    return 'Não é possível executar \"$name\": macro(s) necessária(s) não carregada(s): $names.';
+  }
+
+  @override
+  String macroSavedStatus(String name) {
+    return '\"$name\" salvo nas macros ativas.';
+  }
+
+  @override
+  String macroRemovedStatus(String name) {
+    return '\"$name\" removido das macros ativas.';
+  }
+
+  @override
+  String get macroErrorEmptyScript => 'O script está vazio.';
+
+  @override
+  String get macroErrorNoTutorialSteps =>
+      'O script deve conter pelo menos um passo ## para ser executado como tutorial.';
+
+  @override
+  String tutorialErrorMissingForRun(String title, String names) {
+    return 'Não é possível executar o tutorial \"$title\": macro(s) necessária(s) não carregada(s): $names.';
+  }
+
+  @override
+  String get macroErrorLoadedEmpty => 'O script carregado está vazio.';
+
+  @override
+  String macroStatusLoadedTutorial(String title) {
+    return 'Tutorial \"$title\" carregado. Edite e use Executar como tutorial ou Salvar como....';
+  }
+
+  @override
+  String macroStatusLoadedBuiltIn(String name) {
+    return 'Macro integrada \"$name\" carregada. Edite e use Salvar ferramenta ou Salvar como....';
+  }
+
+  @override
+  String macroStatusLoadedCustom(String name) {
+    return '\"$name\" carregado e adicionado às macros ativas.';
+  }
+
+  @override
+  String get macroStatusLoadedWithErrors =>
+      'Script carregado com erros de validação.';
+
+  @override
+  String macroErrorLoadFailed(String error) {
+    return 'Erro ao carregar: $error';
+  }
+
+  @override
+  String get macroErrorSaveEmpty => 'Não é possível salvar um script vazio.';
+
+  @override
+  String get macroErrorSaveFailed => 'Falha ao salvar o script.';
+
+  @override
+  String macroStatusCopiedUrl(String title) {
+    return 'URL compartilhável de \"$title\" copiada para a área de transferência.';
+  }
+
+  @override
+  String macroStatusCopiedClipboard(String title) {
+    return '\"$title\" copiado para a área de transferência.';
+  }
+
+  @override
+  String macroStatusSavedLocal(String title) {
+    return '\"$title\" salvo no armazenamento local.';
+  }
+
+  @override
+  String macroStatusSavedDrive(String title) {
+    return '\"$title\" salvo no Google Drive.';
+  }
+
+  @override
+  String macroStatusSavedGeneric(String title) {
+    return '\"$title\" salvo.';
+  }
+
+  @override
+  String macroErrorSaveFailedDetail(String error) {
+    return 'Erro ao salvar: $error';
+  }
+
+  @override
+  String get macroErrorShareEmpty =>
+      'Não é possível compartilhar um script vazio.';
+
+  @override
+  String macroStatusCopiedShareLink(String title) {
+    return 'Link compartilhável de \"$title\" copiado para a área de transferência.';
+  }
+
+  @override
+  String get poincareCanvasLabel =>
+      'Tela de geometria hiperbólica do disco de Poincaré';
+
+  @override
+  String poincareCanvasValue(int points, int lines, int circles) {
+    String _temp0 = intl.Intl.pluralLogic(
+      points,
+      locale: localeName,
+      other: '$points pontos',
+      one: '1 ponto',
+      zero: 'Sem pontos',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      lines,
+      locale: localeName,
+      other: '$lines retas',
+      one: '1 reta',
+      zero: 'sem retas',
+    );
+    String _temp2 = intl.Intl.pluralLogic(
+      circles,
+      locale: localeName,
+      other: '$circles círculos',
+      one: '1 círculo',
+      zero: 'sem círculos',
+    );
+    return '$_temp0, $_temp1, $_temp2';
+  }
 }

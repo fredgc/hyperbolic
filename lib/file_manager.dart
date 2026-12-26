@@ -8,6 +8,7 @@ import 'drive.dart';
 import 'file_holder.dart';
 import 'l10n/l10n_extension.dart';
 import 'local_file.dart';
+import 'local_macro.dart';
 import 'menus.dart';
 import 'name.dart';
 import 'printer.dart';
@@ -18,6 +19,7 @@ import 'upload.dart';
 import 'script.dart';
 import 'tutorials.g.dart';
 import 'js_stub.dart' if (dart.library.html) 'js_interface.dart';
+import 'platform_stub.dart' if (dart.library.io) 'platform_io.dart';
 
 enum LoadingStatus { notInitialized, initialized, loading, loaded, error }
 
@@ -48,10 +50,26 @@ class FileManager {
   Object? lastError;
   String rawBlob = "";
   bool isTesting = false;
+  bool _checkedInitialBaseUri = false;
+
+  void _resetRouteToScene() {
+    final ctx = _context.context;
+    if (ctx == null || !ctx.mounted) return;
+    final router = GoRouter.maybeOf(ctx);
+    if (router == null) return;
+    final currentUri = router.routerDelegate.currentConfiguration.uri;
+    if (currentUri.path != '/scene' || currentUri.query.isNotEmpty) {
+      router.go('/scene');
+    }
+  }
 
   void finishTutorial() {
     if (activeTutorial.value != null) {
       final tutorialTitle = activeTutorial.value!.tutorial.title;
+      final holder = current.holder;
+      if (holder is AssetHolder && holder.kind == FileKind.tutorial) {
+        settings.markTutorialCompleted(holder.assetPath);
+      }
       activeTutorial.value?.dispose();
       activeTutorial.value = null;
       // Discard stashed scene so the tutorial scene remains!
@@ -65,6 +83,7 @@ class FileManager {
       }
       unsaved.value = true;
       status = LoadingStatus.loaded;
+      _resetRouteToScene();
       notify();
     }
   }
@@ -83,12 +102,25 @@ class FileManager {
           status = LoadingStatus.loaded;
           unsaved.value = false;
         }
+        _resetRouteToScene();
         notify();
       }
     }
   }
 
-  void startTutorial(Tutorial tutorial) {
+  bool startTutorial(Tutorial tutorial) {
+    final available = [...settings.builtInMacros, ...settings.userMacros];
+    final missing = tutorial.missingMacros(available);
+    if (missing.isNotEmpty) {
+      final msg =
+          'Cannot run tutorial "${tutorial.title}": required macro(s) not '
+          'loaded: ${missing.join(', ')}.';
+      final ctx = context;
+      if (ctx != null && ctx.mounted) {
+        ScaffoldMessenger.of(ctx).showSnackBar(SnackBar(content: Text(msg)));
+      }
+      return false;
+    }
     if (activeTutorial.value != null) {
       activeTutorial.value?.dispose();
     }
@@ -97,7 +129,9 @@ class FileManager {
       current.holder.title = tutorial.title;
       activeTutorial.value = TutorialController(current.scene!, tutorial);
       notify();
+      return true;
     }
+    return false;
   }
 
   // XXX This seems hacky.
@@ -116,6 +150,7 @@ class FileManager {
       StreamController<LoadingStatus>.broadcast();
 
   RecentFiles recent = RecentFiles();
+  RecentFiles recentMacros = RecentFiles(storageKey: 'recent_macros');
   MyDriveAccess driveAccess = MyDriveAccess();
 
   FileManager(this.settings);
@@ -138,10 +173,40 @@ class FileManager {
     }
   }
 
-  // These stream is notified whenever the settings have been initialized or updated.
-  Stream<LoadingStatus> statusStream() async* {
-    yield _status;
-    yield* _statusStream.stream;
+  // Emits the current status and all subsequent status updates without an
+  // async* subscription gap that could drop synchronous/fast transitions.
+  Stream<LoadingStatus> statusStream() {
+    late StreamController<LoadingStatus> controller;
+    StreamSubscription<LoadingStatus>? sub;
+    controller = StreamController<LoadingStatus>(
+      onListen: () {
+        sub = _statusStream.stream.listen(
+          controller.add,
+          onError: controller.addError,
+          onDone: controller.close,
+        );
+        controller.add(_status);
+      },
+      onCancel: () => sub?.cancel(),
+    );
+    return controller.stream;
+  }
+
+  static const MethodChannel _intentChannel = MethodChannel(
+    'org.gchouse.hyperbolic/intent',
+  );
+
+  Future<void> _openFromIntentPayload(dynamic args) async {
+    if (args is! Map) return;
+    final content = args['content']?.toString();
+    if (content == null || content.isEmpty) return;
+    final rawName = args['name']?.toString();
+    final rawMime = args['mimeType']?.toString();
+    await openExternalContent(
+      content,
+      name: (rawName != null && rawName.isNotEmpty) ? rawName : null,
+      mimeType: (rawMime != null && rawMime.isNotEmpty) ? rawMime : null,
+    );
   }
 
   Future<void> initialize() async {
@@ -149,20 +214,45 @@ class FileManager {
     await dsleep("file_manager", 5);
 
     await LocalFileHolder.initialize();
+    await LocalMacroHolder.initialize();
     await DownloadManager.initialize();
     await driveAccess.initialize();
     await recent.initialize();
+    await recentMacros.initialize();
 
     // XXX add this here? Instead of for menus?
     unsaved.addListener(notify);
     recent.addListener(notify);
     initUnsavedCallback(this);
 
-    current.scene = SceneView(this, settings, SceneData());
+    if (current.holder.kind != FileKind.tutorial) {
+      current.scene = SceneView(this, settings, SceneData());
+    }
     previous.scene = SceneView(this, settings, SceneData());
 
     status = LoadingStatus.initialized;
-    await reload();
+    bool loadedFromIntent = false;
+    if (isAndroidPlatform && !isTesting && !driveAccess.isTesting) {
+      _intentChannel.setMethodCallHandler((call) async {
+        if (call.method == 'openFile') {
+          await _openFromIntentPayload(call.arguments);
+        }
+      });
+      try {
+        final initial = await _intentChannel.invokeMethod<dynamic>(
+          'getInitialFile',
+        );
+        if (initial != null) {
+          loadedFromIntent = true;
+          await _openFromIntentPayload(initial);
+        }
+      } catch (_) {
+        // Platform does not implement the Android intent channel.
+      }
+    }
+    if (!loadedFromIntent) {
+      await reload();
+    }
     // Log.files.log("Done with reload in initialization.");
   }
 
@@ -186,12 +276,7 @@ class FileManager {
     unsaved.value = false;
   }
 
-  void navigateCurrent() {
-    // Log.files.log("CYAN: file navigate to '${trunc(current.holder.path)}'");
-    context?.go(current.holder.path);
-  }
-
-  // When there was an error, we might want to pop back to the preivous valid scene.
+  // When there was an error, we might want to pop back to the previous valid scene.
   void popCurrentFile(BuildContext? context) {
     // Log.files.log("RED: maybe therew as an error?");
     // Log.files.log("CYAN: Popping from ${current} to $previous");
@@ -201,17 +286,44 @@ class FileManager {
     current = previous;
     previous = FileAndScene();
     previous.scene = SceneView(this, settings, SceneData());
-    context?.go(current.holder.path);
+    _resetRouteToScene();
   }
 
-  // Set the file based on navigation query parameters.
+  /// Looks up a built-in tutorial by number (e.g. `'7'` or `'07'`) or filename
+  /// slug (e.g. `'debug_test'`).
+  AssetHolder? findTutorial(String query) {
+    final normalized = query.trim().toLowerCase();
+    if (normalized.isEmpty) return null;
+    final numericTarget = int.tryParse(normalized);
+    for (final t in builtInTutorials) {
+      if (numericTarget != null) {
+        final tNum = int.tryParse(t.tutorialId);
+        if (tNum == numericTarget) return t;
+      }
+      final slug = t.assetPath
+          .split('/')
+          .last
+          .replaceAll('.md', '')
+          .toLowerCase();
+      if (t.tutorialId.toLowerCase() == normalized || slug == normalized) {
+        return t;
+      }
+    }
+    return null;
+  }
+
+  // Handle incoming deep-link navigation parameters (Google Drive, shared JSON,
+  // local file, or /tutorial/:id). Plain /scene visits do not overwrite state.
   void checkNavigation(Map<String, String> parameters) {
     final effectiveParams = <String, String>{
-      ...Uri.base.queryParameters,
+      if (!_checkedInitialBaseUri) ...Uri.base.queryParameters,
       ...parameters,
     };
-    FileHolder holder;
-    if (effectiveParams['drive'] != null) {
+    _checkedInitialBaseUri = true;
+    FileHolder? holder;
+    if (effectiveParams['tutorial'] != null) {
+      holder = findTutorial(effectiveParams['tutorial']!);
+    } else if (effectiveParams['drive'] != null) {
       holder = DriveHolder(effectiveParams['drive']!);
     } else if (effectiveParams['state'] != null) {
       try {
@@ -221,29 +333,42 @@ class FileManager {
             (stateJson['ids'] as List).isNotEmpty) {
           final fileId = (stateJson['ids'] as List).first.toString();
           holder = DriveHolder(fileId);
-        } else {
-          holder = FileHolder("");
         }
-      } catch (_) {
-        holder = FileHolder("");
-      }
+      } catch (_) {}
+    } else if (effectiveParams['script'] != null) {
+      holder = ScriptHolder(effectiveParams['script']!);
     } else if (effectiveParams['json'] != null) {
       holder = JsonHolder(effectiveParams['json']!);
     } else if (effectiveParams['local'] != null) {
       holder = LocalFileHolder(effectiveParams['local']!);
-    } else {
-      holder = FileHolder("");
     }
-    if (holder.path == current.holder.path) {
+    if (holder == null || holder.path == current.holder.path) {
       // Log.files.log("CYAN: checkNavigation already at ${current}, holder=$holder");
       return;
     }
     // Log.files.log("CYAN: checkNavigation moving from ${current} to $holder.");
-    loadFile(holder, navigate: false);
+    Future.microtask(() {
+      if (holder!.path != current.holder.path) {
+        loadFile(holder, navigate: false);
+      }
+    });
+  }
+
+  /// Cancels any active creation/macro and resets the active tool to Select.
+  void cancelActiveTool() {
+    final scene = current.scene;
+    if (scene == null) return;
+    scene.cancelActiveCreation();
+    scene.clearActiveMacro();
+    if (scene.currentTool.value != HyperbolicTool.select) {
+      scene.currentTool.value = HyperbolicTool.select;
+    }
+    scene.requestRepaintScene();
   }
 
   Future<void> loadFile(FileHolder holder, {bool navigate = true}) async {
     // Log.files.log("BLUE: loadFile $holder, status = $status");
+    cancelActiveTool();
     if (status == LoadingStatus.loaded) {
       bool saved = await checkSave(_context.context);
       if (!saved) return;
@@ -261,11 +386,54 @@ class FileManager {
       }
     }
     setCurrent(holder);
-    if (navigate) navigateCurrent();
+    if (navigate) _resetRouteToScene();
     // Log.files.log("Waiting on reload ${current}");
     await reload();
     // Log.files.log("Done with reload ${current}");
     // Log.files.log("check holder = $holder");
+  }
+
+  /// Detects whether loaded content represents a markdown script (macro or
+  /// tutorial) rather than a JSON scene, using MIME type, filename, and content
+  /// heuristics.
+  static bool isScriptContent(
+    String content, {
+    String? mimeType,
+    String? filename,
+  }) {
+    if (MyDriveAccess.isScriptMimeType(mimeType)) return true;
+    if (MyDriveAccess.isScriptFilename(filename)) return true;
+    final trimmed = content.trimLeft();
+    if (trimmed.isEmpty) return false;
+    if (trimmed.startsWith('{') || trimmed.startsWith('[')) return false;
+    if (trimmed.startsWith('# ') || trimmed.startsWith('>')) return true;
+    return false;
+  }
+
+  /// Opens external file content (for example, from an Android ACTION_VIEW
+  /// intent) and automatically routes scenes vs scripts.
+  Future<void> openExternalContent(
+    String content, {
+    String? name,
+    String? mimeType,
+  }) async {
+    final bool isScript = isScriptContent(
+      content,
+      mimeType: mimeType,
+      filename: name,
+    );
+    final String fallbackName = isScript
+        ? 'imported${MyDriveAccess.scriptExtension}'
+        : 'imported${MyDriveAccess.sceneExtension}';
+    final holder =
+        UploadHolder(
+            (name != null && name.trim().isNotEmpty)
+                ? name.trim()
+                : fallbackName,
+          )
+          ..data = content
+          ..kind = isScript ? FileKind.tutorial : FileKind.scene;
+    await loadFile(holder, navigate: false);
   }
 
   Future<void> reload() async {
@@ -301,15 +469,66 @@ class FileManager {
       await dsleep("reload-${holder.tag}", 5);
       blob = await holder.loadData(this);
       rawBlob = blob;
+      final String? detectedMime = holder is DriveHolder
+          ? holder.mimeType
+          : null;
+      final String? detectedFilename = holder is UploadHolder
+          ? holder.filename
+          : (holder is DriveHolder ? holder.file?.name ?? holder.title : null);
+      final bool isScript =
+          holder.kind == FileKind.tutorial ||
+          isScriptContent(
+            blob,
+            mimeType: detectedMime,
+            filename: detectedFilename,
+          );
+      if (isScript) {
+        holder.kind = FileKind.tutorial;
+      }
+
+      // External macro scripts (from Drive, local upload, or Android intent)
+      // register as a custom macro tool and keep the user's scene intact.
+      if (isScript && holder is! AssetHolder) {
+        final macro = MacroDefinition.fromMarkdown(
+          blob,
+          driveFileId: holder is DriveHolder ? holder.id : null,
+        );
+        if (macro.steps.isNotEmpty && macro.validate().isEmpty) {
+          if (!identical(holder, current.holder)) return;
+          await settings.saveUserMacro(macro);
+          final restoredScene =
+              _stashedUserScene?.scene ??
+              previous.scene ??
+              SceneView(this, settings, SceneData());
+          final restoredHolder = _stashedUserScene?.holder ?? previous.holder;
+          _stashedUserScene = null;
+          previous = FileAndScene();
+          previous.scene = SceneView(this, settings, SceneData());
+          current = FileAndScene()
+            ..holder = restoredHolder
+            ..scene = restoredScene;
+          current.scene!.selectMacro(macro);
+          unsaved.value = false;
+          status = LoadingStatus.loaded;
+          notify();
+          return;
+        }
+      }
+
       SceneData scene;
       Tutorial? tutorial;
-      if (holder.kind == FileKind.tutorial) {
+      if (isScript) {
         tutorial = Tutorial.fromMarkdown(blob);
         scene = SceneData();
         scene.title = tutorial.title;
         holder.title = tutorial.title;
       } else {
-        closeTutorial();
+        if (activeTutorial.value != null) {
+          activeTutorial.value?.dispose();
+          activeTutorial.value = null;
+        }
+        _stashedUserScene?.dispose();
+        _stashedUserScene = null;
         if (blob == "") {
           scene = SceneData();
         } else {
@@ -321,7 +540,7 @@ class FileManager {
         // Log.files.log("XXX: done loading $holder, but it is not same as ${current}");
         return;
       }
-      if (holder.kind != FileKind.tutorial) {
+      if (!isScript) {
         if (holder is DriveHolder &&
             holder.title.isNotEmpty &&
             holder.title != "-unknown-") {
@@ -334,13 +553,13 @@ class FileManager {
           if (driveDesc.isNotEmpty &&
               (scene.description.isEmpty ||
                   driveDesc !=
-                      "A spacetime diagram created with the Hyperbolic Drawing Tool.\nhttps://hyperbolic.gchouse.org")) {
+                      "A hyperbolic diagram created with the Hyperbolic Drawing Tool.\nhttps://hyperbolic.gchouse.org")) {
             scene.description = driveDesc;
           }
         }
       }
       unsaved.value = false;
-      if (holder.kind != FileKind.tutorial) {
+      if (!isScript) {
         recent.add(holder);
       }
       current.scene = SceneView(this, settings, scene);
@@ -375,6 +594,7 @@ class FileManager {
         );
       }
     } catch (ex) {
+      Log.errors.log("Error loading ${holder.type} '${holder.title}': $ex");
       if (ex is Error) {
         Log.files.log("(file_manager says) Stack Trace: ${ex.stackTrace}");
       }
@@ -432,6 +652,7 @@ class FileManager {
 
   Future<bool> open() async {
     // Log.files.log("action Open.. unsaved=${unsaved.value}");
+    cancelActiveTool();
     bool saved = await checkSave(_context.context);
     if (!saved) {
       // Log.files.log("Skipping open because checkSave returned false.");
@@ -520,6 +741,7 @@ class FileManager {
     if ("empty" == current.holder.type) {
       return saveAs();
     }
+    current.holder.wasCancelled = false;
     try {
       saved = await current.holder.saveData(data, this);
     } catch (e) {
@@ -533,6 +755,9 @@ class FileManager {
       recent.add(current.holder);
       // Log.files.log("Done with save ${current}.");
       return true;
+    }
+    if (current.holder.wasCancelled) {
+      return false;
     }
     if (lastError != null) {
       final errorMsg = lastError?.toString() ?? "Save failed";
@@ -688,6 +913,7 @@ class FileManager {
     var encoder = const JsonEncoder.withIndent("  ");
     String data = encoder.convert(viewer.data);
     bool saved = false;
+    file.wasCancelled = false;
     try {
       saved = await file.saveData(data, this);
     } catch (e) {
@@ -697,6 +923,9 @@ class FileManager {
     await dsleep("saveas-${current.holder.tag}", 5);
     // Log.files.log("Done with saving $file.");
     if (!saved) {
+      if (file.wasCancelled) {
+        return false;
+      }
       Log.files.log("XXX figure out why and share error with user?");
       final errorMsg =
           lastError?.toString() ??
@@ -756,8 +985,6 @@ class FileManager {
     // Don't move current to previous, just change the file holder.
     // Log.files.log("Current changes $current to holder $file");
     current.holder = file;
-    // Log.files.log("Doing the navigation:");
-    navigateCurrent();
     recent.add(file);
     clearUnsaved();
     // Log.files.log("Done with saveAs ${current}.");
@@ -896,7 +1123,7 @@ class FileManager {
     // Log.files.log("checkSave. unsaved=${unsaved.value}, context = ${_context.source}");
     if (!unsaved.value) return true;
     // XXX Can this ever be null?
-    if (parentContext == null) return false;
+    if (parentContext == null || !parentContext.mounted) return false;
     bool? result =
         await showDialog<bool>(
           context: parentContext,

@@ -11,6 +11,7 @@ import '../file_manager.dart';
 import '../l10n/l10n_extension.dart';
 import '../name.dart';
 import '../objects/objects.dart';
+import '../script/macro.dart';
 import '../settings.dart';
 import '../transform.dart';
 import 'scene_data.dart';
@@ -21,6 +22,7 @@ enum HyperbolicTool {
   moveDisk('Möbius Move', Icons.open_with, 'H'),
   panZoom('Pan & Zoom', Icons.zoom_in),
   point('Point', Icons.lens, 'P'),
+  pointOnLine('Point on Object', Icons.control_point),
   midpoint('Midpoint', Icons.adjust, 'M'),
   intersection('Intersection', Icons.close, 'I'),
   line('Line', Icons.linear_scale, 'L'),
@@ -34,10 +36,13 @@ enum HyperbolicTool {
   circleRadius('Circle (Radius)', Icons.circle_outlined),
   compass('Compass', Icons.donut_large),
   equilateralTriangle('Equilateral △', Icons.change_history),
+  freeNumber('Free Number', Icons.add),
   measureDistance('Distance', Icons.straighten, 'D'),
   measureAngle('Angle', Icons.architecture, 'A'),
   measureCoordinateX('X Coordinate', Icons.swap_horiz),
-  measureCoordinateY('Y Coordinate', Icons.swap_vert);
+  measureCoordinateY('Y Coordinate', Icons.swap_vert),
+  sumNumbers('Sum Numbers', Icons.functions),
+  reorderNumbers('Reorder Numbers', Icons.drag_handle);
 
   final String label;
   final IconData icon;
@@ -55,8 +60,10 @@ enum HyperbolicTool {
       case HyperbolicTool.moveDisk:
       case HyperbolicTool.panZoom:
       case HyperbolicTool.extendLine:
+      case HyperbolicTool.reorderNumbers:
         return null;
       case HyperbolicTool.point:
+      case HyperbolicTool.pointOnLine:
       case HyperbolicTool.equilateralTriangle:
         return 'p1';
       case HyperbolicTool.midpoint:
@@ -83,9 +90,29 @@ enum HyperbolicTool {
         return 'd1';
       case HyperbolicTool.measureAngle:
         return 'α 1';
+      case HyperbolicTool.freeNumber:
+        return 'r1';
+      case HyperbolicTool.sumNumbers:
+        return 'sum1';
     }
   }
 }
+
+/// Maps locked construction tools to the tutorial asset path(s) that unlock
+/// them.
+const Map<HyperbolicTool, List<String>> toolUnlockTutorials = {
+  HyperbolicTool.midpoint: ['assets/tutorials/04_midpoint.md'],
+  HyperbolicTool.perpendicularBisector: ['assets/tutorials/04_midpoint.md'],
+  HyperbolicTool.angleBisector: ['assets/tutorials/06_angle_bisector.md'],
+  HyperbolicTool.perpendicular: [
+    'assets/tutorials/07_perpendicular_on_line.md',
+    'assets/tutorials/08_drop_perpendicular.md',
+  ],
+  HyperbolicTool.equilateralTriangle: [
+    'assets/tutorials/09_equilateral_triangle.md',
+  ],
+  HyperbolicTool.compass: ['assets/tutorials/10_compass_transfer.md'],
+};
 
 /// Functional grouping of constructor tools for toolbar organization.
 enum ToolGroup {
@@ -96,6 +123,7 @@ enum ToolGroup {
   ]),
   points('Points', Icons.lens, [
     HyperbolicTool.point,
+    HyperbolicTool.pointOnLine,
     HyperbolicTool.midpoint,
     HyperbolicTool.intersection,
   ]),
@@ -110,10 +138,13 @@ enum ToolGroup {
     HyperbolicTool.circleRadius,
   ]),
   measure('Measure', Icons.straighten, [
+    HyperbolicTool.freeNumber,
     HyperbolicTool.measureDistance,
     HyperbolicTool.measureAngle,
     HyperbolicTool.measureCoordinateX,
     HyperbolicTool.measureCoordinateY,
+    HyperbolicTool.sumNumbers,
+    HyperbolicTool.reorderNumbers,
   ]),
   construct('Construct', Icons.change_history, [
     HyperbolicTool.equilateralTriangle,
@@ -156,6 +187,8 @@ extension HyperbolicToolLocalization on HyperbolicTool {
         return l10n.toolPanZoom;
       case HyperbolicTool.point:
         return l10n.toolPoint;
+      case HyperbolicTool.pointOnLine:
+        return 'Point on Object';
       case HyperbolicTool.midpoint:
         return l10n.toolMidpoint;
       case HyperbolicTool.intersection:
@@ -182,6 +215,8 @@ extension HyperbolicToolLocalization on HyperbolicTool {
         return l10n.toolCompass;
       case HyperbolicTool.equilateralTriangle:
         return l10n.toolEquilateralTriangle;
+      case HyperbolicTool.freeNumber:
+        return l10n.toolFreeNumber;
       case HyperbolicTool.measureDistance:
         return l10n.toolMeasureDistance;
       case HyperbolicTool.measureAngle:
@@ -190,6 +225,10 @@ extension HyperbolicToolLocalization on HyperbolicTool {
         return l10n.toolMeasureCoordX;
       case HyperbolicTool.measureCoordinateY:
         return l10n.toolMeasureCoordY;
+      case HyperbolicTool.sumNumbers:
+        return l10n.toolSumNumbers;
+      case HyperbolicTool.reorderNumbers:
+        return l10n.toolReorderNumbers;
     }
   }
 }
@@ -262,8 +301,14 @@ class SceneView {
   );
 
   ValueNotifier<int> currentColorIndex = ValueNotifier<int>(2);
-  Color get currentColor =>
-      colorList.value[currentColorIndex.value % colorList.value.length];
+  Color get currentColor => colorForIndex(currentColorIndex.value);
+
+  /// Resolves a palette [index] to a theme-aware [Color] from [colorList].
+  static Color colorForIndex(int index) {
+    final palette = colorList.value;
+    if (palette.isEmpty) return Colors.black;
+    return palette[index % palette.length];
+  }
 
   SceneObject? _selected;
   SceneObject? get selected => _selected;
@@ -283,10 +328,16 @@ class SceneView {
   HyperbolicPoint? creationFirstPoint;
   String? creationFirstObjId;
   String? creationSecondObjId;
+  final List<String> creationSelectedIds = [];
   HyperbolicPoint? hoverPoint;
 
   // Gesture state
-  Offset? _lastPointerPos;
+  final Map<int, Offset> _activePointers = {};
+  double _lastPanZoomScale = 1.0;
+  Offset? _lastSelectClickPos;
+  Offset? _selectDownPos;
+  bool _selectDidDrag = false;
+  bool _selectJustSelected = false;
   HyperbolicPoint? _dragStartDiskPos;
   HyperbolicPoint? _dragStartViewPos;
   MobiusTransform? _dragStartMobius;
@@ -375,10 +426,112 @@ class SceneView {
     creationFirstPoint = null;
     creationFirstObjId = null;
     creationSecondObjId = null;
+    creationSelectedIds.clear();
+    macroInputIds.clear();
     requestRepaintScene();
   }
 
+  /// Currently active user-defined construction macro, or null when using a
+  /// built-in [HyperbolicTool].
+  MacroDefinition? activeMacro;
+  final List<String> macroInputIds = [];
+
+  /// Fires after a top-level [MacroRunner.execute] call completes successfully.
+  final ValueNotifier<MacroInvocationRecord?> lastMacroInvocation =
+      ValueNotifier(null);
+
+  /// True while a top-level [MacroRunner.execute] call is mutating the scene.
+  bool isExecutingMacro = false;
+
+  /// Holds the most recent macro execution error message (e.g. missing required
+  /// macro), or `null` when the last macro call succeeded.
+  final ValueNotifier<String?> lastMacroError = ValueNotifier(null);
+
+  void selectMacro(MacroDefinition macro) {
+    activeMacro = macro;
+    macroInputIds.clear();
+    creationFirstPoint = null;
+    creationFirstObjId = null;
+    creationSecondObjId = null;
+    creationSelectedIds.clear();
+    // If macro requires zero inputs, execute immediately.
+    if (macro.inputs.isEmpty) {
+      MacroRunner.execute(this, macro, const []);
+    }
+    requestRepaintScene();
+  }
+
+  void clearActiveMacro() {
+    if (activeMacro != null || macroInputIds.isNotEmpty) {
+      activeMacro = null;
+      macroInputIds.clear();
+      requestRepaintScene();
+    }
+  }
+
+  String? get _activeMacroPrompt {
+    final macro = activeMacro;
+    if (macro == null) return null;
+    if (macroInputIds.length >= macro.inputs.length) return macro.name;
+    final inp = macro.inputs[macroInputIds.length];
+    final label = inp.label ?? '${inp.kind.label} ${inp.varName}';
+    return '${macro.name}: Select $label (${macroInputIds.length + 1}/${macro.inputs.length})';
+  }
+
+  void _handleMacroToolClick(SceneObject? hitObj, HyperbolicPoint diskPt) {
+    final macro = activeMacro;
+    if (macro == null) return;
+    if (macroInputIds.length >= macro.inputs.length) {
+      macroInputIds.clear();
+    }
+    final expected = macro.inputs[macroInputIds.length];
+    String? pickedId;
+    if (hitObj != null && expected.kind.matches(hitObj)) {
+      pickedId = hitObj.id;
+    } else if (expected.kind == MacroInputKind.point &&
+        diskPt.magnitudeSquared < 1.0) {
+      pickedId = createFreePoint(diskPt).id;
+    }
+    if (pickedId == null) return;
+
+    macroInputIds.add(pickedId);
+    creationFirstObjId = macroInputIds.first;
+    if (macroInputIds.length >= macro.inputs.length) {
+      final inputs = List<String>.from(macroInputIds);
+      macroInputIds.clear();
+      creationFirstObjId = null;
+      MacroRunner.execute(this, macro, inputs);
+    } else {
+      requestRepaintScene();
+    }
+  }
+
   void selectObject(SceneObject? obj) {
+    if (activeMacro != null &&
+        obj is NumberObject &&
+        macroInputIds.length < activeMacro!.inputs.length &&
+        activeMacro!.inputs[macroInputIds.length].kind ==
+            MacroInputKind.number) {
+      macroInputIds.add(obj.id);
+      if (macroInputIds.length >= activeMacro!.inputs.length) {
+        final inputs = List<String>.from(macroInputIds);
+        macroInputIds.clear();
+        creationFirstObjId = null;
+        MacroRunner.execute(this, activeMacro!, inputs);
+      } else {
+        requestRepaintScene();
+      }
+      return;
+    }
+    if (currentTool.value == HyperbolicTool.sumNumbers && obj is NumberObject) {
+      if (creationSelectedIds.contains(obj.id)) {
+        creationSelectedIds.remove(obj.id);
+      } else {
+        creationSelectedIds.add(obj.id);
+      }
+      requestRepaintScene();
+      return;
+    }
     selected = obj;
     if (currentTool.value == HyperbolicTool.circleRadius &&
         creationFirstObjId != null &&
@@ -389,11 +542,21 @@ class SceneView {
     requestRepaintScene();
   }
 
+  bool isToolUnlocked(HyperbolicTool tool) {
+    if (settings.showAllTools.value) return true;
+    final required = toolUnlockTutorials[tool];
+    if (required == null) return true;
+    return required.any(settings.isTutorialCompleted);
+  }
+
   /// Dynamic contextual instruction prompt for the active constructor tool.
   String? get currentPrompt {
+    if (activeMacro != null) return _activeMacroPrompt;
     switch (currentTool.value) {
       case HyperbolicTool.point:
         return 'Click anywhere inside the Poincaré disk to place a point.';
+      case HyperbolicTool.pointOnLine:
+        return 'Click a line, segment, ray, or circle to place a point on it';
       case HyperbolicTool.line:
         return creationFirstObjId == null
             ? 'Select first point (or click canvas to place one)'
@@ -468,15 +631,30 @@ class SceneView {
         return 'Select a point to create an x-coordinate number';
       case HyperbolicTool.measureCoordinateY:
         return 'Select a point to create a y-coordinate number';
+      case HyperbolicTool.freeNumber:
+        return 'Click + at the bottom of the Parameters list to add a free number';
+      case HyperbolicTool.reorderNumbers:
+        return 'Drag the handle on any number in the Parameters panel to reorder';
+      case HyperbolicTool.sumNumbers:
+        if (creationSelectedIds.isEmpty) {
+          return 'Select numbers in the Parameters panel to sum';
+        } else if (creationSelectedIds.length == 1) {
+          return 'Select at least one more number to sum (1 selected)';
+        } else {
+          return 'Select more numbers or click Done (${creationSelectedIds.length} selected)';
+        }
       default:
         return null;
     }
   }
 
   String? localizedPrompt(AppLocalizations l10n) {
+    if (activeMacro != null) return _activeMacroPrompt;
     switch (currentTool.value) {
       case HyperbolicTool.point:
         return l10n.promptPoint;
+      case HyperbolicTool.pointOnLine:
+        return 'Click a line, segment, ray, or circle to place a point on it';
       case HyperbolicTool.line:
         return creationFirstObjId == null
             ? l10n.promptLineFirst
@@ -551,6 +729,18 @@ class SceneView {
         return l10n.promptMeasureCoordX;
       case HyperbolicTool.measureCoordinateY:
         return l10n.promptMeasureCoordY;
+      case HyperbolicTool.freeNumber:
+        return l10n.promptFreeNumber;
+      case HyperbolicTool.reorderNumbers:
+        return l10n.promptReorderNumbers;
+      case HyperbolicTool.sumNumbers:
+        if (creationSelectedIds.isEmpty) {
+          return l10n.promptSumNumbers;
+        } else if (creationSelectedIds.length == 1) {
+          return l10n.promptSumNumbersOne;
+        } else {
+          return l10n.promptSumNumbersReady(creationSelectedIds.length);
+        }
       default:
         return null;
     }
@@ -565,14 +755,22 @@ class SceneView {
   // --- Gesture Handling ---
 
   void onPointerDown(PointerDownEvent event) {
-    _lastPointerPos = event.localPosition;
+    _activePointers[event.pointer] = event.localPosition;
     final diskPt = transform.screenToDisk(event.localPosition);
+    final ptRadius = _pointHitRadius(event);
     hoverPoint = diskPt;
-    hoveredObject = hitTest(event.localPosition);
+    hoveredObject = _hitTestForCurrentTool(
+      event.localPosition,
+      pointRadius: ptRadius,
+    );
 
     if (event.buttons == kSecondaryMouseButton ||
         currentTool.value == HyperbolicTool.panZoom) {
-      // Pan Euclidean view
+      // Pan / pinch-zoom Euclidean view
+      return;
+    }
+
+    if (_activePointers.length > 1) {
       return;
     }
 
@@ -584,14 +782,49 @@ class SceneView {
       return;
     }
 
-    final hitObj = hitTest(event.localPosition);
+    final hitObj = _hitTestForCurrentTool(
+      event.localPosition,
+      pointRadius: ptRadius,
+    );
+
+    if (activeMacro != null) {
+      _handleMacroToolClick(hitObj, diskPt);
+      return;
+    }
 
     switch (currentTool.value) {
       case HyperbolicTool.select:
-        selected = hitObj;
-        if (hitObj is PointObject && !hitObj.locked) {
-          _draggingObject = hitObj;
-          _dragStartDiskPos = hitObj.point;
+        final hits = hitTestAll(event.localPosition, pointRadius: ptRadius);
+        final pointHits = hits.whereType<PointObject>().toList();
+        _selectDownPos = event.localPosition;
+        _selectDidDrag = false;
+        _selectJustSelected = false;
+
+        if (selected is PointObject && pointHits.contains(selected)) {
+          final pt = selected as PointObject;
+          if (!pt.locked) {
+            _draggingObject = pt;
+            _dragStartDiskPos = pt.point;
+          }
+        } else if (pointHits.isNotEmpty) {
+          final pt = pointHits.first;
+          selected = pt;
+          _selectJustSelected = true;
+          if (!pt.locked) {
+            _draggingObject = pt;
+            _dragStartDiskPos = pt.point;
+          }
+        } else if (hits.isEmpty) {
+          selected = null;
+          _lastSelectClickPos = null;
+        } else {
+          final sameSpot =
+              _lastSelectClickPos != null &&
+              (_lastSelectClickPos! - event.localPosition).distance <= 6.0;
+          if (!sameSpot || selected == null || !hits.contains(selected!)) {
+            selected = hits.first;
+            _selectJustSelected = true;
+          }
         }
         requestRepaintScene();
         break;
@@ -599,6 +832,14 @@ class SceneView {
       case HyperbolicTool.point:
         if (diskPt.magnitudeSquared < 1.0) {
           createFreePoint(diskPt);
+        }
+        break;
+
+      case HyperbolicTool.pointOnLine:
+        if (hitObj is LineObject && diskPt.magnitudeSquared < 1.0) {
+          createPointOnLine(hitObj.id, diskPt);
+        } else if (hitObj is CircleObject && diskPt.magnitudeSquared < 1.0) {
+          createPointOnCircle(hitObj.id, diskPt);
         }
         break;
 
@@ -681,12 +922,22 @@ class SceneView {
 
   void onPointerMove(PointerMoveEvent event) {
     final currentPos = event.localPosition;
-    final delta = currentPos - (_lastPointerPos ?? currentPos);
-    _lastPointerPos = currentPos;
+    final prevPos = _activePointers[event.pointer];
+    _activePointers[event.pointer] = currentPos;
+    final delta = currentPos - (prevPos ?? currentPos);
 
     final diskPt = transform.screenToDisk(currentPos);
     hoverPoint = diskPt;
-    hoveredObject = hitTest(currentPos);
+    hoveredObject = _hitTestForCurrentTool(
+      currentPos,
+      pointRadius: _pointHitRadius(event),
+    );
+
+    if (currentTool.value == HyperbolicTool.panZoom &&
+        _activePointers.length >= 2) {
+      _handlePinchZoom(event.pointer, prevPos, currentPos);
+      return;
+    }
 
     if (event.buttons == kSecondaryMouseButton ||
         (event.buttons == kPrimaryButton &&
@@ -717,7 +968,12 @@ class SceneView {
 
       if (_draggingObject is PointObject) {
         final ptObj = _draggingObject as PointObject;
+        if (_selectDownPos != null &&
+            (currentPos - _selectDownPos!).distance > 3.0) {
+          _selectDidDrag = true;
+        }
         if (diskPt.magnitudeSquared < 1.0) {
+          _lastSelectClickPos = null;
           data.graph.dragPoint(ptObj.id, diskPt);
           requestRepaintScene();
         }
@@ -729,7 +985,28 @@ class SceneView {
   }
 
   void onPointerUp(PointerUpEvent event) {
-    hoveredObject = hitTest(event.localPosition);
+    _activePointers.remove(event.pointer);
+    final ptRadius = _pointHitRadius(event);
+    hoveredObject = _hitTestForCurrentTool(
+      event.localPosition,
+      pointRadius: ptRadius,
+    );
+
+    if (currentTool.value == HyperbolicTool.select &&
+        !_selectDidDrag &&
+        _selectDownPos != null) {
+      final hits = hitTestAll(event.localPosition, pointRadius: ptRadius);
+      if (hits.isNotEmpty) {
+        final sameSpot =
+            _lastSelectClickPos != null &&
+            (_lastSelectClickPos! - event.localPosition).distance <= 6.0;
+        if (sameSpot && !_selectJustSelected && selected != null) {
+          final idx = hits.indexOf(selected!);
+          selected = idx >= 0 ? hits[(idx + 1) % hits.length] : hits.first;
+        }
+        _lastSelectClickPos = event.localPosition;
+      }
+    }
 
     if (_isDraggingDisk && _dragStartMobius != null) {
       final startM = _dragStartMobius!;
@@ -781,6 +1058,43 @@ class SceneView {
     _dragStartViewPos = null;
     _dragStartMobius = null;
     _isDraggingDisk = false;
+    _selectDownPos = null;
+    _selectDidDrag = false;
+    _selectJustSelected = false;
+    requestRepaintScene();
+  }
+
+  void onPointerCancel(PointerCancelEvent event) {
+    _activePointers.remove(event.pointer);
+    _draggingObject = null;
+    _dragStartDiskPos = null;
+    _dragStartViewPos = null;
+    _dragStartMobius = null;
+    _isDraggingDisk = false;
+    _selectDownPos = null;
+    _selectDidDrag = false;
+    _selectJustSelected = false;
+    requestRepaintScene();
+  }
+
+  void _handlePinchZoom(int movedPointer, Offset? prevPos, Offset currentPos) {
+    if (prevPos == null) return;
+    final keys = _activePointers.keys.take(2).toList();
+    if (keys.length < 2 || !keys.contains(movedPointer)) return;
+
+    final otherPointer = keys[0] == movedPointer ? keys[1] : keys[0];
+    final otherPos = _activePointers[otherPointer]!;
+
+    final prevMid = (prevPos + otherPos) / 2.0;
+    final currMid = (currentPos + otherPos) / 2.0;
+    final prevDist = (prevPos - otherPos).distance;
+    final currDist = (currentPos - otherPos).distance;
+
+    if (prevDist > 1.0 && currDist > 1.0) {
+      final scale = currDist / prevDist;
+      transform.zoomAt(prevMid, scale);
+    }
+    transform.panBy(currMid - prevMid);
     requestRepaintScene();
   }
 
@@ -795,12 +1109,22 @@ class SceneView {
     }
   }
 
+  void onPointerPanZoomStart(PointerPanZoomStartEvent event) {
+    _lastPanZoomScale = 1.0;
+  }
+
   void onPointerPanZoomUpdate(PointerPanZoomUpdateEvent event) {
-    if (event.scale != 1.0) {
-      transform.zoomAt(event.localPosition, event.scale);
+    if (event.scale != _lastPanZoomScale && _lastPanZoomScale > 0) {
+      final scaleDelta = event.scale / _lastPanZoomScale;
+      transform.zoomAt(event.localPosition, scaleDelta);
+      _lastPanZoomScale = event.scale;
     }
     transform.panBy(event.panDelta);
     requestRepaintScene();
+  }
+
+  void onPointerPanZoomEnd(PointerPanZoomEndEvent event) {
+    _lastPanZoomScale = 1.0;
   }
 
   // --- Tool Click Workflows ---
@@ -1145,7 +1469,7 @@ class SceneView {
       id: id,
       name: name,
       point: pos,
-      color: currentColor.toARGB32(),
+      color: currentColorIndex.value,
     );
     final c = FreePointConstraint(id: 'c_$id', pointId: id);
 
@@ -1199,7 +1523,7 @@ class SceneView {
       id: id,
       name: name,
       lineStyle: style,
-      color: currentColor.toARGB32(),
+      color: currentColorIndex.value,
     );
     final c = LineThroughPointsConstraint(
       id: 'c_$id',
@@ -1236,6 +1560,176 @@ class SceneView {
     return line;
   }
 
+  PointObject createPointOnLine(String lineId, HyperbolicPoint nearPoint) {
+    final lineObj = data.graph.getLine(lineId);
+    double paramVal = 0.0;
+    double minVal = -10.0;
+    double maxVal = 10.0;
+    if (lineObj != null && lineObj.line != null) {
+      final line = lineObj.line!;
+      final proj = line.projectPoint(nearPoint);
+      if (lineObj.lineStyle == LineStyle.segment &&
+          lineObj.p1 != null &&
+          lineObj.p2 != null) {
+        final d12 = lineObj.p1!.hyperbolicDistance(lineObj.p2!);
+        paramVal = d12 > 1e-9
+            ? (lineObj.p1!.hyperbolicDistance(proj) / d12).clamp(0.0, 1.0)
+            : 0.5;
+        minVal = 0.0;
+        maxVal = 1.0;
+      } else {
+        HyperbolicPoint pRef;
+        if (line.isDiameter) {
+          pRef = const HyperbolicPoint.origin();
+        } else {
+          final double d = line.euclideanCenter.magnitude;
+          final double rClosest = d - line.euclideanRadius;
+          pRef = line.euclideanCenter.normalized().scale(rClosest);
+        }
+        final mobius = MobiusTransform.translationOnly(pRef);
+        final normal = line.normalAt(pRef);
+        final tangent = mobius
+            .apply(pRef + HyperbolicPoint(-normal.y, normal.x).scale(0.01))
+            .normalized();
+        final w = mobius.apply(proj);
+        final rho = radiusToHyperbolicDistance(
+          w.magnitude.clamp(0.0, 0.999999),
+        );
+        final sign = w.dot(tangent) >= 0 ? 1.0 : -1.0;
+        paramVal = (sign * rho).clamp(minVal, maxVal);
+      }
+    }
+
+    final ptId = nextObjectId('pt');
+    final numId = nextObjectId('param');
+    final isTarget = currentTool.value == HyperbolicTool.pointOnLine;
+    final ptName = _nextNameForCreation('p1', isActiveToolTarget: isTarget);
+    final numName = NameGuess.nextAvailableName(
+      't1',
+      data.objects.map((o) => o.name),
+    );
+    final paramNum = NumberObject(
+      id: numId,
+      name: numName,
+      value: paramVal,
+      min: minVal,
+      max: maxVal,
+      visible: false,
+    );
+    final pt = PointObject(
+      id: ptId,
+      name: ptName,
+      color: currentColorIndex.value,
+    );
+    final c = PointOnLineConstraint(
+      id: 'c_$ptId',
+      lineId: lineId,
+      paramNumberId: numId,
+      pointId: ptId,
+    );
+
+    data.graph.addObject(paramNum);
+    data.graph.addObject(pt);
+    data.graph.addConstraint(c);
+    data.graph.evaluateAll();
+    _afterCreation(ptName, isActiveToolTarget: isTarget);
+
+    undoManager.add(
+      UndoCallback(
+        'Add Point on Line $ptName',
+        undoCallback: () {
+          data.graph.removeObject(ptId);
+          data.graph.removeObject(numId);
+          updateDefaultNameForCurrentTool();
+          requestRepaintScene();
+        },
+        redoCallback: () {
+          data.graph.addObject(paramNum);
+          data.graph.addObject(pt);
+          data.graph.addConstraint(c);
+          data.graph.evaluateAll();
+          _afterCreation(ptName, isActiveToolTarget: isTarget);
+          requestRepaintScene();
+        },
+      ),
+    );
+
+    fileManager.maybeChange();
+    requestRepaintScene();
+    return pt;
+  }
+
+  PointObject createPointOnCircle(String circleId, HyperbolicPoint nearPoint) {
+    final circleObj = data.graph.getCircle(circleId);
+    double angleVal = 0.0;
+    if (circleObj != null && circleObj.circle != null) {
+      final mobius = MobiusTransform.translationOnly(
+        circleObj.circle!.hyperbolicCenter,
+      );
+      final w = mobius.apply(nearPoint);
+      angleVal = math.atan2(w.y, w.x);
+    }
+
+    final ptId = nextObjectId('pt');
+    final numId = nextObjectId('param');
+    final isTarget = currentTool.value == HyperbolicTool.pointOnLine;
+    final ptName = _nextNameForCreation('p1', isActiveToolTarget: isTarget);
+    final numName = NameGuess.nextAvailableName(
+      't1',
+      data.objects.map((o) => o.name),
+    );
+    final paramNum = NumberObject(
+      id: numId,
+      name: numName,
+      value: angleVal,
+      min: -1000.0,
+      max: 1000.0,
+      unit: NumberUnit.angleRadians,
+      visible: false,
+    );
+    final pt = PointObject(
+      id: ptId,
+      name: ptName,
+      color: currentColorIndex.value,
+    );
+    final c = PointOnCircleConstraint(
+      id: 'c_$ptId',
+      circleId: circleId,
+      angleNumberId: numId,
+      pointId: ptId,
+    );
+
+    data.graph.addObject(paramNum);
+    data.graph.addObject(pt);
+    data.graph.addConstraint(c);
+    data.graph.evaluateAll();
+    _afterCreation(ptName, isActiveToolTarget: isTarget);
+
+    undoManager.add(
+      UndoCallback(
+        'Add Point on Circle $ptName',
+        undoCallback: () {
+          data.graph.removeObject(ptId);
+          data.graph.removeObject(numId);
+          updateDefaultNameForCurrentTool();
+          requestRepaintScene();
+        },
+        redoCallback: () {
+          data.graph.addObject(paramNum);
+          data.graph.addObject(pt);
+          data.graph.addConstraint(c);
+          data.graph.evaluateAll();
+          _afterCreation(ptName, isActiveToolTarget: isTarget);
+          requestRepaintScene();
+        },
+      ),
+    );
+
+    fileManager.maybeChange();
+    requestRepaintScene();
+    return pt;
+  }
+
   CircleObject createCircle(String centerId, String pointOnCircleId) {
     final id = nextObjectId('circ');
     final isTarget = currentTool.value == HyperbolicTool.circle;
@@ -1243,7 +1737,7 @@ class SceneView {
     final circle = CircleObject(
       id: id,
       name: name,
-      color: currentColor.toARGB32(),
+      color: currentColorIndex.value,
     );
     final c = CircleCenterPointConstraint(
       id: 'c_$id',
@@ -1280,29 +1774,41 @@ class SceneView {
     return circle;
   }
 
-  PointObject createIntersection(String obj1Id, String obj2Id) {
+  PointObject? createIntersection(String obj1Id, String obj2Id) {
     final obj1 = data.graph.getObject(obj1Id);
     final obj2 = data.graph.getObject(obj2Id);
     final hasCircle = obj1 is CircleObject || obj2 is CircleObject;
     final isTarget = currentTool.value == HyperbolicTool.intersection;
 
-    if (hasCircle) {
-      final existing = data.graph.constraints
-          .whereType<IntersectionConstraint>()
-          .where(
-            (c) =>
-                (c.obj1Id == obj1Id && c.obj2Id == obj2Id) ||
-                (c.obj1Id == obj2Id && c.obj2Id == obj1Id),
-          )
-          .toList();
+    final existing = data.graph.constraints
+        .whereType<IntersectionConstraint>()
+        .where(
+          (c) =>
+              (c.obj1Id == obj1Id && c.obj2Id == obj2Id) ||
+              (c.obj1Id == obj2Id && c.obj2Id == obj1Id),
+        )
+        .toList();
 
+    final probe = IntersectionConstraint(
+      id: '_probe',
+      obj1Id: obj1Id,
+      obj2Id: obj2Id,
+      pointId: '_probe_pt',
+      index: 0,
+    );
+    final initialHits = probe.computeIntersections(data.graph);
+    if (initialHits.isEmpty) {
+      return null;
+    }
+
+    if (hasCircle) {
       if (existing.isEmpty) {
         final id1 = nextObjectId('inter');
         final name1 = _nextNameForCreation('x1', isActiveToolTarget: isTarget);
         final pt1 = PointObject(
           id: id1,
           name: name1,
-          color: currentColor.toARGB32(),
+          color: currentColorIndex.value,
         );
         final c1 = IntersectionConstraint(
           id: 'c_$id1',
@@ -1312,6 +1818,35 @@ class SceneView {
           index: 0,
         );
 
+        if (initialHits.length < 2) {
+          data.graph.addObject(pt1);
+          data.graph.addConstraint(c1);
+          data.graph.evaluateAll();
+          _afterCreation(name1, isActiveToolTarget: isTarget);
+
+          undoManager.add(
+            UndoCallback(
+              'Add Intersection $name1',
+              undoCallback: () {
+                data.graph.removeObject(id1);
+                updateDefaultNameForCurrentTool();
+                requestRepaintScene();
+              },
+              redoCallback: () {
+                data.graph.addObject(pt1);
+                data.graph.addConstraint(c1);
+                data.graph.evaluateAll();
+                _afterCreation(name1, isActiveToolTarget: isTarget);
+                requestRepaintScene();
+              },
+            ),
+          );
+
+          fileManager.maybeChange();
+          requestRepaintScene();
+          return pt1;
+        }
+
         final id2 = nextObjectId('inter');
         final name2 = NameGuess.nextAvailableName(name1, [
           ...data.objects.map((o) => o.name),
@@ -1320,7 +1855,7 @@ class SceneView {
         final pt2 = PointObject(
           id: id2,
           name: name2,
-          color: currentColor.toARGB32(),
+          color: currentColorIndex.value,
         );
         final c2 = IntersectionConstraint(
           id: 'c_$id2',
@@ -1364,12 +1899,15 @@ class SceneView {
       } else if (existing.length == 1) {
         final first = existing.first;
         final nextIndex = first.index == 0 ? 1 : 0;
+        if (nextIndex >= initialHits.length) {
+          return null;
+        }
         final id = nextObjectId('inter');
         final name = _nextNameForCreation('x1', isActiveToolTarget: isTarget);
         final pt = PointObject(
           id: id,
           name: name,
-          color: currentColor.toARGB32(),
+          color: currentColorIndex.value,
         );
         final c = IntersectionConstraint(
           id: 'c_$id',
@@ -1405,12 +1943,18 @@ class SceneView {
         fileManager.maybeChange();
         requestRepaintScene();
         return pt;
+      } else {
+        return null;
       }
+    }
+
+    if (existing.isNotEmpty) {
+      return null;
     }
 
     final id = nextObjectId('inter');
     final name = _nextNameForCreation('x1', isActiveToolTarget: isTarget);
-    final pt = PointObject(id: id, name: name, color: currentColor.toARGB32());
+    final pt = PointObject(id: id, name: name, color: currentColorIndex.value);
     final c = IntersectionConstraint(
       id: 'c_$id',
       obj1Id: obj1Id,
@@ -1496,7 +2040,7 @@ class SceneView {
     final id = nextObjectId('pt');
     final isTarget = currentTool.value == HyperbolicTool.midpoint;
     final name = _nextNameForCreation('m1', isActiveToolTarget: isTarget);
-    final pt = PointObject(id: id, name: name, color: currentColor.toARGB32());
+    final pt = PointObject(id: id, name: name, color: currentColorIndex.value);
     final c = MidpointConstraint(
       id: 'c_$id',
       p1Id: p1Id,
@@ -1543,7 +2087,7 @@ class SceneView {
       id: id,
       name: name,
       lineStyle: LineStyle.fullLine,
-      color: currentColor.toARGB32(),
+      color: currentColorIndex.value,
     );
     final c = PerpendicularLineConstraint(
       id: 'c_$id',
@@ -1591,7 +2135,7 @@ class SceneView {
       id: id,
       name: name,
       lineStyle: LineStyle.fullLine,
-      color: currentColor.toARGB32(),
+      color: currentColorIndex.value,
     );
     final c = PerpendicularBisectorConstraint(
       id: 'c_$id',
@@ -1639,7 +2183,7 @@ class SceneView {
       id: id,
       name: name,
       lineStyle: LineStyle.ray,
-      color: currentColor.toARGB32(),
+      color: currentColorIndex.value,
     );
     final c = AngleBisectorConstraint(
       id: 'c_$id',
@@ -1687,7 +2231,7 @@ class SceneView {
     final circle = CircleObject(
       id: id,
       name: name,
-      color: currentColor.toARGB32(),
+      color: currentColorIndex.value,
     );
     final c = CircleCenterRadiusConstraint(
       id: 'c_$id',
@@ -1734,7 +2278,7 @@ class SceneView {
     final circle = CircleObject(
       id: id,
       name: name,
-      color: currentColor.toARGB32(),
+      color: currentColorIndex.value,
     );
     final c = CompassCircleConstraint(
       id: 'c_$id',
@@ -1787,7 +2331,7 @@ class SceneView {
     final ptC = PointObject(
       id: idC,
       name: nameC,
-      color: currentColor.toARGB32(),
+      color: currentColorIndex.value,
     );
     final cC = EquilateralPointConstraint(
       id: 'c_$idC',
@@ -1820,7 +2364,7 @@ class SceneView {
         id: idAB,
         name: nameAB,
         lineStyle: LineStyle.segment,
-        color: currentColor.toARGB32(),
+        color: currentColorIndex.value,
       );
       cAB = LineThroughPointsConstraint(
         id: 'c_$idAB',
@@ -1837,7 +2381,7 @@ class SceneView {
       id: idAC,
       name: nameAC,
       lineStyle: LineStyle.segment,
-      color: currentColor.toARGB32(),
+      color: currentColorIndex.value,
     );
     final cAC = LineThroughPointsConstraint(
       id: 'c_$idAC',
@@ -1852,7 +2396,7 @@ class SceneView {
       id: idBC,
       name: nameBC,
       lineStyle: LineStyle.segment,
-      color: currentColor.toARGB32(),
+      color: currentColorIndex.value,
     );
     final cBC = LineThroughPointsConstraint(
       id: 'c_$idBC',
@@ -1974,7 +2518,7 @@ class SceneView {
       unit: NumberUnit.coordinate,
       min: -1.0,
       max: 1.0,
-      color: currentColor.toARGB32(),
+      color: currentColorIndex.value,
     );
     final c = CoordinateMeasurementConstraint(
       id: 'c_$id',
@@ -2014,6 +2558,107 @@ class SceneView {
     return numObj;
   }
 
+  void reorderNumber(int oldIndex, int newIndex) {
+    final numbers = data.objects.whereType<NumberObject>().toList();
+    if (oldIndex < 0 || oldIndex >= numbers.length) return;
+    int targetIndex = newIndex;
+    if (targetIndex > oldIndex) targetIndex -= 1;
+    if (targetIndex < 0 ||
+        targetIndex >= numbers.length ||
+        targetIndex == oldIndex) {
+      return;
+    }
+    final beforeOrder = numbers.map((n) => n.id).toList();
+    final afterOrder = List<String>.from(beforeOrder);
+    final movedId = afterOrder.removeAt(oldIndex);
+    afterOrder.insert(targetIndex, movedId);
+
+    data.graph.setNumberOrder(afterOrder);
+    undoManager.add(
+      UndoCallback(
+        'Reorder Numbers',
+        undoCallback: () {
+          data.graph.setNumberOrder(beforeOrder);
+          requestRepaintScene();
+        },
+        redoCallback: () {
+          data.graph.setNumberOrder(afterOrder);
+          requestRepaintScene();
+        },
+      ),
+    );
+    fileManager.maybeChange();
+    requestRepaintScene();
+  }
+
+  NumberObject? finishSumCreation() {
+    if (creationSelectedIds.length < 2) return null;
+    final ids = List<String>.from(creationSelectedIds);
+    creationSelectedIds.clear();
+    return createSumMeasurement(ids);
+  }
+
+  NumberObject createSumMeasurement(List<String> numberIds) {
+    final id = nextObjectId('sum');
+    final isTarget = currentTool.value == HyperbolicTool.sumNumbers;
+    final name = _nextNameForCreation('sum1', isActiveToolTarget: isTarget);
+    final inputs = numberIds
+        .map((inId) => data.graph.getNumber(inId))
+        .whereType<NumberObject>()
+        .toList();
+    final NumberUnit unit;
+    if (inputs.isNotEmpty && inputs.every((n) => n.isAngle)) {
+      unit = inputs.any((n) => n.unit == NumberUnit.angleDegrees)
+          ? NumberUnit.angleDegrees
+          : NumberUnit.angleRadians;
+    } else if (inputs.isNotEmpty &&
+        inputs.every((n) => n.unit == inputs.first.unit)) {
+      unit = inputs.first.unit;
+    } else {
+      unit = NumberUnit.scalar;
+    }
+    final double sumMin = inputs.fold(0.0, (s, n) => s + n.min);
+    final double sumMaxRaw = inputs.fold(0.0, (s, n) => s + n.max);
+    final double sumMax = sumMaxRaw > sumMin ? sumMaxRaw : sumMin + 10.0;
+
+    final numObj = NumberObject(
+      id: id,
+      name: name,
+      unit: unit,
+      min: sumMin,
+      max: sumMax,
+    );
+    final c = SumConstraint(id: 'c_$id', numberIds: numberIds, numberId: id);
+
+    data.graph.addObject(numObj);
+    data.graph.addConstraint(c);
+    data.graph.evaluateAll();
+    _afterCreation(name, isActiveToolTarget: isTarget);
+
+    undoManager.add(
+      UndoCallback(
+        'Sum Numbers $name',
+        undoCallback: () {
+          data.graph.removeObject(id);
+          updateDefaultNameForCurrentTool();
+          requestRepaintScene();
+        },
+        redoCallback: () {
+          data.graph.addObject(numObj);
+          data.graph.addConstraint(c);
+          data.graph.evaluateAll();
+          _afterCreation(name, isActiveToolTarget: isTarget);
+          requestRepaintScene();
+        },
+      ),
+    );
+
+    fileManager.maybeChange();
+    selected = numObj;
+    requestRepaintScene();
+    return numObj;
+  }
+
   bool get canExtendSelected =>
       selected is LineObject &&
       (selected as LineObject).lineStyle != LineStyle.fullLine;
@@ -2042,26 +2687,102 @@ class SceneView {
     );
   }
 
-  void toggleLockSelected() {
-    if (selected == null) return;
-    final obj = selected!;
+  void setObjectLocked(SceneObject obj, bool locked) {
+    if (obj.locked == locked) return;
     final prev = obj.locked;
-    obj.locked = !prev;
+    obj.locked = locked;
 
     undoManager.add(
       UndoCallback(
-        '${obj.locked ? "Lock" : "Unlock"} ${obj.name}',
+        '${locked ? "Lock" : "Unlock"} ${obj.name}',
         undoCallback: () {
           obj.locked = prev;
           requestRepaintScene();
         },
         redoCallback: () {
-          obj.locked = !prev;
+          obj.locked = locked;
           requestRepaintScene();
         },
       ),
     );
 
+    fileManager.maybeChange();
+    requestRepaintScene();
+  }
+
+  void toggleLockSelected() {
+    if (selected == null) return;
+    setObjectLocked(selected!, !selected!.locked);
+  }
+
+  void setObjectVisible(SceneObject obj, bool visible) {
+    if (obj.visible == visible) return;
+    final prev = obj.visible;
+    obj.visible = visible;
+    if (!visible && selected == obj) {
+      selected = null;
+    }
+
+    undoManager.add(
+      UndoCallback(
+        '${visible ? "Show" : "Hide"} ${obj.name}',
+        undoCallback: () {
+          obj.visible = prev;
+          requestRepaintScene();
+        },
+        redoCallback: () {
+          obj.visible = visible;
+          if (!visible && selected == obj) {
+            selected = null;
+          }
+          requestRepaintScene();
+        },
+      ),
+    );
+
+    fileManager.maybeChange();
+    requestRepaintScene();
+  }
+
+  /// Changes the display [unit] of [numObj] (for example switching an angle
+  /// between radians and degrees) with undo/redo support.
+  void setNumberUnit(NumberObject numObj, NumberUnit unit) {
+    if (numObj.unit == unit) return;
+    final prev = numObj.unit;
+    numObj.unit = unit;
+    undoManager.add(
+      UndoCallback(
+        'Unit ${numObj.name} (${unit.jsonKey})',
+        undoCallback: () {
+          numObj.unit = prev;
+          requestRepaintScene();
+        },
+        redoCallback: () {
+          numObj.unit = unit;
+          requestRepaintScene();
+        },
+      ),
+    );
+    fileManager.maybeChange();
+    requestRepaintScene();
+  }
+
+  void toggleVisibilitySelected() {
+    if (selected == null) return;
+    setObjectVisible(selected!, !selected!.visible);
+  }
+
+  void renameObject(SceneObject obj, String newName) {
+    if (obj.name == newName) return;
+    final oldName = obj.name;
+    obj.name = newName;
+    undoManager.add(
+      Change<String>('Rename $oldName', oldName, newName, (v) {
+        obj.name = v;
+        fileManager.maybeChange();
+        requestRepaintScene();
+      }),
+    );
     fileManager.maybeChange();
     requestRepaintScene();
   }
@@ -2102,41 +2823,186 @@ class SceneView {
 
   // --- Hit Testing ---
 
-  SceneObject? hitTest(Offset screenPos) {
-    // 1. Points have highest hit priority:
+  double _pointHitRadius(PointerEvent event) =>
+      event.kind == PointerDeviceKind.touch
+      ? settings.hitDistance.value
+      : settings.hitDistance.value * (9.0 / 14.0);
+
+  /// Returns the most relevant object at [screenPos] for the active tool.
+  ///
+  /// For tools that accept a point (or fall back to creating one), any
+  /// [PointObject] within hit tolerance takes precedence over overlapping lines
+  /// or circles so clicking an endpoint selects the point rather than
+  /// creating a duplicate.
+  SceneObject? _hitTestForCurrentTool(Offset screenPos, {double? pointRadius}) {
+    final hits = hitTestAll(screenPos, pointRadius: pointRadius);
+    if (hits.isEmpty) return null;
+
+    if (activeMacro != null &&
+        macroInputIds.length < activeMacro!.inputs.length) {
+      final expected = activeMacro!.inputs[macroInputIds.length];
+      return hits.where(expected.kind.matches).firstOrNull;
+    }
+
+    switch (currentTool.value) {
+      case HyperbolicTool.select:
+      case HyperbolicTool.panZoom:
+      case HyperbolicTool.moveDisk:
+        return hits.first;
+      case HyperbolicTool.point:
+        return null;
+      case HyperbolicTool.extendLine:
+        return hits.whereType<LineObject>().firstOrNull;
+      case HyperbolicTool.pointOnLine:
+        return hits
+            .where((o) => o is LineObject || o is CircleObject)
+            .firstOrNull;
+      case HyperbolicTool.intersection:
+        return hits
+            .where((o) => o is LineObject || o is CircleObject)
+            .firstOrNull;
+      case HyperbolicTool.perpendicular:
+        if (creationFirstObjId == null) {
+          return hits.whereType<LineObject>().firstOrNull;
+        }
+        return hits.whereType<PointObject>().firstOrNull;
+      case HyperbolicTool.circleRadius:
+        if (creationFirstObjId == null) {
+          return hits.whereType<PointObject>().firstOrNull;
+        }
+        return hits.whereType<NumberObject>().firstOrNull;
+      case HyperbolicTool.line:
+      case HyperbolicTool.segment:
+      case HyperbolicTool.ray:
+      case HyperbolicTool.midpoint:
+      case HyperbolicTool.perpendicularBisector:
+        return hits.whereType<PointObject>().firstOrNull ?? hits.first;
+      case HyperbolicTool.angleBisector:
+      case HyperbolicTool.circle:
+      case HyperbolicTool.compass:
+      case HyperbolicTool.equilateralTriangle:
+      case HyperbolicTool.measureDistance:
+      case HyperbolicTool.measureAngle:
+      case HyperbolicTool.measureCoordinateX:
+      case HyperbolicTool.measureCoordinateY:
+        return hits.whereType<PointObject>().firstOrNull;
+      case HyperbolicTool.freeNumber:
+      case HyperbolicTool.sumNumbers:
+      case HyperbolicTool.reorderNumbers:
+        return null;
+    }
+  }
+
+  SceneObject? hitTest(Offset screenPos, {double? pointRadius}) {
+    final hits = hitTestAll(screenPos, pointRadius: pointRadius);
+    return hits.isEmpty ? null : hits.first;
+  }
+
+  /// Returns all visible objects within hit tolerance of [screenPos], sorted
+  /// from closest to farthest in screen space.
+  ///
+  /// When a hit [PointObject] lies on a hit [LineObject] or [CircleObject]
+  /// (such as a segment endpoint), the point ranks ahead of that curve.
+  List<SceneObject> hitTestAll(Offset screenPos, {double? pointRadius}) {
+    final hitRadius = pointRadius ?? settings.hitDistance.value;
+    final candidates =
+        <({SceneObject obj, double dist, int priority, int tier})>[];
+    final pointCandidates = <PointObject>[];
+    final diskPt = transform.screenToDisk(screenPos);
+
+    // 1. Points:
     for (final pt in data.objects.whereType<PointObject>().toList().reversed) {
       if (!pt.visible) continue;
       final ptScreen = transform.diskToScreen(pt.point);
-      if ((ptScreen - screenPos).distance <= 14.0) {
-        return pt;
+      final dist = (ptScreen - screenPos).distance;
+      if (dist <= hitRadius) {
+        pointCandidates.add(pt);
+        candidates.add((obj: pt, dist: dist, priority: 0, tier: 0));
       }
     }
 
-    // 2. Lines:
-    for (final line in data.objects.whereType<LineObject>().toList().reversed) {
-      if (!line.visible || line.line == null) continue;
-      final diskPt = transform.screenToDisk(screenPos);
-      if (diskPt.magnitudeSquared < 1.0) {
-        if (line.line!.containsPoint(diskPt, eps: 0.04)) {
-          return line;
+    if (diskPt.magnitudeSquared < 1.0) {
+      // 2. Lines:
+      for (final line
+          in data.objects.whereType<LineObject>().toList().reversed) {
+        if (!line.visible || line.line == null) continue;
+        var proj = line.line!.projectPoint(diskPt);
+        if (line.lineStyle == LineStyle.segment &&
+            line.p1 != null &&
+            line.p2 != null) {
+          final d12 = line.p1!.hyperbolicDistance(line.p2!);
+          final d1p = line.p1!.hyperbolicDistance(proj);
+          final dp2 = proj.hyperbolicDistance(line.p2!);
+          if ((d1p + dp2 - d12).abs() >= 1e-3) {
+            final s1 = transform.diskToScreen(line.p1!);
+            final s2 = transform.diskToScreen(line.p2!);
+            proj = (s1 - screenPos).distance <= (s2 - screenPos).distance
+                ? line.p1!
+                : line.p2!;
+          }
+        } else if (line.lineStyle == LineStyle.ray &&
+            line.p1 != null &&
+            line.p2 != null) {
+          final d12 = line.p1!.hyperbolicDistance(line.p2!);
+          final d1p = line.p1!.hyperbolicDistance(proj);
+          final dp2 = proj.hyperbolicDistance(line.p2!);
+          if (d1p > d12 + 1e-3 && dp2 >= d1p) {
+            proj = line.p1!;
+          }
         }
+        final dist = (transform.diskToScreen(proj) - screenPos).distance;
+        if (dist > hitRadius) continue;
+
+        final hasHitPointOnLine = pointCandidates.any(
+          (pt) =>
+              line.line!.containsPoint(pt.point, eps: 1e-4) ||
+              (line.p1 != null && (pt.point - line.p1!).magnitude < 1e-4) ||
+              (line.p2 != null && (pt.point - line.p2!).magnitude < 1e-4),
+        );
+        candidates.add((
+          obj: line,
+          dist: dist,
+          priority: 1,
+          tier: hasHitPointOnLine ? 1 : 0,
+        ));
+      }
+
+      // 3. Circles:
+      for (final circ
+          in data.objects.whereType<CircleObject>().toList().reversed) {
+        if (!circ.visible || circ.circle == null) continue;
+        final dir = diskPt - circ.circle!.euclideanCenter;
+        final proj = dir.magnitudeSquared > 1e-18
+            ? circ.circle!.euclideanCenter +
+                  dir.normalized().scale(circ.circle!.euclideanRadius)
+            : diskPt;
+        final dist = (transform.diskToScreen(proj) - screenPos).distance;
+        if (dist > hitRadius) continue;
+
+        final hasHitPointOnCircle = pointCandidates.any(
+          (pt) =>
+              (circ.circle!.hyperbolicCenter.hyperbolicDistance(pt.point) -
+                      circ.circle!.hyperbolicRadius)
+                  .abs() <
+              1e-4,
+        );
+        candidates.add((
+          obj: circ,
+          dist: dist,
+          priority: 2,
+          tier: hasHitPointOnCircle ? 1 : 0,
+        ));
       }
     }
 
-    // 3. Circles:
-    for (final circ
-        in data.objects.whereType<CircleObject>().toList().reversed) {
-      if (!circ.visible || circ.circle == null) continue;
-      final diskPt = transform.screenToDisk(screenPos);
-      if (diskPt.magnitudeSquared < 1.0) {
-        final d = circ.circle!.hyperbolicCenter.hyperbolicDistance(diskPt);
-        if ((d - circ.circle!.hyperbolicRadius).abs() < 0.08) {
-          return circ;
-        }
-      }
-    }
-
-    return null;
+    candidates.sort((a, b) {
+      final tierCmp = a.tier.compareTo(b.tier);
+      if (tierCmp != 0) return tierCmp;
+      final cmp = a.dist.compareTo(b.dist);
+      if (cmp != 0) return cmp;
+      return a.priority.compareTo(b.priority);
+    });
+    return candidates.map((c) => c.obj).toList();
   }
 
   // --- Edit Actions ---
@@ -2300,6 +3166,8 @@ class SceneView {
   }
 
   static void initSettings(Settings settings) {
+    settings.add(settings.showAllTools);
+    settings.add(settings.hitDistance);
     settings.add(colorList);
   }
 

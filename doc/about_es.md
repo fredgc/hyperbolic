@@ -33,6 +33,8 @@ Los dibujos se pueden descargar en su dispositivo local o guardar en su cuenta
 de Google Drive. También puede cargar dibujos compartidos por otros, pero no
 se envía ningún archivo al servidor `gchouse.org`.
 
-[gchouse]: https://www.gchouse.org [github]:
-https://github.com/fredgc/hyperbolic [issues]:
-https://github.com/fredgc/hyperbolic/issues
+[gchouse]: https://www.gchouse.org
+
+[github]: https://github.com/fredgc/hyperbolic
+
+[issues]: https://github.com/fredgc/hyperbolic/issues

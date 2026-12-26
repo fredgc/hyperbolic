@@ -684,37 +684,96 @@ constraint graph satisfied.</p></li>
 <h2 id="macro-tutorials">Macro / Tutorials</h2>
 <p>There will be a macro system unified with the tutorial system
 (<code>lib/script.dart</code> and <code>lib/tutorial_widget.dart</code>
-from <code>spacetime</code>). When a user runs a macro, it executes a
-sequence of steps, pausing to prompt the user to select or place
-required input objects.</p>
+from <code>spacetime</code>). A single script format supports both
+interactive tutorials and reusable construction macros that can be
+authored, saved, edited, and shared by users.</p>
+<h3 id="dual-execution-modes">Dual Execution Modes</h3>
+<p>Once loaded, a construction script can run in either of two
+modes:</p>
+<ol type="1">
+<li><p><strong>Tutorial Mode (Single-Step)</strong>: Runs interactively
+in <code>TutorialCard</code>, walking through each step with
+instructions, highlights, and verification so the user can learn or test
+the construction step by step.</p></li>
+<li><p><strong>Tool Mode (Custom Construction Tool)</strong>: Registers
+as an item in the <strong>Construct</strong> toolbar menu. When
+selected, it performs the minimum user interaction required—prompting
+only for the declared input objects (points, lines, circles, or
+numbers)—then executes all intermediate steps silently in a single
+undoable transaction, hides intermediate helper objects, and leaves the
+final output object(s) in the scene.</p></li>
+</ol>
+<h3 id="script-variables-inputs-and-outputs">Script Variables, Inputs,
+and Outputs</h3>
+<p>To run the same macro repeatedly in any scene without name collisions
+(e.g. hardcoded <code>A</code>, <code>B</code>, <code>x1</code>,
+<code>x2</code>), macro scripts extend the tutorial directive syntax
+with scoped variables and explicit I/O:</p>
+<ul>
+<li><p><strong>Inputs</strong>: Declared at the top or in step
+directives (e.g. <code>&gt; input $A: point</code>,
+<code>&gt; input $B: point</code>, <code>&gt; input $L: line</code>). In
+Tutorial Mode these can fall back to <code>setup:</code> objects; in
+Tool Mode each input pauses for a canvas pick.</p></li>
+<li><p><strong>Intermediate Bindings</strong>: Directives bind created
+objects to local variables for subsequent steps
+(e.g. <code>&gt; $c1 = circle(center=$A, point=$B)</code>,
+<code>&gt; $x1, $x2 = intersection($c1, $c2)</code>,
+<code>&gt; $bisector = line(p1=$x1, p2=$x2)</code>). Each invocation
+maps <code>$var</code> to fresh object IDs in the scene.</p></li>
+<li><p><strong>Outputs &amp; Auto-Hiding</strong>: Final objects are
+marked with <code>&gt; output $bisector</code> (or intermediate steps
+flagged <code>intermediate=true</code>). In Tool Mode, any object
+created by the macro that is not declared as an output is automatically
+hidden while keeping its constraint dependencies intact so outputs
+remain reactive when input points are dragged.</p></li>
+</ul>
+<h3 id="storage-persistence-and-tool-registration">Storage, Persistence,
+and Tool Registration</h3>
+<ul>
+<li><p>User-authored macros/tutorials use the existing
+<code>FileManager</code> / <code>FileHolder</code> storage pipeline
+(local storage, file import/export, clipboard, and Google Drive) so they
+can be saved, reopened, and shared like scenes.</p></li>
+<li><p>Loaded user macros can be pinned/registered into the
+<strong>Construct</strong> tool menu and persisted in
+<code>Settings</code> (storing file holder metadata or cached script
+content so custom tools survive reloads).</p></li>
+</ul>
+<h3 id="authoring-and-editing">Authoring and Editing</h3>
+<ol type="1">
+<li><p><strong>Raw Script Editor (Stage 1)</strong>: A text editor
+dialog (similar to <code>JsonSyntaxEditorDialog</code>) allowing users
+to write or edit the markdown/script source directly, with syntax
+validation, <strong>Save</strong> (Local / Google Drive), <strong>Run as
+Tutorial</strong>, and <strong>Add to Construct Menu</strong>
+actions.</p></li>
+<li><p><strong>Interactive Graph-to-Macro Extraction (Stage 2)</strong>:
+Because <code>SceneData</code> is already a directed acyclic constraint
+graph, users can construct a diagram normally on the canvas, choose
+<strong>Create Macro from Scene</strong>, select the input objects and
+desired output objects, and let the app topologically walk the
+dependency subgraph from inputs to outputs to generate the parameterized
+macro script automatically. The generated script then opens in the
+editor for optional step descriptions, renaming, and saving.</p></li>
+</ol>
 <p>For example, to construct a line perpendicular to a given line
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math>
 through a point
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>P</mi><annotation encoding="application/x-tex">P</annotation></semantics></math>:</p>
 <ol type="1">
-<li><p>Find/place two points
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>,</mo><mi>B</mi></mrow><annotation encoding="application/x-tex">A, B</annotation></semantics></math>
-on the line
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math>.</p></li>
-<li><p>Construct two circles centered at
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math>
-and
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math>
-passing through
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>P</mi><annotation encoding="application/x-tex">P</annotation></semantics></math>
-(or two equal-radius circles from
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>P</mi><annotation encoding="application/x-tex">P</annotation></semantics></math>
-intersecting
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math>
-at
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>,</mo><mi>B</mi></mrow><annotation encoding="application/x-tex">A, B</annotation></semantics></math>
-and then equal-radius circles around
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math>
-and
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math>).</p></li>
-<li><p>Find the intersection points of those two circles.</p></li>
-<li><p>Construct the hyperbolic line through those intersection
-points.</p></li>
+<li><p>Declare inputs <code>$L: line</code> and
+<code>$P: point</code>.</p></li>
+<li><p>Find/place two points <code>$A, $B</code> on <code>$L</code> (or
+draw a circle from <code>$P</code> intersecting <code>$L</code> at
+<code>$A, $B</code>).</p></li>
+<li><p>Construct two circles centered at <code>$A</code> and
+<code>$B</code> passing through <code>$P</code> (or equal-radius circles
+around <code>$A</code> and <code>$B</code>).</p></li>
+<li><p>Intersect those two circles to get
+<code>$x1, $x2</code>.</p></li>
+<li><p>Construct and output the hyperbolic line through <code>$x1</code>
+and <code>$x2</code>.</p></li>
 </ol>
 <h2 id="todo-next-steps">TODO / Next Steps</h2>
 <h3 id="phase-1-project-initialization-infrastructure-copy">Phase 1:
@@ -771,9 +830,9 @@ icons.</label></p></li>
 <li><p><label><input type="checkbox" />Revisit Google Cloud Console
 OAuth Verification Center &amp; Audience settings
 (<code>https://console.cloud.google.com/auth/overview?project=fredgc-hyperbolic</code>)
-to complete app verification (or test-user configuration) for the
-<code>https://www.googleapis.com/auth/drive</code> scope once the app is
-ready.</label></p></li>
+to complete app verification for the non-sensitive
+<code>https://www.googleapis.com/auth/drive.file</code> scope (see Phase
+6 below).</label></p></li>
 </ul>
 <h3
 id="phase-2-hyperbolic-math-coordinate-transform-libtransform.dart">Phase
@@ -859,166 +918,345 @@ file loading and saving for both local storage and Google Drive (with
 </ul>
 <h3 id="phase-5-implement-tutorials-and-macros">Phase 5: Implement
 Tutorials and Macros</h3>
-<h4 id="proposed-standard-tutorials-for-user-review">Proposed Standard
-Tutorials (For User Review)</h4>
-<ol type="1">
-<li><p><strong><code>01_welcome_to_poincare.md</code> - Welcome to the
-PoincaréDisk</strong></p>
+<h4 id="progressive-tool-unlocking">Progressive Tool Unlocking</h4>
 <ul>
-<li><p><strong>Concepts</strong>: The unit disk
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝔻</mi><mo>=</mo><mo stretchy="false" form="prefix">{</mo><mi>z</mi><mo>∈</mo><mi>ℂ</mi><mo>:</mo><mo stretchy="false" form="prefix">|</mo><mi>z</mi><mo stretchy="false" form="prefix">|</mo><mo>&lt;</mo><mn>1</mn><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">\mathbb{D} = \{z \in \mathbb{C} : |z| &lt;
-1\}</annotation></semantics></math>, boundary circle at infinity
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>∂</mi><mi>𝔻</mi></mrow><annotation encoding="application/x-tex">\partial \mathbb{D}</annotation></semantics></math>,
-and geodesic lines (circular arcs orthogonal to the boundary circle and
-Euclidean diameters).</p></li>
-<li><p><strong>Activities</strong>: Place points, draw geodesic lines
-and segments, and inspect orthogonal intersections with the boundary
-circle.</p></li>
-<li><p><strong>Takeaway</strong>: Hyperbolic lines appear curved to
-Euclidean eyes, but inside hyperbolic space they represent straight,
-shortest-path geodesics.</p></li>
+<li><p><strong>Basic Tools (Always Enabled)</strong>: Select, Move Disk,
+Pan/Zoom, Point, Line, Segment, Ray, Extend Line, Circle, Circle by
+Radius, Intersection, Distance, Angle, Coordinate X/Y, and Free
+Parameter.</p></li>
+<li><p><strong>Locked Construction Tools</strong>: Advanced construction
+tools (<code>midpoint</code>, <code>perpendicularBisector</code>,
+<code>angleBisector</code>, <code>perpendicular</code>,
+<code>equilateralTriangle</code>, and future macro tools) start grayed
+out / disabled in the toolbar with a tooltip indicating which
+construction tutorial unlocks them.</p></li>
+<li><p><strong>Completion &amp; Settings Override</strong>: Completing a
+construction tutorial via <code>FileManager.finishTutorial()</code>
+persists its ID in <code>Settings</code>
+(<code>completedTutorials</code>) and unlocks the corresponding tool. A
+<code>Settings</code> toggle (<code>showAllTools</code>, default
+<code>false</code>) lets users skip tutorials and unlock all tools
+immediately.</p></li>
+</ul>
+<h4 id="planned-tutorials">Planned Tutorials</h4>
+<p><strong>Part A: Tool Usage &amp; Hyperbolic Exploration</strong></p>
+<ol type="1">
+<li><p><strong><code>01_introduction.md</code> - Using the Hyperbolic
+Geometry Tool</strong></p>
+<ul>
+<li><p><em>Concepts</em>: The Poincaré disk
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝔻</mi><annotation encoding="application/x-tex">\mathbb{D}</annotation></semantics></math>,
+geodesic lines, segments, rays, circles, selecting/dragging points, and
+Möbius translation (<strong>Move Disk</strong>).</p></li>
+<li><p><em>Activities</em>: Place points, draw a geodesic line and
+circle, select and drag a point, and pan/translate the disk.</p></li>
 </ul></li>
-<li><p><strong><code>02_exponential_distance.md</code> - Distance &amp;
+<li><p><strong><code>02_distance_and_boundary.md</code> - Distance &amp;
 The Edge of the Universe</strong></p>
 <ul>
-<li><p><strong>Concepts</strong>: The hyperbolic distance metric
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo stretchy="false" form="prefix">(</mo><mi>u</mi><mo>,</mo><mi>v</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>2</mn><mrow><mi>artanh</mi><mo>&#8289;</mo></mrow><mrow><mo stretchy="true" form="prefix">|</mo><mfrac><mrow><mi>u</mi><mo>−</mo><mi>v</mi></mrow><mrow><mn>1</mn><mo>−</mo><mover><mi>u</mi><mo accent="true">‾</mo></mover><mi>v</mi></mrow></mfrac><mo stretchy="true" form="postfix">|</mo></mrow></mrow><annotation encoding="application/x-tex">d(u, v) = 2
-\operatorname{artanh}\left|\frac{u - v}{1 - \bar{u}v}\right|</annotation></semantics></math>
-and exponential metric expansion near the boundary circle.</p></li>
-<li><p><strong>Activities</strong>: Measure distances with the Distance
-measurement tool, drag points closer to the boundary, and adjust numeric
-sliders.</p></li>
-<li><p><strong>Takeaway</strong>: The boundary circle is infinitely far
-away; an infinite universe is represented faithfully inside a finite
-drawing.</p></li>
+<li><p><em>Concepts</em>: Hyperbolic distance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo stretchy="false" form="prefix">(</mo><mi>u</mi><mo>,</mo><mi>v</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">d(u, v)</annotation></semantics></math>
+and exponential expansion near
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>∂</mi><mi>𝔻</mi></mrow><annotation encoding="application/x-tex">\partial \mathbb{D}</annotation></semantics></math>.</p></li>
+<li><p><em>Activities</em>: Measure distances, drag points toward the
+boundary circle, and adjust numeric sliders.</p></li>
 </ul></li>
-<li><p><strong><code>03_mobius_translations.md</code> - Hyperbolic
-Translations &amp; Homogeneity</strong></p>
+<li><p><strong><code>03_tiling_and_zoom.md</code> - Möbius Translations
+&amp; Why Triangles Don’t Tile</strong></p>
 <ul>
-<li><p><strong>Concepts</strong>: Möbius disk automorphisms
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>↦</mo><mfrac><mrow><mi>z</mi><mo>−</mo><mi>a</mi></mrow><mrow><mn>1</mn><mo>−</mo><mover><mi>a</mi><mo accent="true">‾</mo></mover><mi>z</mi></mrow></mfrac></mrow><annotation encoding="application/x-tex">z \mapsto \frac{z - a}{1 -
-\bar{a}z}</annotation></semantics></math>. Hyperbolic space is
-homogeneous: every point has identical geometry.</p></li>
-<li><p><strong>Activities</strong>: Use the <strong>Move Disk</strong>
-tool to translate an off-center cluster to the origin; observe the
-preservation of hyperbolic lengths and conformal angles.</p></li>
-<li><p><strong>Takeaway</strong>: Apparent boundary distortion is an
-artifact of Euclidean projection; any point can be centered and viewed
-without distortion.</p></li>
-</ul></li>
-<li><p><strong><code>04_hyperbolic_circles.md</code> - Circles with
-Shifted Centers</strong></p>
-<ul>
-<li><p><strong>Concepts</strong>: Hyperbolic circles are Euclidean
-circles, but the Euclidean center
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>C</mi><mi>E</mi></msub><annotation encoding="application/x-tex">C_E</annotation></semantics></math>
-is shifted closer to the origin than the true hyperbolic center
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>P</mi><annotation encoding="application/x-tex">P</annotation></semantics></math>:
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>C</mi><mi>E</mi></msub><mo>=</mo><mfrac><mrow><mn>1</mn><mo>−</mo><msup><mi>t</mi><mn>2</mn></msup></mrow><mrow><mn>1</mn><mo>−</mo><msup><mi>p</mi><mn>2</mn></msup><msup><mi>t</mi><mn>2</mn></msup></mrow></mfrac><mi>P</mi></mrow><annotation encoding="application/x-tex">C_E = \frac{1 - t^2}{1 - p^2 t^2} P</annotation></semantics></math>.</p></li>
-<li><p><strong>Activities</strong>: Construct hyperbolic circles by
-center and radius, compare hyperbolic vs Euclidean radius, and translate
-the center to the origin to observe
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>C</mi><mi>E</mi></msub><annotation encoding="application/x-tex">C_E</annotation></semantics></math>
-and
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>P</mi><annotation encoding="application/x-tex">P</annotation></semantics></math>
-align.</p></li>
-<li><p><strong>Takeaway</strong>: The metric gradient shifts the
-Euclidean center while the hyperbolic radius remains constant in all
-directions.</p></li>
-</ul></li>
-<li><p><strong><code>05_parallel_postulate.md</code> - The Failure of
-Euclid’s Fifth Postulate</strong></p>
-<ul>
-<li><p><strong>Concepts</strong>: The core difference between Euclidean
-and hyperbolic geometry. Through a point
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>∉</mo><mi>L</mi></mrow><annotation encoding="application/x-tex">P \notin L</annotation></semantics></math>,
-there are infinitely many non-intersecting lines.</p></li>
-<li><p><strong>Activities</strong>: Given line
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math>
-and point
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>P</mi><annotation encoding="application/x-tex">P</annotation></semantics></math>,
-construct the two limiting parallels (asymptotic rays meeting
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math>
-at the boundary circle) and the fan of divergent ultraparallel lines
-between them.</p></li>
-<li><p><strong>Takeaway</strong>: Directly experiencing the
-non-Euclidean property that launched modern geometry.</p></li>
-</ul></li>
-<li><p><strong><code>06_triangles_and_defect.md</code> - Triangles &amp;
-The Angle Defect</strong></p>
-<ul>
-<li><p><strong>Concepts</strong>: The angle sum in hyperbolic triangles
-is strictly less than
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>180</mn><mo>∘</mo></msup><annotation encoding="application/x-tex">180^\circ</annotation></semantics></math>
-(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>∑</mo><mi>α</mi><mo>&lt;</mo><mi>π</mi></mrow><annotation encoding="application/x-tex">\sum \alpha &lt; \pi</annotation></semantics></math>).
-Area is directly proportional to the angle defect:
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">Area</mtext><mo>=</mo><mi>π</mi><mo>−</mo><mo stretchy="false" form="prefix">(</mo><mi>α</mi><mo>+</mo><mi>β</mi><mo>+</mo><mi>γ</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\text{Area} = \pi - (\alpha + \beta + \gamma)</annotation></semantics></math>.</p></li>
-<li><p><strong>Activities</strong>: Construct a triangle
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mi>B</mi><mi>C</mi></mrow><annotation encoding="application/x-tex">ABC</annotation></semantics></math>,
-measure the three angles with the Angle tool, drag vertices to vary the
-triangle’s size, and construct an ideal triangle with all vertices on
-the boundary circle
-(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>∑</mo><mi>α</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\sum \alpha
-= 0</annotation></semantics></math>).</p></li>
-<li><p><strong>Takeaway</strong>: There are no similar triangles of
-different sizes in hyperbolic geometry; scale determines shape and
-area.</p></li>
-</ul></li>
-<li><p><strong><code>07_perpendicular_bisector.md</code> - Classical
-Compass Constructions</strong></p>
-<ul>
-<li><p><strong>Concepts</strong>: Classical straightedge-and-compass
-constructions in hyperbolic geometry using intersecting
-circles.</p></li>
-<li><p><strong>Activities</strong>: Construct the perpendicular bisector
-and midpoint of a segment
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mi>B</mi></mrow><annotation encoding="application/x-tex">AB</annotation></semantics></math>
-by intersecting equal-radius hyperbolic circles centered at
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math>
-and
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math>.</p></li>
-<li><p><strong>Takeaway</strong>: Neutral geometry constructions from
-Euclid’s Book I hold without modification in hyperbolic space.</p></li>
-</ul></li>
-<li><p><strong><code>08_saccheri_quadrilaterals.md</code> - Saccheri
-&amp; Lambert Quadrilaterals</strong></p>
-<ul>
-<li><p><strong>Concepts</strong>: Quadrilaterals with right angles and
-equal legs whose summit angles are strictly acute
-(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>&lt;</mo><msup><mn>90</mn><mo>∘</mo></msup></mrow><annotation encoding="application/x-tex">&lt; 90^\circ</annotation></semantics></math>).</p></li>
-<li><p><strong>Activities</strong>: Construct a Saccheri quadrilateral,
-measure summit angles, and observe how the summit curve diverges from a
-geodesic.</p></li>
-<li><p><strong>Takeaway</strong>: Retracing the historical
-investigations of Omar Khayyam, Saccheri, and Lambert.</p></li>
+<li><p><em>Concepts</em>: Local Euclidean appearance vs global
+hyperbolic curvature; equilateral triangle angles are
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>&lt;</mo><msup><mn>60</mn><mo>∘</mo></msup></mrow><annotation encoding="application/x-tex">&lt; 60^\circ</annotation></semantics></math>
+so six equilateral triangles around a vertex leave a gap instead of
+tiling the plane.</p></li>
+<li><p><em>Activities</em>: Chain equilateral triangles around a shared
+vertex to see the gap, use <strong>Move Disk</strong> to center a
+vertex, and <strong>Pan/Zoom</strong> in close to a small triangle to
+observe that it looks nearly Euclidean.</p></li>
 </ul></li>
 </ol>
-<h4 id="architecture-tasks">Architecture Tasks</h4>
+<p><strong>Part B: Construction Tutorials (Unlocking Toolbar
+Tools)</strong></p>
+<ol start="4" type="1">
+<li><p><strong><code>04_midpoint.md</code> - Construct a
+Midpoint</strong> <em>(unlocks Midpoint)</em></p>
+<ul>
+<li><em>Activities</em>: Intersect two equal-radius circles centered at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math>
+and intersect the resulting perpendicular bisector with segment
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mi>B</mi></mrow><annotation encoding="application/x-tex">AB</annotation></semantics></math>.</li>
+</ul></li>
+<li><p><strong><code>05_perpendicular_bisector.md</code> - Perpendicular
+Bisector</strong> <em>(unlocks Perpendicular Bisector)</em></p>
+<ul>
+<li><em>Activities</em>: Construct the geodesic orthogonal to segment
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mi>B</mi></mrow><annotation encoding="application/x-tex">AB</annotation></semantics></math>
+through its midpoint using intersecting circles.</li>
+</ul></li>
+<li><p><strong><code>06_angle_bisector.md</code> - Angle
+Bisector</strong> <em>(unlocks Angle Bisector)</em></p>
+<ul>
+<li><em>Activities</em>: Draw a circle at vertex
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math>
+to mark equidistant points on both rays, intersect equal-radius circles
+from those points, and draw the bisecting ray/line.</li>
+</ul></li>
+<li><p><strong><code>07_perpendicular_on_line.md</code> - Perpendicular
+Through a Point on a Line</strong> <em>(unlocks Perpendicular)</em></p>
+<ul>
+<li><em>Activities</em>: Draw a circle centered at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>∈</mo><mi>L</mi></mrow><annotation encoding="application/x-tex">P \in L</annotation></semantics></math>
+to find two equidistant points on
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math>,
+then construct their perpendicular bisector.</li>
+</ul></li>
+<li><p><strong><code>08_drop_perpendicular.md</code> - Drop
+Perpendicular from External Point</strong> <em>(also reinforces/unlocks
+Perpendicular)</em></p>
+<ul>
+<li><em>Activities</em>: Draw a circle centered at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>∉</mo><mi>L</mi></mrow><annotation encoding="application/x-tex">P \notin L</annotation></semantics></math>
+large enough to meet
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math>
+in two points, then construct their perpendicular bisector through
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>P</mi><annotation encoding="application/x-tex">P</annotation></semantics></math>.</li>
+</ul></li>
+<li><p><strong><code>09_equilateral_triangle.md</code> - Equilateral
+Triangle</strong> <em>(unlocks Equilateral Triangle)</em></p>
+<ul>
+<li><em>Activities</em>: Intersect circles of radius
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mi>B</mi></mrow><annotation encoding="application/x-tex">AB</annotation></semantics></math>
+centered at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math>
+and
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math>
+and connect the triangle edges.</li>
+</ul></li>
+<li><p><strong><code>10_compass_transfer.md</code> - Copy Segment
+(Compass Transfer)</strong> <em>(unlocks Compass)</em></p>
+<ul>
+<li><em>Activities</em>: Transfer distance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo stretchy="false" form="prefix">(</mo><mi>A</mi><mo>,</mo><mi>B</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">d(A, B)</annotation></semantics></math>
+to a target point/ray using circles and measurements.</li>
+</ul></li>
+<li><p><strong><code>11_circumcircle_incircle.md</code> - Circumcircle
+&amp; Incircle</strong></p>
+<ul>
+<li><em>Activities</em>: Construct the circumcenter (intersection of
+perpendicular bisectors, when in
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝔻</mi><annotation encoding="application/x-tex">\mathbb{D}</annotation></semantics></math>)
+and incenter (intersection of angle bisectors) of a triangle.</li>
+</ul></li>
+<li><p><strong><code>12_limiting_parallel.md</code> - Limiting Parallels
+(Euclid’s Fifth Postulate)</strong></p>
+<ul>
+<li><em>Activities</em>: Given line
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math>
+and external point
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>P</mi><annotation encoding="application/x-tex">P</annotation></semantics></math>,
+construct limiting parallels meeting
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math>
+at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>∂</mi><mi>𝔻</mi></mrow><annotation encoding="application/x-tex">\partial \mathbb{D}</annotation></semantics></math>
+and divergent ultraparallels between them.</li>
+</ul></li>
+<li><p><strong><code>13_ultraparallel_perpendicular.md</code> - Common
+Perpendicular of Ultraparallels</strong></p>
+<ul>
+<li><em>Activities</em>: Construct the unique geodesic orthogonal to two
+ultraparallel lines and observe the shortest-distance foot points.</li>
+</ul></li>
+<li><p><strong><code>14_saccheri_quadrilateral.md</code> - Saccheri
+&amp; Lambert Quadrilaterals</strong></p>
+<ul>
+<li><em>Activities</em>: Construct a quadrilateral with right base
+angles and equal legs, measure the acute summit angles, and vary leg
+height.</li>
+</ul></li>
+</ol>
+<h4 id="architecture-implementation-tasks">Architecture &amp;
+Implementation Tasks</h4>
 <ul class="task-list">
-<li><p><label><input type="checkbox" />Adapt the script engine
-(<code>lib/script/tutorial_step.dart</code>,
+<li><p><label><input type="checkbox" checked="" />Adapt the script
+engine (<code>lib/script/tutorial_step.dart</code>,
 <code>tutorial_parser.dart</code>,
 <code>tutorial_controller.dart</code>, and
 <code>lib/tutorial_widget.dart</code>) to support hyperbolic objects,
 constraints, tool selection, point placement, dragging, and
 sliders.</label></p></li>
-<li><p><label><input type="checkbox" />Create debug tutorial
-(<code>assets/dev/tutorials/debug_test.md</code>) testing directives:
-<code>reset</code>, <code>setup</code>, <code>object</code>,
-<code>tool</code>, <code>add</code>, <code>select</code>,
-<code>drag</code>, <code>slider</code>, and
-<code>ok</code>.</label></p></li>
-<li><p><label><input type="checkbox" />Connect
+<li><p><label><input type="checkbox" checked="" />Connect
 <code>generate_tutorials.py</code> and register the tutorial overlay
 card in <code>AppWidget</code>.</label></p></li>
-<li><p><label><input type="checkbox" />Implement reusable construction
-macros that pause for user selection of inputs (perpendiculars, angle
-bisectors, midpoints, ultraparallels).</label></p></li>
-<li><p><label><input type="checkbox" />Author standard interactive
-tutorials in <code>assets/tutorials/</code>.</label></p></li>
-<li><p><label><input type="checkbox" />Write unit and widget tests
-(<code>test/tutorial_test.dart</code>) verifying directive satisfaction
-and tutorial card interactions.</label></p></li>
+<li><p><label><input type="checkbox" checked="" />Write unit and widget
+tests (<code>test/tutorial_test.dart</code>) verifying directive
+satisfaction and tutorial card interactions.</label></p></li>
+<li><p><label><input type="checkbox" checked="" />Implement progressive
+tool unlocking in <code>Settings</code>
+(<code>completedTutorials</code>, <code>showAllTools</code>),
+<code>FileManager.finishTutorial()</code>, and <code>AppWidget</code>
+toolbar chips (grayed out with tutorial tooltip until
+unlocked).</label></p></li>
+<li><p><label><input type="checkbox" checked="" />Extend
+<code>tutorial_step.dart</code> with any needed directives for zoom/pan,
+disk translation, and geometric construction verification (e.g.,
+checking that a constructed line/point matches a target constraint or
+geometry).</label></p></li>
+<li><p><label><input type="checkbox" checked="" />Author the tool-usage
+and construction tutorials in <code>assets/tutorials/</code> and run
+<code>generate_tutorials.py</code>.</label></p></li>
+<li><p><label><input type="checkbox" checked="" />Implement
+user-authored macro system (Stage 1):</label></p>
+<ul>
+<li><p>Extend script parser/engine with <code>$var</code> bindings,
+<code>input</code> / <code>output</code> declarations, and
+<code>MacroRunner</code> (prompts for inputs only, executes steps in one
+undo transaction, auto-hides intermediates).</p></li>
+<li><p>Support saving macro scripts to Local Storage
+(<code>Settings</code>) and Google Drive (<code>DriveHolder</code>), and
+registering loaded macros as tools in the <strong>Construct</strong>
+menu.</p></li>
+<li><p>Add raw script text editor dialog with validation, Save, Run as
+Tutorial, and Register as Tool actions.</p></li>
+</ul></li>
+<li><p><label><input type="checkbox" />Implement interactive macro
+authoring &amp; Drive loading (Stage 2):</label></p>
+<ul>
+<li><p>Add <strong>Load from Drive</strong> / <code>.md</code> file
+import in <code>MacroEditorDialog</code> and <code>FileManager</code> so
+saved macro scripts can be reopened from Google Drive or local
+files.</p></li>
+<li><p>Add <strong>Create Macro from Scene</strong> flow that extracts a
+parameterized macro script from the constraint graph given user-selected
+input and output objects.</p></li>
+</ul></li>
+<li><p><label><input type="checkbox" />Implement remaining built-in
+macro/compound constructors (Circumcircle, Incircle, Limiting Parallel,
+Common Perpendicular, Saccheri Quadrilateral) as needed for Part B
+tutorials.</label></p></li>
+</ul>
+<h3
+id="phase-6-android-release-dual-type-google-drive-integration">Phase 6:
+Android Release &amp; Dual-Type Google Drive Integration</h3>
+<p>Hyperbolic supports two distinct file types across Web Drive, Android
+Drive, Android <code>ACTION_VIEW</code>, and local file import/export
+(no Android TV support):</p>
+<ul>
+<li><p><strong>Scene Files (JSON)</strong>: MIME type
+<code>application/hyperbolic</code>, file extension
+<code>.hyperbolic</code>.</p></li>
+<li><p><strong>Tutorial / Construction / Macro Scripts
+(Markdown)</strong>: MIME type
+<code>application/hyperbolic-script</code>, file extension
+<code>.hyperbolic.md</code>.</p></li>
+</ul>
+<h4 id="stage-1-oauth-scope-about.html-dual-type-drive-support">Stage 1:
+OAuth Scope, <code>about.html</code> &amp; Dual-Type Drive Support</h4>
+<ul class="task-list">
+<li><p><label><input type="checkbox" />Switch
+<code>MyDriveAccess.scopes</code> in
+<code>lib/drive/drive_auth.dart</code> from
+<code>DriveApi.driveScope</code> (restricted) to
+<code>DriveApi.driveFileScope</code> (<code>.../auth/drive.file</code>,
+non-sensitive, free verification).</label></p></li>
+<li><p><label><input type="checkbox" />Update <code>doc/about.md</code>
+so <code>&lt;title&gt;</code> and <code>&lt;h1&gt;</code> match the
+OAuth App name verbatim (<code>Hyperbolic Drawing Tool</code>), explain
+optional Drive usage, and link to
+<code>https://hyperbolic.gchouse.org/</code>, <code>privacy.html</code>,
+and <code>terms.html</code>. Update <code>Makefile</code> to build
+<code>web/about.html</code> with <code>(v{{ VERSION }})</code>
+stripped.</label></p></li>
+<li><p><label><input type="checkbox" />Refactor
+<code>MyDriveAccess</code>, <code>DriveHolder</code>,
+<code>DriveTab</code>/<code>DriveDialog</code>, <code>UploadRow</code>,
+and <code>MacroEditorDialog</code> to support both
+<code>application/hyperbolic</code> (<code>.hyperbolic</code>) and
+<code>application/hyperbolic-script</code>
+(<code>.hyperbolic.md</code>).</label></p></li>
+<li><p><label><input type="checkbox" />Auto-detect scene vs. script from
+Drive metadata <code>mimeType</code> and filename extension when opening
+files via <code>?drive=</code>, Drive Web “Open with”
+(<code>?state=</code>), local upload, or Android
+<code>ACTION_VIEW</code>.</label></p></li>
+</ul>
+<h4 id="stage-2-android-build-release-signing-action_view">Stage 2:
+Android Build, Release Signing &amp; <code>ACTION_VIEW</code></h4>
+<ul class="task-list">
+<li><p><label><input type="checkbox" />Configure
+<code>upload-keystore.jks</code> release signing
+(<code>KEYSTORE_PW</code> / <code>~/.android/key.properties</code> with
+<code>debug</code> fallback) in
+<code>android/app/build.gradle.kts</code>, and add
+<code>SHELL := /bin/bash</code>, <code>aab</code>, and
+<code>play-store-assets</code> targets to
+<code>Makefile</code>.</label></p></li>
+<li><p><label><input type="checkbox" />Add
+<code>&lt;uses-permission android:name="android.permission.INTERNET"/&gt;</code>
+and <code>ACTION_VIEW</code> <code>&lt;intent-filter&gt;</code> blocks
+for both <code>application/hyperbolic</code> (<code>.hyperbolic</code>)
+and <code>application/hyperbolic-script</code>
+(<code>.hyperbolic.md</code>) in
+<code>android/app/src/main/AndroidManifest.xml</code>.</label></p></li>
+<li><p><label><input type="checkbox" />Implement
+<code>MethodChannel('org.gchouse.hyperbolic/intent')</code> in
+<code>android/app/src/main/kotlin/org/gchouse/hyperbolic/MainActivity.kt</code>
+(passing <code>content</code>, <code>name</code>, and
+<code>mimeType</code>), add <code>lib/platform_io.dart</code> and
+<code>lib/platform_stub.dart</code>, and wire
+<code>_openFromIntentPayload</code> in
+<code>FileManager.initialize()</code>.</label></p></li>
+<li><p><label><input type="checkbox" />Generate Play Store graphics
+(<code>make play-store-assets</code>) and capture Phone/Tablet
+screenshots in <code>play_store_images/</code> with
+<code>android-screenshots</code>.</label></p></li>
+</ul>
+<h4 id="stage-3-firebase-google-cloud-play-console-registration">Stage
+3: Firebase, Google Cloud &amp; Play Console Registration</h4>
+<ul class="task-list">
+<li><p><label><input type="checkbox" />In <strong>Firebase
+Console</strong> (<code>fredgc-hyperbolic</code> &gt;
+<code>org.gchouse.hyperbolic</code>), add Debug SHA-256 and Upload
+(<code>upload-keystore.jks</code>) SHA-1/SHA-256.</label></p></li>
+<li><p><label><input type="checkbox" />In <strong>Google Play
+Console</strong>, create <code>org.gchouse.hyperbolic</code> (“Use a new
+app signing key”), bump <code>roll_build_number.sh --android</code>,
+build <code>make aab</code>, and upload to <strong>Internal
+testing</strong> to generate the Play App Signing
+certificate.</label></p></li>
+<li><p><label><input type="checkbox" />Add <strong>Google Play App
+Signing (Classical)</strong> SHA-1/SHA-256 to Firebase Console (6
+fingerprints total) and re-run <code>flutterfire configure -y</code> to
+refresh <code>android/app/google-services.json</code>.</label></p></li>
+<li><p><label><input type="checkbox" />In <strong>Google Cloud
+Console</strong> (<code>fredgc-hyperbolic</code>):</label></p>
+<ul>
+<li><p>Confirm <strong>Google Drive API</strong> is enabled and
+configure <strong>Drive UI Integration</strong> (upload
+<code>assets/icons/drive-icon-*.png</code>, Open URL
+<code>https://hyperbolic.gchouse.org/</code>, register both
+<code>application/hyperbolic</code> / <code>.hyperbolic</code> and
+<code>application/hyperbolic-script</code> /
+<code>.hyperbolic.md</code>).</p></li>
+<li><p>Configure <strong>Google Auth Platform &gt; Branding &amp; Data
+Access</strong> (<code>.../auth/drive.file</code>,
+<code>about.html</code>, <code>privacy.html</code>,
+<code>terms.html</code>, verified domain
+<code>gchouse.org</code>).</p></li>
+<li><p>Verify Web OAuth Authorized JavaScript Origins
+(<code>localhost:5510</code>, <code>localhost:5004</code>,
+<code>https://hyperbolic.gchouse.org</code>,
+<code>https://fredgc-hyperbolic.web.app</code>) and click <strong>Verify
+ownership</strong> on the Play App Signing Android client.</p></li>
+<li><p>Switch <strong>Audience</strong> to <strong>In
+production</strong> and submit for OAuth verification.</p></li>
+</ul></li>
+<li><p><label><input type="checkbox" />Complete Google Play Console
+questionnaires per <code>android-build.md</code> (App access: optional
+Drive note; IARC: No user-to-user exchange; Target audience: 13+; Data
+safety: Name, Email, User IDs, Files and docs — Collected, not shared,
+not ephemeral, optional, App functionality).</label></p></li>
 </ul>
 <h3 id="for-first-release">For first release</h3>
 <ul>

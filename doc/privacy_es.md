@@ -111,5 +111,6 @@ abierto. Si tiene preguntas o comentarios sobre esta Política de Privacidad:
 
 * **Visite GC House:** [www.gchouse.org][gchouse]
 
-[gchouse]: https://www.gchouse.org [issues]:
-https://github.com/fredgc/hyperbolic/issues
+[gchouse]: https://www.gchouse.org
+
+[issues]: https://github.com/fredgc/hyperbolic/issues

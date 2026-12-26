@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Macros e Scripts</title>
+  <style>
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <link rel="stylesheet" href="css/doc_style.css" />
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">Macros e Scripts</h1>
+</header>
+<p>Uma <strong>macro</strong> é uma construção hiperbólica reutilizável
+empacotada como uma única ferramenta. Em vez de repetir uma sequência de
+vários passos com régua e compasso toda vez, você seleciona uma macro,
+clica nos objetos de entrada e a ferramenta cria toda a construção de
+uma só vez.</p>
+<p>Macros e tutoriais interativos compartilham o mesmo formato Markdown
+(<code>.hyperbolic.md</code>).</p>
+<h2 id="como-as-macros-funcionam">1. Como as macros funcionam</h2>
+<p>Ao executar uma macro pelo menu <strong>Construir</strong>:</p>
+<ul>
+<li><p><strong>Solicitações de entrada:</strong> A ferramenta pede em
+ordem cada entrada declarada (pontos, retas, círculos ou
+números).</p></li>
+<li><p><strong>Construção reativa:</strong> Cada passo adiciona objetos
+e restrições reais ao grafo da cena. Mover uma entrada depois atualiza
+automaticamente as saídas.</p></li>
+<li><p><strong>Objetos intermediários ocultos:</strong> Apenas as
+variáveis listadas em <code>&gt; output ...</code> (ou as do último
+passo se <code>output</code> for omitido) permanecem visíveis.</p></li>
+<li><p><strong>Desfazer único:</strong> A execução de uma macro é
+registrada como uma única transação reversível.</p></li>
+</ul>
+<h2 id="gerenciar-macros-ativas">2. Gerenciar macros ativas</h2>
+<p>Abra <strong>Gerenciar macros e scripts</strong> pelo menu
+<strong>Construir</strong> para:</p>
+<ul>
+<li><p><strong>Ativar ou desativar macros</strong> com a caixa de
+seleção.</p></li>
+<li><p><strong>Criar e editar:</strong> clique em <strong>+</strong>,
+selecione uma macro para editar ou use
+<strong>Gravar…</strong>.</p></li>
+<li><p><strong>Carregar, salvar e compartilhar:</strong> use
+<strong>Carregar…</strong>, <strong>Salvar</strong>, <strong>Salvar
+como…</strong> e <strong>Compartilhar link</strong>.</p></li>
+<li><p><strong>Salvar ferramenta / Salvar e executar.</strong></p></li>
+</ul>
+<p>Editar uma macro integrada nunca sobrescreve a original; salvar cria
+uma cópia em <strong>Carregadas e personalizadas</strong>.</p>
+<h2 id="macro-vs.-tutorial">3. Macro vs. Tutorial</h2>
+<table>
+<colgroup>
+<col style="width: 16%" />
+<col style="width: 40%" />
+<col style="width: 43%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Aspecto</th>
+<th>Executar como macro</th>
+<th>Executar como tutorial</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Execução</td>
+<td>Todos os passos de uma vez</td>
+<td>Uma seção <code>##</code> por vez</td>
+</tr>
+<tr class="even">
+<td>Entradas</td>
+<td>Clique em objetos existentes</td>
+<td>Cria objetos de exemplo na tela</td>
+</tr>
+<tr class="odd">
+<td>Intermediários</td>
+<td>Ocultados automaticamente</td>
+<td>Exibidos passo a passo</td>
+</tr>
+<tr class="even">
+<td>Orientação</td>
+<td>Barra de prompt apenas</td>
+<td>Cartão flutuante e destaques</td>
+</tr>
+<tr class="odd">
+<td>Desfazer</td>
+<td>Uma única transação</td>
+<td>Cada ação separadamente</td>
+</tr>
+</tbody>
+</table>
+<h2 id="próximas-páginas">4. Próximas páginas</h2>
+<ul>
+<li><p><a href="macro_language.html">Linguagem de Macros</a> — Sintaxe,
+entradas, variáveis, <code>find_or_create</code> e saídas.</p></li>
+<li><p><a href="macro_functions.html">Funções de Macros</a> — Lista
+completa das 20 funções integradas e seus argumentos.</p></li>
+</ul>
+</body>
+</html>

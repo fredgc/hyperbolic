@@ -121,6 +121,7 @@ void main() {
       );
       expect(css, contains(HelpScreen.colorToHex(scheme.primary)));
       expect(css, contains(HelpScreen.colorToHex(scheme.outline)));
+      expect(css, contains('code span.fu { color: #8ab4f8 !important; }'));
     });
   });
 }

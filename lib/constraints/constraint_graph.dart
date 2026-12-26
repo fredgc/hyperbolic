@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 import '../objects/objects.dart';
+import '../printer.dart';
 import '../transform.dart';
 import 'circle_constraints.dart';
 import 'constraint.dart';
@@ -53,6 +54,36 @@ class ConstraintGraph implements ConstraintLookup {
       removeConstraint(cid);
     }
     _invalidateTopology();
+  }
+
+  /// Reorders the [NumberObject] entries in [_objects] according to
+  /// [orderedIds], preserving the positions of all non-number objects.
+  void setNumberOrder(List<String> orderedIds) {
+    final numberById = <String, NumberObject>{};
+    for (final obj in _objects.values) {
+      if (obj is NumberObject) {
+        numberById[obj.id] = obj;
+      }
+    }
+    if (numberById.length < 2) return;
+    final orderedNumbers = <NumberObject>[
+      for (final id in orderedIds)
+        if (numberById.containsKey(id)) numberById.remove(id)!,
+      ...numberById.values,
+    ];
+    int numIdx = 0;
+    final rebuilt = <String, SceneObject>{};
+    for (final entry in _objects.entries) {
+      if (entry.value is NumberObject) {
+        final nextNum = orderedNumbers[numIdx++];
+        rebuilt[nextNum.id] = nextNum;
+      } else {
+        rebuilt[entry.key] = entry.value;
+      }
+    }
+    _objects
+      ..clear()
+      ..addAll(rebuilt);
   }
 
   void addConstraint(Constraint constraint) {
@@ -287,6 +318,7 @@ class ConstraintGraph implements ConstraintLookup {
     final targetPtObj = getPoint(pointObjectId);
     if (targetPtObj == null || targetPtObj.locked) return false;
 
+    final sw = Stopwatch()..start();
     evaluateAll();
     final snapshot = _GraphSnapshot.capture(this);
     final initialPos = targetPtObj.point;
@@ -294,20 +326,35 @@ class ConstraintGraph implements ConstraintLookup {
     final validIntersections = _captureValidIntersections();
     final double lockTol = tolerance;
 
-    final safeTarget = targetPos.magnitudeSquared < 1.0
+    final safeTarget = targetPos.isInsideDisk
         ? targetPos
-        : targetPos.normalized().scale(0.9999);
+        : HyperbolicPoint.nearBoundary(
+            targetPos.normalized().x,
+            targetPos.normalized().y,
+            1e-12,
+          );
 
     final cid = targetPtObj.constraintId;
     final c = cid != null ? _constraints[cid] : null;
     final bool isFreePoint = cid == null || c is FreePointConstraint;
 
+    Log.solver.log(
+      () =>
+          'dragPoint($pointObjectId) ${zzz(initialPos)} -> ${zzz(safeTarget)}, '
+          'free=$isFreePoint, locks=${lockedTargets.length}, '
+          'intersections=${validIntersections.length}',
+    );
+
     if (isFreePoint) {
       bool tryMoveFreePoint(HyperbolicPoint candidate) {
         snapshot.restore(this);
-        final clampedCandidate = candidate.magnitudeSquared < 1.0
+        final clampedCandidate = candidate.isInsideDisk
             ? candidate
-            : candidate.normalized().scale(0.9999);
+            : HyperbolicPoint.nearBoundary(
+                candidate.normalized().x,
+                candidate.normalized().y,
+                1e-12,
+              );
         targetPtObj.point = clampedCandidate;
         evaluateAll();
 
@@ -336,6 +383,10 @@ class ConstraintGraph implements ConstraintLookup {
       }
 
       if (tryMoveFreePoint(safeTarget)) {
+        Log.solver.log(
+          () =>
+              'dragPoint($pointObjectId) free direct ok in ${sw.elapsedMilliseconds}ms',
+        );
         return true;
       }
 
@@ -343,6 +394,9 @@ class ConstraintGraph implements ConstraintLookup {
       // the dragged point itself onto the lock manifold (e.g. moving p1 along
       // a circle of locked distance around a locked p2).
       if (lockedTargets.isNotEmpty) {
+        Log.solver.log(
+          'dragPoint($pointObjectId) trying lock-manifold projection',
+        );
         snapshot.restore(this);
         targetPtObj.point = safeTarget;
         evaluateAll();
@@ -364,6 +418,11 @@ class ConstraintGraph implements ConstraintLookup {
               _allIntersectionsValid(validIntersections)) {
             final movedDist = (targetPtObj.point - initialPos).magnitude;
             if (movedDist > lockTol * 5.0) {
+              Log.solver.log(
+                () =>
+                    'dragPoint($pointObjectId) manifold projection ok in '
+                    '${sw.elapsedMilliseconds}ms -> ${zzz(targetPtObj.point)}',
+              );
               return true;
             }
           }
@@ -373,6 +432,9 @@ class ConstraintGraph implements ConstraintLookup {
       // Binary-search along the segment from initialPos toward safeTarget so
       // the point moves toward what the user requested up to the lock/tangency
       // boundary.
+      Log.solver.log(
+        'dragPoint($pointObjectId) free starting 12-step binary search',
+      );
       double low = 0.0;
       double high = 1.0;
       double bestAlpha = 0.0;
@@ -392,24 +454,86 @@ class ConstraintGraph implements ConstraintLookup {
             initialPos + (safeTarget - initialPos).scale(bestAlpha);
         if (tryMoveFreePoint(bestCandidate) &&
             (targetPtObj.point - initialPos).magnitude > lockTol * 5.0) {
+          Log.solver.log(
+            () =>
+                'dragPoint($pointObjectId) free binary search ok '
+                'alpha=${zzz(bestAlpha)} in ${sw.elapsedMilliseconds}ms',
+          );
           return true;
         }
       }
 
       snapshot.restore(this);
       evaluateAll();
+      Log.solver.log(
+        () =>
+            'dragPoint($pointObjectId) free FAILED (restored) '
+            'bestAlpha=${zzz(bestAlpha)} in ${sw.elapsedMilliseconds}ms',
+      );
       return false;
     }
 
-    // Constrained point: find unlocked ancestor parameters
-    final params = getUnlockedAncestorParamsForObjects([pointObjectId]);
-    if (params.isEmpty) return false;
+    // Point constrained onto a circle: slide directly along the circle by
+    // updating its angle parameter without moving the circle's center/radius.
+    if (c is PointOnCircleConstraint) {
+      final circleObj = getCircle(c.circleId);
+      final angleNum = getNumber(c.angleNumberId);
+      if (circleObj != null &&
+          circleObj.circle != null &&
+          angleNum != null &&
+          !angleNum.locked) {
+        final mobius = MobiusTransform.translationOnly(
+          circleObj.circle!.hyperbolicCenter,
+        );
+        final w = mobius.apply(safeTarget);
+        if (w.magnitudeSquared > 1e-18) {
+          final targetAngle = math
+              .atan2(w.y, w.x)
+              .clamp(angleNum.min, angleNum.max);
+          angleNum.value = targetAngle;
+          evaluateAll();
+          if (_maxTargetError(lockedTargets) <= lockTol &&
+              _allIntersectionsValid(validIntersections)) {
+            Log.solver.log(
+              () =>
+                  'dragPoint($pointObjectId) pointOnCircle direct ok in '
+                  '${sw.elapsedMilliseconds}ms',
+            );
+            return true;
+          }
+          snapshot.restore(this);
+          evaluateAll();
+        }
+      }
+    }
+
+    // Constrained point: for PointOnLineConstraint, prefer sliding along the
+    // line using only its own parameter before moving parent endpoints.
+    List<SceneObject> params;
+    if (c is PointOnLineConstraint) {
+      final paramNum = getNumber(c.paramNumberId);
+      params = (paramNum != null && !paramNum.locked)
+          ? <SceneObject>[paramNum]
+          : getUnlockedAncestorParamsForObjects([pointObjectId]);
+    } else {
+      params = getUnlockedAncestorParamsForObjects([pointObjectId]);
+    }
+    if (params.isEmpty) {
+      Log.solver.log(
+        'dragPoint($pointObjectId) constrained: no unlocked ancestor params',
+      );
+      return false;
+    }
 
     bool tryMoveConstrainedPoint(HyperbolicPoint candidate) {
       snapshot.restore(this);
-      final clampedCandidate = candidate.magnitudeSquared < 1.0
+      final clampedCandidate = candidate.isInsideDisk
           ? candidate
-          : candidate.normalized().scale(0.9999);
+          : HyperbolicPoint.nearBoundary(
+              candidate.normalized().x,
+              candidate.normalized().y,
+              1e-12,
+            );
 
       final solveTargets = <_ResidualTarget>[
         _PointResidualTarget(targetPtObj, clampedCandidate),
@@ -446,10 +570,20 @@ class ConstraintGraph implements ConstraintLookup {
     }
 
     if (tryMoveConstrainedPoint(safeTarget)) {
-      return (targetPtObj.point - initialPos).magnitude > 1e-5 ||
+      final moved =
+          (targetPtObj.point - initialPos).magnitude > 1e-5 ||
           (safeTarget - initialPos).magnitude <= 1e-5;
+      Log.solver.log(
+        () =>
+            'dragPoint($pointObjectId) constrained direct ok=$moved in '
+            '${sw.elapsedMilliseconds}ms -> ${zzz(targetPtObj.point)}',
+      );
+      return moved;
     }
 
+    Log.solver.log(
+      'dragPoint($pointObjectId) constrained starting 12-step binary search',
+    );
     double low = 0.0;
     double high = 1.0;
     double bestAlpha = 0.0;
@@ -468,13 +602,28 @@ class ConstraintGraph implements ConstraintLookup {
       final bestCandidate =
           initialPos + (safeTarget - initialPos).scale(bestAlpha);
       tryMoveConstrainedPoint(bestCandidate);
+      Log.solver.log(
+        () =>
+            'dragPoint($pointObjectId) constrained binary search ok '
+            'alpha=${zzz(bestAlpha)} in ${sw.elapsedMilliseconds}ms',
+      );
       return true;
     }
 
     snapshot.restore(this);
     evaluateAll();
+    Log.solver.log(
+      () =>
+          'dragPoint($pointObjectId) constrained FAILED (restored) '
+          'bestAlpha=${zzz(bestAlpha)} in ${sw.elapsedMilliseconds}ms',
+    );
     return false;
   }
+
+  /// Tracks the most recent number object explicitly edited via
+  /// [setNumberValue] so macro recording can record constrained-number slider
+  /// edits without emitting spurious edits for passive measurement updates.
+  String? lastEditedNumberId;
 
   /// Sets or solves [numberObjectId] toward [targetValue] while respecting
   /// locked descendants and active intersections.
@@ -488,6 +637,7 @@ class ConstraintGraph implements ConstraintLookup {
     final numObj = getNumber(numberObjectId);
     if (numObj == null || numObj.locked) return false;
 
+    final sw = Stopwatch()..start();
     evaluateAll();
     final snapshot = _GraphSnapshot.capture(this);
     final double initialVal = numObj.value;
@@ -499,6 +649,12 @@ class ConstraintGraph implements ConstraintLookup {
     final cid = numObj.constraintId;
     final c = cid != null ? _constraints[cid] : null;
     final bool isFreeNumber = cid == null || c == null;
+
+    Log.solver.log(
+      () =>
+          'setNumberValue($numberObjectId) ${zzz(initialVal)} -> '
+          '${zzz(safeTarget)}, free=$isFreeNumber, locks=${lockedTargets.length}',
+    );
 
     if (isFreeNumber) {
       bool trySetFreeNumber(double candidate) {
@@ -531,6 +687,7 @@ class ConstraintGraph implements ConstraintLookup {
       }
 
       if (trySetFreeNumber(safeTarget)) {
+        lastEditedNumberId = numberObjectId;
         return true;
       }
 
@@ -559,6 +716,11 @@ class ConstraintGraph implements ConstraintLookup {
 
       snapshot.restore(this);
       evaluateAll();
+      Log.solver.log(
+        () =>
+            'setNumberValue($numberObjectId) free FAILED (restored) '
+            'bestAlpha=${zzz(bestAlpha)} in ${sw.elapsedMilliseconds}ms',
+      );
       return false;
     }
 
@@ -602,6 +764,7 @@ class ConstraintGraph implements ConstraintLookup {
     }
 
     if (trySolveConstrainedNumber(safeTarget)) {
+      lastEditedNumberId = numberObjectId;
       return (numObj.value - initialVal).abs() > 1e-5 ||
           (safeTarget - initialVal).abs() <= 1e-5;
     }
@@ -623,11 +786,17 @@ class ConstraintGraph implements ConstraintLookup {
     if (bestAlpha > 1e-4) {
       final bestCandidate = initialVal + (safeTarget - initialVal) * bestAlpha;
       trySolveConstrainedNumber(bestCandidate);
+      lastEditedNumberId = numberObjectId;
       return true;
     }
 
     snapshot.restore(this);
     evaluateAll();
+    Log.solver.log(
+      () =>
+          'setNumberValue($numberObjectId) constrained FAILED (restored) '
+          'bestAlpha=${zzz(bestAlpha)} in ${sw.elapsedMilliseconds}ms',
+    );
     return false;
   }
 
@@ -645,8 +814,13 @@ class ConstraintGraph implements ConstraintLookup {
     final paramDescriptors = <_ParamRef>[];
     for (final p in params) {
       if (p is PointObject) {
-        paramDescriptors.add(_ParamRef(p, _ParamType.pointX));
-        paramDescriptors.add(_ParamRef(p, _ParamType.pointY));
+        if (p.point.isNearBoundary || p.point.magnitude > 0.5) {
+          paramDescriptors.add(_ParamRef(p, _ParamType.pointAngle));
+          paramDescriptors.add(_ParamRef(p, _ParamType.pointLogDeficit));
+        } else {
+          paramDescriptors.add(_ParamRef(p, _ParamType.pointX));
+          paramDescriptors.add(_ParamRef(p, _ParamType.pointY));
+        }
       } else if (p is NumberObject) {
         paramDescriptors.add(_ParamRef(p, _ParamType.numberValue));
       }
@@ -655,22 +829,55 @@ class ConstraintGraph implements ConstraintLookup {
 
     const double delta = 1e-5;
     final int n = paramDescriptors.length;
+    int finalIter = 0;
+    double finalErrorSq = 0.0;
+    bool converged = false;
 
     for (int iter = 0; iter < maxIterations; iter++) {
+      finalIter = iter;
       evaluateAll();
+
+      // Upgrade any point that has moved near the boundary from Cartesian
+      // (x, y) to (theta, ln d) so Jacobian steps stay well-conditioned.
+      for (int j = 0; j + 1 < n; j++) {
+        final ref = paramDescriptors[j];
+        if (ref.type == _ParamType.pointX &&
+            paramDescriptors[j + 1].type == _ParamType.pointY &&
+            identical(ref.object, paramDescriptors[j + 1].object)) {
+          final ptObj = ref.object as PointObject;
+          if (ptObj.point.isNearBoundary || ptObj.point.magnitude > 0.5) {
+            paramDescriptors[j] = _ParamRef(ptObj, _ParamType.pointAngle);
+            paramDescriptors[j + 1] = _ParamRef(
+              ptObj,
+              _ParamType.pointLogDeficit,
+            );
+          }
+        }
+      }
 
       final residuals = <double>[];
       for (final t in targets) {
         t.appendResiduals(residuals);
       }
       final int m = residuals.length;
-      if (m == 0) break;
+      if (m == 0) {
+        converged = true;
+        break;
+      }
 
       double errorSq = 0.0;
       for (int i = 0; i < m; i++) {
         errorSq += residuals[i] * residuals[i];
       }
+      finalErrorSq = errorSq;
+      if (errorSq.isNaN || errorSq.isInfinite) {
+        Log.errors.log(
+          'RED: _solveResiduals non-finite errorSq=$errorSq at iter=$iter',
+        );
+        break;
+      }
       if (errorSq < tolerance * tolerance) {
+        converged = true;
         break;
       }
 
@@ -682,8 +889,15 @@ class ConstraintGraph implements ConstraintLookup {
 
       for (int j = 0; j < n; j++) {
         final ref = paramDescriptors[j];
+        final double refDelta = ref.type == _ParamType.pointAngle
+            ? delta *
+                  (ref.object as PointObject).point.effectiveDeficit.clamp(
+                    1e-6,
+                    1.0,
+                  )
+            : delta;
         final originalVal = ref.get();
-        ref.set(originalVal + delta);
+        ref.set(originalVal + refDelta);
         evaluateAll();
 
         final pertResiduals = <double>[];
@@ -692,7 +906,7 @@ class ConstraintGraph implements ConstraintLookup {
         }
 
         for (int i = 0; i < m; i++) {
-          jCols[j][i] = (residuals[i] - pertResiduals[i]) / delta;
+          jCols[j][i] = (residuals[i] - pertResiduals[i]) / refDelta;
         }
 
         ref.set(originalVal);
@@ -730,14 +944,22 @@ class ConstraintGraph implements ConstraintLookup {
       }
 
       final step = _solveLinearSystem(aMat, rhs);
-      if (step == null) break;
-
-      double maxStep = 0.0;
-      for (int j = 0; j < n; j++) {
-        final absStep = step[j].abs();
-        if (absStep > maxStep) maxStep = absStep;
+      if (step == null) {
+        Log.solver.log(
+          () => '_solveResiduals singular system at iter=$iter (n=$n)',
+        );
+        break;
       }
-      final double scale = maxStep > 0.25 ? (0.25 / maxStep) : 1.0;
+
+      double scale = 1.0;
+      for (int j = 0; j < n; j++) {
+        final double limit =
+            paramDescriptors[j].type == _ParamType.pointLogDeficit ? 4.0 : 0.25;
+        final double absStep = step[j].abs();
+        if (absStep * scale > limit) {
+          scale = limit / absStep;
+        }
+      }
 
       for (int j = 0; j < n; j++) {
         final ref = paramDescriptors[j];
@@ -746,8 +968,9 @@ class ConstraintGraph implements ConstraintLookup {
 
       for (final p in params) {
         if (p is PointObject) {
-          if (p.point.magnitudeSquared >= 1.0) {
-            p.point = p.point.normalized().scale(0.9999);
+          if (!p.point.isInsideDisk) {
+            final unit = p.point.normalized();
+            p.point = HyperbolicPoint.nearBoundary(unit.x, unit.y, 1e-12);
           }
         } else if (p is NumberObject) {
           p.value = p.value.clamp(p.min, p.max);
@@ -756,6 +979,11 @@ class ConstraintGraph implements ConstraintLookup {
     }
 
     evaluateAll();
+    Log.solver.log(
+      () =>
+          '_solveResiduals done: converged=$converged, iter=$finalIter/$maxIterations, '
+          'errSq=${zzz(finalErrorSq)}, targets=${targets.length}, params=$n',
+    );
   }
 
   List<double>? _solveLinearSystem(List<List<double>> a, List<double> b) {
@@ -770,7 +998,7 @@ class ConstraintGraph implements ConstraintLookup {
           pivot = i;
         }
       }
-      if (maxVal < 1e-15) return null;
+      if (maxVal.isNaN || maxVal < 1e-15) return null;
 
       if (pivot != k) {
         final tmpRow = a[k];
@@ -834,7 +1062,7 @@ class ConstraintGraph implements ConstraintLookup {
   }
 }
 
-enum _ParamType { pointX, pointY, numberValue }
+enum _ParamType { pointX, pointY, pointAngle, pointLogDeficit, numberValue }
 
 class _ParamRef {
   final SceneObject object;
@@ -848,6 +1076,12 @@ class _ParamRef {
         return (object as PointObject).point.x;
       case _ParamType.pointY:
         return (object as PointObject).point.y;
+      case _ParamType.pointAngle:
+        final (ux, uy) = (object as PointObject).point.unitDirection;
+        return math.atan2(uy, ux);
+      case _ParamType.pointLogDeficit:
+        final d = (object as PointObject).point.effectiveDeficit;
+        return math.log(d.clamp(1e-300, 1.0));
       case _ParamType.numberValue:
         return (object as NumberObject).value;
     }
@@ -862,6 +1096,21 @@ class _ParamRef {
       case _ParamType.pointY:
         final pt = (object as PointObject).point;
         (object as PointObject).point = HyperbolicPoint(pt.x, val);
+        break;
+      case _ParamType.pointAngle:
+        final ptObj = object as PointObject;
+        final d = ptObj.point.effectiveDeficit;
+        ptObj.point = HyperbolicPoint.nearBoundary(
+          math.cos(val),
+          math.sin(val),
+          d,
+        );
+        break;
+      case _ParamType.pointLogDeficit:
+        final ptObj = object as PointObject;
+        final (ux, uy) = ptObj.point.unitDirection;
+        final d = math.exp(val.clamp(-690.0, -1e-6));
+        ptObj.point = HyperbolicPoint.nearBoundary(ux, uy, d);
         break;
       case _ParamType.numberValue:
         (object as NumberObject).value = val;
@@ -1077,6 +1326,8 @@ Constraint? parseConstraint(Map<String, dynamic> json) {
       return MidpointConstraint.fromJson(json);
     case 'equilateralPoint':
       return EquilateralPointConstraint.fromJson(json);
+    case 'saccheriSummit':
+      return SaccheriSummitConstraint.fromJson(json);
     case 'lineThroughPoints':
       return LineThroughPointsConstraint.fromJson(json);
     case 'angleLine':
@@ -1087,6 +1338,10 @@ Constraint? parseConstraint(Map<String, dynamic> json) {
       return PerpendicularBisectorConstraint.fromJson(json);
     case 'angleBisector':
       return AngleBisectorConstraint.fromJson(json);
+    case 'limitingParallel':
+      return LimitingParallelConstraint.fromJson(json);
+    case 'commonPerpendicular':
+      return CommonPerpendicularConstraint.fromJson(json);
     case 'circleCenterPoint':
       return CircleCenterPointConstraint.fromJson(json);
     case 'circleCenterRadius':
@@ -1101,6 +1356,8 @@ Constraint? parseConstraint(Map<String, dynamic> json) {
       return AngleMeasurementConstraint.fromJson(json);
     case 'coordinateMeasurement':
       return CoordinateMeasurementConstraint.fromJson(json);
+    case 'sum':
+      return SumConstraint.fromJson(json);
     default:
       return null;
   }

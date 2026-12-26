@@ -22,6 +22,8 @@ Outros aplicativos estão em [www.gchouse.org][gchouse].
 As preferências são armazenadas exclusivamente no seu dispositivo
 (`SharedPreferences` / `localStorage`). Nenhum dado pessoalécoletado.
 
-[gchouse]: https://www.gchouse.org [github]:
-https://github.com/fredgc/hyperbolic [issues]:
-https://github.com/fredgc/hyperbolic/issues
+[gchouse]: https://www.gchouse.org
+
+[github]: https://github.com/fredgc/hyperbolic
+
+[issues]: https://github.com/fredgc/hyperbolic/issues

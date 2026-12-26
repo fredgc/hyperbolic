@@ -15,7 +15,7 @@ class CircleObject extends SceneObject {
     this.strokeWidth = 2.0,
     this.filled = false,
     this.circle,
-    super.color = 0xFF43A047, // Green
+    super.color = 5,
     super.visible = true,
     super.locked = false,
     super.constraintId,
@@ -55,7 +55,7 @@ class CircleObject extends SceneObject {
       strokeWidth: (json['strokeWidth'] as num?)?.toDouble() ?? 2.0,
       filled: json['filled'] as bool? ?? false,
       circle: circ,
-      color: (json['color'] as num?)?.toInt() ?? 0xFF43A047,
+      color: SceneObject.parseColorIndex(json['color'], defaultIndex: 5),
       visible: json['visible'] as bool? ?? true,
       locked: json['locked'] as bool? ?? false,
       constraintId: json['constraintId'] as String?,

@@ -33,19 +33,21 @@ clipboard options:</p>
 <ul>
 <li><p><strong>New</strong>: Clears the current scene to start drawing
 on a blank canvas.</p></li>
-<li><p><strong>Open</strong>: Prompts you to load a drawing from:</p>
+<li><p><strong>Open</strong>: Prompts you to load a drawing
+(<code>.hyperbolic</code>) or script (<code>.hyperbolic.md</code>)
+from:</p>
 <ul>
 <li><p><strong>Local Data</strong>: Pick files from the device’s
 storage.</p></li>
-<li><p><strong>Google Drive</strong>: Access synced drawings from your
-Google Drive files.</p></li>
+<li><p><strong>Google Drive</strong>: Access synced drawings and scripts
+from your Google Drive files.</p></li>
 <li><p><strong>Load from Clipboard</strong>: A drawing can be saved as
 text and pasted into the app this way.</p></li>
 </ul></li>
 <li><p><strong>Save / Save As</strong>: Saves the current drawing
 directly to local storage, Google Drive, or clipboard.</p></li>
 <li><p><strong>Share / Export</strong>: Export drawing data to the
-clipboard or download as JSON.</p></li>
+clipboard or download as <code>.hyperbolic</code> JSON.</p></li>
 </ul>
 <h2 id="unsaved-changes-checkpoints">2. Unsaved Changes &amp;
 Checkpoints</h2>
@@ -53,5 +55,22 @@ Checkpoints</h2>
 changes are unsaved. Closing or navigating away prompts to save your
 work. Undoing back to the last saved state marks the document as clean
 again.</p>
+<h2 id="sharing-links">3. Sharing Links</h2>
+<p>You can share hyperbolic scenes and tutorials with students or
+colleagues in two ways:</p>
+<ul>
+<li><p><strong>Self-Contained URLs</strong>: Share direct links to
+scenes (<code>https://hyperbolic.gchouse.org/#/scene?json=...</code>) or
+built-in tutorials
+(<code>https://hyperbolic.gchouse.org/#/tutorial/4</code>). These links
+work for anyone without requiring Google Sign-In.</p></li>
+<li><p><strong>Google Drive Shared Files</strong>: Save a
+<code>.hyperbolic</code> drawing or <code>.hyperbolic.md</code> script
+to Google Drive and share it in Google Drive (for example, “Anyone with
+the link can view”). Because the app uses the non-sensitive
+<code>drive.file</code> permission, recipients must open a shared file
+once via <strong>Google Drive -&gt; Open with -&gt; Hyperbolic Drawing
+Tool</strong> to grant the app access to that file.</p></li>
+</ul>
 </body>
 </html>

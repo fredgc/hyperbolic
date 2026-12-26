@@ -23,6 +23,8 @@ Les paramètres sont enregistrés localement sur votre appareil
 (`SharedPreferences` / `localStorage`). Aucune donnée personnelle n'est
 collectée.
 
-[gchouse]: https://www.gchouse.org [github]:
-https://github.com/fredgc/hyperbolic [issues]:
-https://github.com/fredgc/hyperbolic/issues
+[gchouse]: https://www.gchouse.org
+
+[github]: https://github.com/fredgc/hyperbolic
+
+[issues]: https://github.com/fredgc/hyperbolic/issues

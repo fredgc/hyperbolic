@@ -572,4 +572,388 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get promptMeasureCoordY =>
       'Select a point to extract its Y coordinate';
+
+  @override
+  String get toolSumNumbers => 'Sum Numbers';
+
+  @override
+  String get promptSumNumbers =>
+      'Select numbers in the Parameters panel to sum';
+
+  @override
+  String get promptSumNumbersOne =>
+      'Select at least one more number to sum (1 selected)';
+
+  @override
+  String promptSumNumbersReady(int count) {
+    return 'Select more numbers or click Done ($count selected)';
+  }
+
+  @override
+  String get toolFreeNumber => 'Free Number';
+
+  @override
+  String get toolReorderNumbers => 'Reorder Numbers';
+
+  @override
+  String get promptFreeNumber =>
+      'Click + at the bottom of the Parameters list to add a free number';
+
+  @override
+  String get promptReorderNumbers =>
+      'Drag the handle on any number in the Parameters panel to reorder';
+
+  @override
+  String get helpMacros => 'Macros & Scripts';
+
+  @override
+  String get helpMacroLanguage => 'Macro Language';
+
+  @override
+  String get helpMacroFunctions => 'Macro Functions';
+
+  @override
+  String get macroHelpTooltip => 'Macro Help';
+
+  @override
+  String get helpRecentChanges => 'Recent Changes';
+
+  @override
+  String get objectsTitle => 'Objects';
+
+  @override
+  String get noObjectsInScene => 'No objects in scene.';
+
+  @override
+  String get unnamedObject => '(unnamed)';
+
+  @override
+  String get hideTooltip => 'Hide';
+
+  @override
+  String get showTooltip => 'Show';
+
+  @override
+  String get useForNewObjects => 'Use for new objects';
+
+  @override
+  String get manageMacrosMenuItem => 'Manage Macros...';
+
+  @override
+  String get recordMacroTutorialMenuItem => 'Record Macro / Tutorial...';
+
+  @override
+  String get switchToRadiansTooltip => 'Switch to radians';
+
+  @override
+  String get switchToDegreesTooltip => 'Switch to degrees';
+
+  @override
+  String limitsDialogTitle(String name) {
+    return 'Limits: $name';
+  }
+
+  @override
+  String get minLabel => 'Min';
+
+  @override
+  String get maxLabel => 'Max';
+
+  @override
+  String get displayUnitLabel => 'Display unit: ';
+
+  @override
+  String get unitRad => 'rad';
+
+  @override
+  String get unitDeg => 'deg (°)';
+
+  @override
+  String get limitsValidationError =>
+      'Min must be a finite number less than Max.';
+
+  @override
+  String get startRecordingBlankTitle => 'Start Recording on Blank Scene';
+
+  @override
+  String get startRecordingUnsavedMessage =>
+      'Recording starts on a blank canvas. Your current drawing has unsaved changes. Would you like to stash it (and restore it when recording ends), save it, or discard it?';
+
+  @override
+  String get startRecordingSavedMessage =>
+      'Recording starts on a blank canvas. Would you like to stash your current drawing (and restore it when recording ends) or clear it?';
+
+  @override
+  String get clearAction => 'Clear';
+
+  @override
+  String get stashAction => 'Stash';
+
+  @override
+  String get recordCreateInputsTitle => 'Record: Create Inputs';
+
+  @override
+  String recordingStepTitle(int step) {
+    return 'Recording — Step $step';
+  }
+
+  @override
+  String get cancelRecordingTooltip => 'Cancel Recording';
+
+  @override
+  String get recordInputsInstructions =>
+      'Create the starting objects on the canvas (points, lines, circles, or numbers), then click Start Steps.';
+
+  @override
+  String get noInputObjectsYet => 'No input objects yet.';
+
+  @override
+  String get recordStepsInstructions =>
+      'Perform constructions, hide, rename, or change colors. Click Next Step to group actions into separate tutorial steps.';
+
+  @override
+  String previousStepsRecorded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count previous steps recorded.',
+      one: '1 previous step recorded.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get noActionsInStepYet => 'No actions in this step yet.';
+
+  @override
+  String get startStepsButton => 'Start Steps';
+
+  @override
+  String get nextStepButton => 'Next Step';
+
+  @override
+  String get finishRecordingTitle => 'Finish Recording';
+
+  @override
+  String get defaultCustomConstructionTitle => 'Custom Construction';
+
+  @override
+  String get descriptionOptionalLabel => 'Description (optional)';
+
+  @override
+  String macroOutputsHeading(int count) {
+    return 'Macro Outputs ($count)';
+  }
+
+  @override
+  String get macroOutputsHelp =>
+      'Selected objects stay visible when run as a macro; unselected intermediate objects are hidden.';
+
+  @override
+  String get noDerivedOutputsMessage =>
+      'No derived construction objects (will save as tutorial-only).';
+
+  @override
+  String objectHiddenSuffix(String name) {
+    return '$name (hidden)';
+  }
+
+  @override
+  String get keepRecordingButton => 'Keep Recording';
+
+  @override
+  String get editScriptButton => 'Edit Script';
+
+  @override
+  String get objectKindPoint => 'point';
+
+  @override
+  String get objectKindCircle => 'circle';
+
+  @override
+  String get objectKindNumber => 'number';
+
+  @override
+  String get objectKindObject => 'object';
+
+  @override
+  String get manageMacrosTitle => 'Manage Macros & Scripts';
+
+  @override
+  String get activeMacrosHeading => 'Active Macros';
+
+  @override
+  String get newMacroTooltip => 'New Macro';
+
+  @override
+  String get loadScriptTooltip => 'Load Script...';
+
+  @override
+  String get loadedAndCustomHeading => 'Loaded & Custom';
+
+  @override
+  String get builtInLabel => 'Built-in';
+
+  @override
+  String get removeMacroTooltip => 'Remove macro';
+
+  @override
+  String get loadEllipsis => 'Load...';
+
+  @override
+  String get saveAsEllipsis => 'Save As...';
+
+  @override
+  String get shareLinkButton => 'Share Link';
+
+  @override
+  String get recordEllipsis => 'Record...';
+
+  @override
+  String get editingBuiltInNotice =>
+      'Editing a built-in script saves a custom copy.';
+
+  @override
+  String get runAsTutorialButton => 'Run as Tutorial';
+
+  @override
+  String get saveToolButton => 'Save Tool';
+
+  @override
+  String get saveAndRunToolButton => 'Save & Run Tool';
+
+  @override
+  String get defaultCustomScriptTitle => 'Custom Script';
+
+  @override
+  String macroWarningMissing(String names) {
+    return 'Warning: Required macro(s) not loaded: $names. You can edit the script here, but load the required macro(s) before running.';
+  }
+
+  @override
+  String macroErrorMissingForRun(String name, String names) {
+    return 'Cannot run \"$name\": required macro(s) not loaded: $names.';
+  }
+
+  @override
+  String macroSavedStatus(String name) {
+    return 'Saved \"$name\" to active macros.';
+  }
+
+  @override
+  String macroRemovedStatus(String name) {
+    return 'Removed \"$name\" from active macros.';
+  }
+
+  @override
+  String get macroErrorEmptyScript => 'Script is empty.';
+
+  @override
+  String get macroErrorNoTutorialSteps =>
+      'Script must contain at least one ## step to run as a tutorial.';
+
+  @override
+  String tutorialErrorMissingForRun(String title, String names) {
+    return 'Cannot run tutorial \"$title\": required macro(s) not loaded: $names.';
+  }
+
+  @override
+  String get macroErrorLoadedEmpty => 'Loaded script is empty.';
+
+  @override
+  String macroStatusLoadedTutorial(String title) {
+    return 'Loaded tutorial \"$title\". Edit and use Run as Tutorial or Save As... to save/share.';
+  }
+
+  @override
+  String macroStatusLoadedBuiltIn(String name) {
+    return 'Loaded built-in \"$name\". Edit and Save Tool or Save As... to keep your copy.';
+  }
+
+  @override
+  String macroStatusLoadedCustom(String name) {
+    return 'Loaded \"$name\" and added to active macros.';
+  }
+
+  @override
+  String get macroStatusLoadedWithErrors =>
+      'Loaded script with validation errors.';
+
+  @override
+  String macroErrorLoadFailed(String error) {
+    return 'Load error: $error';
+  }
+
+  @override
+  String get macroErrorSaveEmpty => 'Cannot save an empty script.';
+
+  @override
+  String get macroErrorSaveFailed => 'Failed to save script.';
+
+  @override
+  String macroStatusCopiedUrl(String title) {
+    return 'Copied shareable URL for \"$title\" to clipboard.';
+  }
+
+  @override
+  String macroStatusCopiedClipboard(String title) {
+    return 'Copied \"$title\" to clipboard.';
+  }
+
+  @override
+  String macroStatusSavedLocal(String title) {
+    return 'Saved \"$title\" to local storage.';
+  }
+
+  @override
+  String macroStatusSavedDrive(String title) {
+    return 'Saved \"$title\" to Google Drive.';
+  }
+
+  @override
+  String macroStatusSavedGeneric(String title) {
+    return 'Saved \"$title\".';
+  }
+
+  @override
+  String macroErrorSaveFailedDetail(String error) {
+    return 'Save error: $error';
+  }
+
+  @override
+  String get macroErrorShareEmpty => 'Cannot share an empty script.';
+
+  @override
+  String macroStatusCopiedShareLink(String title) {
+    return 'Copied shareable link for \"$title\" to clipboard.';
+  }
+
+  @override
+  String get poincareCanvasLabel => 'Poincaré disk hyperbolic geometry canvas';
+
+  @override
+  String poincareCanvasValue(int points, int lines, int circles) {
+    String _temp0 = intl.Intl.pluralLogic(
+      points,
+      locale: localeName,
+      other: '$points points',
+      one: '1 point',
+      zero: 'No points',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      lines,
+      locale: localeName,
+      other: '$lines lines',
+      one: '1 line',
+      zero: 'no lines',
+    );
+    String _temp2 = intl.Intl.pluralLogic(
+      circles,
+      locale: localeName,
+      other: '$circles circles',
+      one: '1 circle',
+      zero: 'no circles',
+    );
+    return '$_temp0, $_temp1, $_temp2';
+  }
 }

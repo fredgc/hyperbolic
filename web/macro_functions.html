@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Macro Functions Reference</title>
+  <style>
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <link rel="stylesheet" href="css/doc_style.css" />
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">Macro Functions Reference</h1>
+</header>
+<p>This page lists all 20 built-in functions available in the macro
+language. Function names and named parameter keys are case-insensitive.
+Parameters are listed in positional order along with any accepted
+named-key aliases.</p>
+<h2 id="lines-segments-rays">1. Lines, Segments &amp; Rays</h2>
+<table>
+<colgroup>
+<col style="width: 11%" />
+<col style="width: 36%" />
+<col style="width: 8%" />
+<col style="width: 43%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Function</th>
+<th>Parameters (aliases)</th>
+<th>Returns</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>line</code></td>
+<td><code>p1</code> (<code>from</code>), <code>p2</code>
+(<code>to</code>)</td>
+<td>1 line</td>
+<td>Full geodesic line through p1, p2</td>
+</tr>
+<tr class="even">
+<td><code>segment</code></td>
+<td><code>p1</code> (<code>from</code>), <code>p2</code>
+(<code>to</code>)</td>
+<td>1 line</td>
+<td>Geodesic segment between p1 and p2</td>
+</tr>
+<tr class="odd">
+<td><code>ray</code></td>
+<td><code>p1</code> (<code>from</code>), <code>p2</code>
+(<code>to</code>)</td>
+<td>1 line</td>
+<td>Geodesic ray from p1 through p2</td>
+</tr>
+</tbody>
+</table>
+<p>All three accept an optional <code>style=any</code> named argument
+when used with <code>?=</code> (<code>find_or_create</code>) to match an
+existing line, segment, or ray through the same points regardless of
+style.</p>
+<h2 id="circles-compass">2. Circles &amp; Compass</h2>
+<table>
+<colgroup>
+<col style="width: 12%" />
+<col style="width: 44%" />
+<col style="width: 6%" />
+<col style="width: 35%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Function</th>
+<th>Parameters (aliases)</th>
+<th>Returns</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>circle</code></td>
+<td><code>center</code> (<code>c</code>), <code>point</code>
+(<code>p</code>, <code>rim</code>)</td>
+<td>1 circle</td>
+<td>Circle centered at <code>center</code> through
+<code>point</code></td>
+</tr>
+<tr class="even">
+<td><code>circle_radius</code></td>
+<td><code>center</code> (<code>c</code>), <code>radius</code>
+(<code>r</code>)</td>
+<td>1 circle</td>
+<td>Circle at <code>center</code> with number <code>radius</code></td>
+</tr>
+<tr class="odd">
+<td><code>compass</code></td>
+<td><code>center</code> (<code>c</code>), <code>p1</code>,
+<code>p2</code></td>
+<td>1 circle</td>
+<td>Circle at <code>center</code> with radius <code>d(p1,p2)</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="intersections-free-objects">3. Intersections &amp; Free
+Objects</h2>
+<table>
+<colgroup>
+<col style="width: 11%" />
+<col style="width: 44%" />
+<col style="width: 11%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Function</th>
+<th>Parameters (aliases)</th>
+<th>Returns</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>intersection</code></td>
+<td><code>obj1</code> (<code>curve1</code>, <code>c1</code>),
+<code>obj2</code> (<code>curve2</code>, <code>c2</code>)</td>
+<td>1 or 2 points</td>
+<td>Intersection point(s) of two curves</td>
+</tr>
+<tr class="even">
+<td><code>point</code></td>
+<td><code>x</code>, <code>y</code>, optional <code>name</code></td>
+<td>1 point</td>
+<td>Free point at disk coordinates <code>(x, y)</code></td>
+</tr>
+<tr class="odd">
+<td><code>number</code></td>
+<td><code>value</code>, optional <code>name</code></td>
+<td>1 number</td>
+<td>Free scalar parameter (default <code>1.0</code>)</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><p><code>point</code> and <code>number</code> use named arguments
+(<code>x=0.2, y=-0.1, name="P"</code>,
+<code>value=1.5, name="r"</code>). Defaults are <code>x=0.0</code>,
+<code>y=0.0</code>, and <code>value=1.0</code>.</p></li>
+<li><p><code>intersection</code> binds the first intersection point to
+the first output variable and, if a second output variable is provided,
+binds the second intersection point to it.</p></li>
+</ul>
+<h2 id="compound-constructions">4. Compound Constructions</h2>
+<p>These built-in functions create single-constraint compound
+constructions directly (useful as building blocks since macros cannot
+call other user macros):</p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 17%" />
+<col style="width: 38%" />
+<col style="width: 9%" />
+<col style="width: 34%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Function</th>
+<th>Parameters (aliases)</th>
+<th>Returns</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>midpoint</code></td>
+<td><code>p1</code>, <code>p2</code></td>
+<td>1 point</td>
+<td>Hyperbolic midpoint of <code>p1</code> and <code>p2</code></td>
+</tr>
+<tr class="even">
+<td><code>perpendicular</code></td>
+<td><code>line</code> (<code>base</code>), <code>point</code>
+(<code>p1</code>, <code>p</code>)</td>
+<td>1 line</td>
+<td>Line perpendicular to <code>line</code> through
+<code>point</code></td>
+</tr>
+<tr class="odd">
+<td><code>perpendicular_bisector</code></td>
+<td><code>p1</code>, <code>p2</code></td>
+<td>1 line</td>
+<td>Perpendicular bisector of <code>p1</code> and <code>p2</code></td>
+</tr>
+<tr class="even">
+<td><code>angle_bisector</code></td>
+<td><code>p1</code>, <code>vertex</code> (<code>v</code>),
+<code>p2</code></td>
+<td>1 ray</td>
+<td>Ray bisecting angle <code>p1-vertex-p2</code></td>
+</tr>
+<tr class="odd">
+<td><code>equilateral_triangle</code></td>
+<td><code>p1</code>, <code>p2</code></td>
+<td>1 point</td>
+<td>Third vertex of equilateral triangle on <code>p1,p2</code></td>
+</tr>
+<tr class="even">
+<td><code>limiting_parallel</code></td>
+<td><code>line</code> (<code>base</code>), <code>point</code>
+(<code>p</code>)</td>
+<td>1 or 2 lines</td>
+<td>Limiting parallel(s) to <code>line</code> through
+<code>point</code></td>
+</tr>
+<tr class="odd">
+<td><code>common_perpendicular</code></td>
+<td><code>line1</code> (<code>l1</code>), <code>line2</code>
+(<code>l2</code>)</td>
+<td>1 line</td>
+<td>Common perpendicular of two ultraparallel lines</td>
+</tr>
+<tr class="even">
+<td><code>saccheri_summit</code></td>
+<td><code>p1</code> (<code>a</code>), <code>p2</code> (<code>b</code>),
+<code>height</code> (<code>h</code>)</td>
+<td>1 or 2 points</td>
+<td>Summit vertices <code>D</code>, <code>C</code> of Saccheri quad</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><p><code>limiting_parallel</code> produces up to two lines (one
+toward each ideal endpoint of <code>line</code>). Provide two variables
+(<code>$par1, $par2 = ...</code>) to capture both.</p></li>
+<li><p><code>saccheri_summit</code> computes summit vertices
+<code>D</code> (above <code>p1</code>) and <code>C</code> (above
+<code>p2</code>) with leg length <code>d(p1, height)</code> on the side
+of <code>height</code>. Provide two variables
+(<code>$D, $C = ...</code>) to capture both.</p></li>
+</ul>
+<h2 id="measurements-arithmetic">5. Measurements &amp; Arithmetic</h2>
+<table>
+<colgroup>
+<col style="width: 10%" />
+<col style="width: 31%" />
+<col style="width: 8%" />
+<col style="width: 48%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Function</th>
+<th>Parameters (aliases)</th>
+<th>Returns</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>distance</code></td>
+<td><code>p1</code>, <code>p2</code></td>
+<td>1 number</td>
+<td>Hyperbolic distance <code>d(p1, p2)</code></td>
+</tr>
+<tr class="even">
+<td><code>angle</code></td>
+<td><code>p1</code>, <code>vertex</code> (<code>v</code>),
+<code>p2</code></td>
+<td>1 number</td>
+<td>Conformal angle <code>p1-vertex-p2</code> in degrees</td>
+</tr>
+<tr class="odd">
+<td><code>sum</code></td>
+<td><code>$n1, $n2, ...</code> (positional)</td>
+<td>1 number</td>
+<td>Sum of two or more number objects</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><code>sum</code> takes two or more positional number arguments (for
+example <code>&gt; $total = sum($a1, $a2, $a3)</code>).</li>
+</ul>
+<h2 id="calling-other-macros">6. Calling Other Macros</h2>
+<p>Macros and tutorials can reference other loaded macros instead of
+duplicating their construction steps:</p>
+<table>
+<colgroup>
+<col style="width: 7%" />
+<col style="width: 39%" />
+<col style="width: 16%" />
+<col style="width: 36%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Function</th>
+<th>Parameters</th>
+<th>Returns</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>macro</code></td>
+<td><code>"Macro Name"</code>, <code>$arg1</code>, <code>$arg2</code>,
+…</td>
+<td>Macro’s output(s)</td>
+<td>Runs a loaded macro by name or ID</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><p>Declare required macros with
+<code>&gt; requires "Macro Name"</code> (multiple names may be
+comma-separated).</p></li>
+<li><p>Missing required macros show a warning when loading a script for
+editing, and an error if you attempt to run the macro or tutorial before
+loading them.</p></li>
+</ul>
+<p>Return to <a href="macros.html">Macros &amp; Scripts</a> or <a
+href="macro_language.html">Macro Language</a>.</p>
+</body>
+</html>

@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>宏与脚本</title>
+  <style>
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <link rel="stylesheet" href="css/doc_style.css" />
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">宏与脚本</h1>
+</header>
+<p><strong>宏</strong>是打包为单个工具的可重用双曲作图。您可以直接选择宏并点击画布上的输入对象，
+一次性完成多步尺规作图。</p>
+<p>宏和交互式教程共享相同的 Markdown 脚本格式
+(<code>.hyperbolic.md</code>)。</p>
+<h2 id="宏的工作原理">1. 宏的工作原理</h2>
+<p>从<strong>作图</strong>工具菜单运行宏时：</p>
+<ul>
+<li><p><strong>输入提示：</strong>
+工具会按顺序提示您选择每个声明的输入（点、直线、圆或数字）。</p></li>
+<li><p><strong>响应式作图：</strong>
+每一步都会向场景约束图添加真实对象和约束。移动输入对象会自动
+更新输出。</p></li>
+<li><p><strong>隐藏中间对象：</strong> 只有 <code>&gt; output ...</code>
+列出的变量（省略时为最后一步的变量）保持
+可见，辅助对象保留在图中但自动隐藏。</p></li>
+<li><p><strong>单步撤销：</strong> 运行宏记录为单个可撤销操作。</p></li>
+</ul>
+<h2 id="管理已启用宏">2. 管理已启用宏</h2>
+<p>从<strong>作图</strong>菜单打开<strong>管理宏与脚本</strong>：</p>
+<ul>
+<li><p><strong>启用或禁用宏：</strong>
+切换复选框以控制<strong>作图</strong>子菜单中显示的宏。</p></li>
+<li><p><strong>创建与编辑：</strong> 点击 <strong>+</strong>
+创建模板、选择宏进行编辑，或点击<strong>录制…</strong>。</p></li>
+<li><p><strong>加载、保存与分享：</strong>
+使用<strong>加载…</strong>、<strong>保存</strong>、<strong>另存为…</strong>和<strong>分享链接</strong>。</p></li>
+<li><p><strong>保存工具 / 保存并运行工具。</strong></p></li>
+</ul>
+<p>编辑内置宏不会覆盖原件，保存后会在<strong>已加载与自定义</strong>中创建副本。</p>
+<h2 id="作为宏运行-vs.-作为教程运行">3. 作为宏运行 vs. 作为教程运行</h2>
+<table>
+<colgroup>
+<col style="width: 18%" />
+<col style="width: 36%" />
+<col style="width: 45%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>方面</th>
+<th>作为宏运行</th>
+<th>作为教程运行</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>执行</td>
+<td>一次性执行所有步骤</td>
+<td>每次推进一个 <code>##</code> 章节</td>
+</tr>
+<tr class="even">
+<td>输入</td>
+<td>点击现有场景对象</td>
+<td>在画布上创建示例输入</td>
+</tr>
+<tr class="odd">
+<td>中间对象</td>
+<td>自动隐藏</td>
+<td>随步骤逐步显示</td>
+</tr>
+<tr class="even">
+<td>引导</td>
+<td>仅输入提示栏</td>
+<td>浮动卡片、高亮与“帮我完成”</td>
+</tr>
+<tr class="odd">
+<td>撤销</td>
+<td>单个事务</td>
+<td>每个交互操作单独记录</td>
+</tr>
+</tbody>
+</table>
+<h2 id="后续页面">4. 后续页面</h2>
+<ul>
+<li><p><a href="macro_language.html">宏语言</a> —
+脚本语法、输入、变量、<code>find_or_create</code> 和输出。</p></li>
+<li><p><a href="macro_functions.html">宏函数参考</a> — 全部 20
+个内置函数及参数列表。</p></li>
+</ul>
+</body>
+</html>

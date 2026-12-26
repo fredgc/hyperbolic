@@ -19,6 +19,70 @@ final List<AssetHolder> kBuiltInTutorials = [
       "zh": "1. 入门：使用双曲几何工具",
     },
   ),
+  AssetHolder(
+    "assets/tutorials/02_distance_and_boundary.md",
+    title: "2. Distance & The Edge of the Universe",
+  ),
+  AssetHolder(
+    "assets/tutorials/03_mobius_and_zoom.md",
+    title: "3. Möbius Translations vs. Pan & Zoom",
+  ),
+  AssetHolder(
+    "assets/tutorials/04_midpoint.md",
+    title: "4. Perpendicular Bisector and Midpoint",
+  ),
+  AssetHolder(
+    "assets/tutorials/05_point_on_line_and_hide.md",
+    title: "5. Point on Line & Hiding Intermediate Objects",
+  ),
+  AssetHolder(
+    "assets/tutorials/06_angle_bisector.md",
+    title: "6. Angle Bisector",
+  ),
+  AssetHolder(
+    "assets/tutorials/07_perpendicular_on_line.md",
+    title: "7. Perpendicular Through a Point on a Line",
+  ),
+  AssetHolder(
+    "assets/tutorials/08_drop_perpendicular.md",
+    title: "8. Drop Perpendicular from External Point",
+  ),
+  AssetHolder(
+    "assets/tutorials/09_equilateral_triangle.md",
+    title: "9. Equilateral Triangle",
+  ),
+  AssetHolder(
+    "assets/tutorials/10_compass_transfer.md",
+    title: "10. Copy Segment (Compass Transfer)",
+  ),
+  AssetHolder(
+    "assets/tutorials/11_circumcircle_incircle.md",
+    title: "11. Circumcircle & Incircle",
+  ),
+  AssetHolder(
+    "assets/tutorials/12_limiting_parallel.md",
+    title: "12. Limiting Parallels (Euclid's Fifth Postulate)",
+  ),
+  AssetHolder(
+    "assets/tutorials/13_ultraparallel_perpendicular.md",
+    title: "13. Common Perpendicular of Ultraparallels",
+  ),
+  AssetHolder(
+    "assets/tutorials/14_saccheri_quadrilateral.md",
+    title: "14. Saccheri Quadrilateral",
+  ),
+  AssetHolder(
+    "assets/tutorials/15_lambert_quadrilateral.md",
+    title: "15. Lambert Quadrilateral",
+  ),
+  AssetHolder(
+    "assets/tutorials/16_triangle_angle_sum.md",
+    title: "16. Hyperbolic Triangle Angle Sum",
+  ),
+  AssetHolder(
+    "assets/tutorials/17_triangles_dont_tile.md",
+    title: "17. Triangles Don't Tile",
+  ),
 ];
 
 final List<AssetHolder> kDevTutorials = [

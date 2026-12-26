@@ -1,6 +1,8 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:extension_google_sign_in_as_googleapis_auth/extension_google_sign_in_as_googleapis_auth.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:google_sign_in/google_sign_in.dart';
@@ -24,15 +26,69 @@ class MyDriveAccess {
   GoogleSignInAccount? user;
   Map<String, String>? cachedUserInfo;
   DriveApi? driveApi;
+  String? lastAuthError;
+  Set<String>? grantedScopes;
 
-  static final String mimeType = 'application/hyperbolic';
+  static const String webClientId =
+      '1098767857767-r9arrbbj58rdgm0aubck8brhcs5acdae.apps.googleusercontent.com';
 
-  static final scopes = [DriveApi.driveScope];
+  static const String sceneMimeType = 'application/hyperbolic';
+  static const String scriptMimeType = 'application/hyperbolic-script';
+  static const String sceneExtension = '.hyperbolic';
+  static const String scriptExtension = '.hyperbolic.md';
+  static String get mimeType => sceneMimeType;
+
+  static const List<String> allMimeTypes = [sceneMimeType, scriptMimeType];
+
+  static bool isScriptMimeType(String? mime) => mime == scriptMimeType;
+
+  static bool isScriptFilename(String? name) {
+    if (name == null) return false;
+    final lower = name.trim().toLowerCase();
+    return lower.endsWith(scriptExtension) || lower.endsWith('.md');
+  }
+
+  static String ensureSceneFilename(String title) {
+    final trimmed = title.trim();
+    if (trimmed.isEmpty) return 'hyperbolic_drawing$sceneExtension';
+    final lower = trimmed.toLowerCase();
+    if (lower.endsWith(sceneExtension) || lower.endsWith('.json')) {
+      return trimmed;
+    }
+    return '$trimmed$sceneExtension';
+  }
+
+  static String ensureScriptFilename(String title) {
+    final trimmed = title.trim();
+    if (trimmed.isEmpty) return 'custom_macro$scriptExtension';
+    final lower = trimmed.toLowerCase();
+    if (lower.endsWith(scriptExtension)) return trimmed;
+    if (lower.endsWith('.md')) {
+      return '${trimmed.substring(0, trimmed.length - 3)}$scriptExtension';
+    }
+    return '$trimmed$scriptExtension';
+  }
+
+  static const String driveFileScope = DriveApi.driveFileScope;
+  static const String driveInstallScope =
+      'https://www.googleapis.com/auth/drive.install';
+
+  static final scopes = [driveFileScope, driveInstallScope];
+
+  bool get hasDriveFileScope =>
+      grantedScopes == null || grantedScopes!.contains(driveFileScope);
+
+  bool get hasDriveInstallScope =>
+      grantedScopes == null || grantedScopes!.contains(driveInstallScope);
+
+  bool get isMissingDriveInstallScope =>
+      grantedScopes != null && !grantedScopes!.contains(driveInstallScope);
+
   final GoogleSignIn _googleSignIn = GoogleSignIn.instance;
   bool isTesting = false;
 
   final String fields =
-      'id, name, description, kind, mimeType, owners, permissions, size, version, modifiedTime';
+      'id, name, description, kind, mimeType, owners, permissions, size, version, modifiedTime, driveId';
 
   static final String wasAuthorizedString = 'was_authorized';
   static final String rememberMeString = 'remember_me';
@@ -64,7 +120,7 @@ class MyDriveAccess {
       status = DriveAccessStatus.loggedOut;
       return;
     }
-    await _googleSignIn.initialize();
+    await _googleSignIn.initialize(serverClientId: kIsWeb ? null : webClientId);
     _googleSignIn.authenticationEvents
         .listen(_handleAuthenticationEvent)
         .onError(_handleAuthenticationError);
@@ -92,6 +148,7 @@ class MyDriveAccess {
   ) async {
     switch (event) {
       case GoogleSignInAuthenticationEventSignIn():
+        lastAuthError = null;
         user = event.user;
         Log.drive.log('PURPLE: authentication event sets user = $user');
         if (user == null) {
@@ -113,20 +170,38 @@ class MyDriveAccess {
           final auth.AuthClient client = authorization.authClient(
             scopes: scopes,
           );
-          await TokenStorage.saveCredentials(client.credentials);
+          final Set<String>? tokenScopes = await fetchGrantedScopes(
+            client.credentials.accessToken.data,
+          );
+          if (tokenScopes != null) {
+            grantedScopes = tokenScopes;
+            if (!tokenScopes.contains(driveFileScope)) {
+              await TokenStorage.clearCredentials();
+              driveApi = null;
+              status = DriveAccessStatus.loggedIn;
+              return;
+            }
+          }
+          await TokenStorage.saveCredentials(
+            client.credentials,
+            grantedScopes: grantedScopes,
+          );
           driveApi = DriveApi(client);
           status = DriveAccessStatus.authorized;
           return;
         }
 
         await TokenStorage.clearCredentials();
+        grantedScopes = null;
         driveApi = null;
         status = DriveAccessStatus.loggedIn;
         break;
 
       case GoogleSignInAuthenticationEventSignOut():
+        lastAuthError = null;
         user = null;
         cachedUserInfo = null;
+        grantedScopes = null;
         driveApi = null;
         await TokenStorage.clearTokens();
         status = DriveAccessStatus.loggedOut;
@@ -136,9 +211,21 @@ class MyDriveAccess {
 
   Future<void> _handleAuthenticationError(Object e) async {
     Log.drive.log('RED: AUTHENTICATION ERROR: $e');
+    lastAuthError = _formatAuthError(e);
     user = null;
     driveApi = null;
     status = DriveAccessStatus.loggedOut;
+  }
+
+  String _formatAuthError(Object error) {
+    if (error is GoogleSignInException) {
+      final desc = error.description;
+      if (desc != null && desc.isNotEmpty) {
+        return 'Sign-in failed (${error.code.name}): $desc';
+      }
+      return 'Sign-in failed (${error.code.name})';
+    }
+    return 'Sign-in failed: $error';
   }
 
   Future<DriveApi?> getCachedDriveApi() async {
@@ -161,6 +248,30 @@ class MyDriveAccess {
 
     final refreshToken = savedTokens['refresh_token'];
     final idToken = savedTokens['id_token'];
+    final savedScopesRaw = savedTokens['granted_scopes'];
+    if (savedScopesRaw != null && savedScopesRaw.isNotEmpty) {
+      grantedScopes = savedScopesRaw
+          .split(RegExp(r'\s+'))
+          .where((s) => s.isNotEmpty)
+          .toSet();
+      if (!grantedScopes!.contains(driveFileScope)) {
+        Log.drive.log(
+          'PURPLE: Cached token missing drive.file scope; clearing.',
+        );
+        await TokenStorage.clearCredentials();
+        return null;
+      }
+    } else if (!isTesting) {
+      final fetched = await fetchGrantedScopes(accessToken);
+      if (fetched != null) {
+        grantedScopes = fetched;
+        if (!fetched.contains(driveFileScope)) {
+          await TokenStorage.clearCredentials();
+          return null;
+        }
+        await TokenStorage.saveGrantedScopes(fetched);
+      }
+    }
     final credentials = auth.AccessCredentials(
       auth.AccessToken('Bearer', accessToken, expiry),
       refreshToken,
@@ -218,22 +329,68 @@ class MyDriveAccess {
     Log.drive.log(
       'PURPLE: $this handle signin. This should happen after the button was clicked.',
     );
+    lastAuthError = null;
+    notify();
     try {
       await _googleSignIn.authenticate();
       Log.drive.log('PURPLE: $this handle signin was successful.');
     } catch (error) {
       Log.drive.log('PURPLE: $this handle signin failed: $error.');
+      lastAuthError = _formatAuthError(error);
+      notify();
     }
   }
 
   Future<void> logout() async {
     Log.drive.log('PURPLE: $this log out.');
+    lastAuthError = null;
     user = null;
     cachedUserInfo = null;
+    grantedScopes = null;
     driveApi = null;
     await TokenStorage.clearTokens();
     status = DriveAccessStatus.loggedOut;
     return _googleSignIn.disconnect();
+  }
+
+  /// Queries Google's OAuth2 `tokeninfo` endpoint to determine which scopes
+  /// were actually granted on [accessToken] (handling granular consent).
+  Future<Set<String>?> fetchGrantedScopes(
+    String accessToken, {
+    http.Client? client,
+  }) async {
+    if (isTesting && client == null) return null;
+    final httpClient = client ?? http.Client();
+    try {
+      final uri = Uri.https('www.googleapis.com', '/oauth2/v3/tokeninfo', {
+        'access_token': accessToken,
+      });
+      final response = await httpClient.get(uri);
+      if (response.statusCode != 200) {
+        Log.drive.log(
+          'PURPLE: tokeninfo returned ${response.statusCode}; skipping scope check.',
+        );
+        return null;
+      }
+      final dynamic decoded = jsonDecode(response.body);
+      if (decoded is Map<String, dynamic>) {
+        final scopeStr = decoded['scope'];
+        if (scopeStr is String) {
+          final parsed = scopeStr
+              .split(RegExp(r'\s+'))
+              .where((s) => s.isNotEmpty)
+              .toSet();
+          Log.drive.log('PURPLE: tokeninfo granted scopes: $parsed');
+          return parsed;
+        }
+      }
+      return null;
+    } catch (e) {
+      Log.drive.log('PURPLE: Error checking tokeninfo scopes: $e');
+      return null;
+    } finally {
+      if (client == null) httpClient.close();
+    }
   }
 
   Future<bool> checkAuthorization() async {
@@ -250,7 +407,22 @@ class MyDriveAccess {
           .authorizationForScopes(scopes);
       if (authorization != null) {
         final auth.AuthClient client = authorization.authClient(scopes: scopes);
-        await TokenStorage.saveCredentials(client.credentials);
+        final Set<String>? tokenScopes = await fetchGrantedScopes(
+          client.credentials.accessToken.data,
+        );
+        if (tokenScopes != null) {
+          grantedScopes = tokenScopes;
+          if (!tokenScopes.contains(driveFileScope)) {
+            await TokenStorage.clearCredentials();
+            driveApi = null;
+            setAuthorized(false);
+            return false;
+          }
+        }
+        await TokenStorage.saveCredentials(
+          client.credentials,
+          grantedScopes: grantedScopes,
+        );
         driveApi = DriveApi(client);
         setAuthorized(true);
         return true;
@@ -297,8 +469,10 @@ class MyDriveAccess {
 
   Future<bool> requestScopes() async {
     Log.drive.log('Request scopes.');
+    lastAuthError = null;
     if (user == null) {
       Log.drive.log('User is null. Cannot request scopes.');
+      lastAuthError = 'Not signed in. Cannot request Google Drive permissions.';
       setAuthorized(false);
       return false;
     }
@@ -307,15 +481,53 @@ class MyDriveAccess {
           .authorizationClient
           .authorizeScopes(scopes);
       final auth.AuthClient client = authorization.authClient(scopes: scopes);
-      await TokenStorage.saveCredentials(client.credentials);
+      final Set<String>? tokenScopes = await fetchGrantedScopes(
+        client.credentials.accessToken.data,
+      );
+      if (tokenScopes != null) {
+        grantedScopes = tokenScopes;
+        if (!tokenScopes.contains(driveFileScope)) {
+          Log.drive.log('RED: User did not grant drive.file scope.');
+          lastAuthError =
+              'Google Drive file access was not granted. Please click '
+              '"REQUEST PERMISSIONS" and check the box for '
+              '"See, edit, create, and delete only the specific Google Drive '
+              'files you use with this app" so Hyperbolic Drawing Tool can '
+              'open and save your drawings and scripts.';
+          await TokenStorage.clearCredentials();
+          driveApi = null;
+          setAuthorized(false);
+          return false;
+        }
+      }
+      await TokenStorage.saveCredentials(
+        client.credentials,
+        grantedScopes: grantedScopes,
+      );
       driveApi = DriveApi(client);
       setAuthorized(true);
+      notify();
       return true;
     } catch (e) {
       Log.drive.log('Error requesting scopes: $e');
+      lastAuthError = _formatAuthError(e);
       setAuthorized(false);
       return false;
     }
+  }
+
+  /// Prompts the user to grant the missing `drive.install` ("Open with")
+  /// permission. If the current session was restored from cached tokens
+  /// without an active [GoogleSignInAccount], clears credentials so the
+  /// sign-in/authorization screen is shown.
+  Future<bool> requestDriveInstallScope() async {
+    if (user != null) {
+      return requestScopes();
+    }
+    driveApi = null;
+    await TokenStorage.clearCredentials();
+    setAuthorized(false);
+    return false;
   }
 
   bool isAuthError(Object err) {
@@ -343,7 +555,13 @@ class MyDriveAccess {
     Log.drive.log('PURPLE: $this getFileById $id');
     if (!await getAuthorization(context)) return null;
     try {
-      File file = await driveApi!.files.get(id, $fields: fields) as File;
+      File file =
+          await driveApi!.files.get(
+                id,
+                $fields: fields,
+                supportsAllDrives: true,
+              )
+              as File;
       logFile('getFileby id $id', file);
       return file;
     } catch (err) {
@@ -354,7 +572,12 @@ class MyDriveAccess {
         if (await getAuthorization(context)) {
           try {
             File retryFile =
-                await driveApi!.files.get(id, $fields: fields) as File;
+                await driveApi!.files.get(
+                      id,
+                      $fields: fields,
+                      supportsAllDrives: true,
+                    )
+                    as File;
             logFile('getFileby id $id after reauth', retryFile);
             return retryFile;
           } catch (retryErr) {
@@ -371,16 +594,21 @@ class MyDriveAccess {
     BuildContext? context,
     String title,
     String description,
-    Media media,
-  ) async {
+    Media media, {
+    String? mimeType,
+  }) async {
     Log.drive.log('PURPLE: $this Creating new file');
     if (!await getAuthorization(context)) return null;
     try {
       File file = File();
       file.name = title;
       file.description = description;
-      file.mimeType = mimeType;
-      file = await driveApi!.files.create(file, uploadMedia: media);
+      file.mimeType = mimeType ?? sceneMimeType;
+      file = await driveApi!.files.create(
+        file,
+        uploadMedia: media,
+        supportsAllDrives: true,
+      );
       Log.drive.log('PURPLE: $this Finished create file. result = $file.');
       logFile('create', file);
       return file;
@@ -396,8 +624,9 @@ class MyDriveAccess {
     File file,
     String title,
     String description,
-    Media media,
-  ) async {
+    Media media, {
+    String? mimeType,
+  }) async {
     Log.drive.log('PURPLE: $this Updating file w/id = ${file.id}');
     if (!await getAuthorization(context)) {
       Log.drive.log('RED: $this not authorized!');
@@ -411,11 +640,12 @@ class MyDriveAccess {
       File request = File();
       request.name = title;
       request.description = description;
-      request.mimeType = mimeType;
+      request.mimeType = mimeType ?? file.mimeType ?? sceneMimeType;
       file = await driveApi!.files.update(
         request,
         file.id!,
         uploadMedia: media,
+        supportsAllDrives: true,
       );
       Log.drive.log('PURPLE: $this Finished update file. result = $file.');
       logFile('update request', request);
@@ -440,6 +670,7 @@ class MyDriveAccess {
           await driveApi!.files.get(
                 file.id!,
                 downloadOptions: DownloadOptions.fullMedia,
+                supportsAllDrives: true,
               )
               as Media;
       Log.drive.log('PURPLE: $this Finished update file. result = $media.');
@@ -455,6 +686,7 @@ class MyDriveAccess {
                 await driveApi!.files.get(
                       file.id!,
                       downloadOptions: DownloadOptions.fullMedia,
+                      supportsAllDrives: true,
                     )
                     as Media;
             return retryMedia;
@@ -468,7 +700,18 @@ class MyDriveAccess {
     }
   }
 
-  Stream<List<File>> listFiles({String specialQuery = ''}) async* {
+  static String buildMimeTypeClause(List<String> mimeTypes) {
+    final effective = mimeTypes.isEmpty ? allMimeTypes : mimeTypes;
+    if (effective.length == 1) {
+      return "mimeType = '${effective.first}'";
+    }
+    return '(${effective.map((m) => "mimeType = '$m'").join(' or ')})';
+  }
+
+  Stream<List<File>> listFiles({
+    String specialQuery = '',
+    List<String>? mimeTypes,
+  }) async* {
     Log.drive.log('PURPLE: $this listFiles. driveApi = $driveApi');
     if (driveApi == null) throw Exception('You aint Logged in.');
 
@@ -479,13 +722,14 @@ class MyDriveAccess {
               ? ' $trimmedSpecial'
               : ' and $trimmedSpecial')
         : '';
+    final String mimeClause = buildMimeTypeClause(mimeTypes ?? allMimeTypes);
 
     queries.add(
-      "trashed = false and mimeType = '$mimeType' and 'me' in owners$specialSuffix",
+      "trashed = false and $mimeClause and 'me' in owners$specialSuffix",
     );
 
     queries.add(
-      "trashed = false and mimeType = '$mimeType' and sharedWithMe = true$specialSuffix",
+      "trashed = false and $mimeClause and sharedWithMe = true$specialSuffix",
     );
 
     final Set<String> seenIds = {};
@@ -712,83 +956,144 @@ class DriveAuthorizeWidgetState extends State<DriveAuthorizeWidget> {
     }
   }
 
+  Widget? _buildErrorBanner(BuildContext context) {
+    final error = widget.access.lastAuthError;
+    if (error == null || error.isEmpty) return null;
+    final colorScheme = Theme.of(context).colorScheme;
+    return Container(
+      key: const ValueKey('drive-auth-error'),
+      width: double.infinity,
+      padding: const EdgeInsets.all(12.0),
+      decoration: BoxDecoration(
+        color: colorScheme.errorContainer,
+        borderRadius: BorderRadius.circular(8.0),
+      ),
+      child: SelectableText(
+        error,
+        style: TextStyle(color: colorScheme.onErrorContainer, fontSize: 13),
+        textAlign: TextAlign.center,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final GoogleSignInAccount? user = widget.access.user;
     final bool isLoggedIn = user != null;
     final Widget? avatar = widget.access.getAvatar(user);
+    final Widget? errorBanner = _buildErrorBanner(context);
     if (isLoggedIn) {
-      return Padding(
-        padding: const EdgeInsets.all(24.0),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: <Widget>[
-            ?avatar,
-            const SizedBox(height: 12),
-            const Text(
-              'Signed in successfully.',
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
-            ),
-            const SizedBox(height: 16),
-            if (_authorized) ...<Widget>[
-              ElevatedButton(
-                onPressed: () => Navigator.of(context).pop(true),
-                child: const Text('OK'),
-              ),
+      return SingleChildScrollView(
+        child: Padding(
+          padding: const EdgeInsets.all(24.0),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: <Widget>[
+              ?avatar,
               const SizedBox(height: 12),
-            ],
-            if (!_authorized) ...<Widget>[
               const Text(
-                'Additional permissions needed to access Google Drive files.',
-                textAlign: TextAlign.center,
+                'Signed in successfully.',
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
               ),
-              const SizedBox(height: 12),
-              ElevatedButton(
-                onPressed: _handleAuthorizeScopes,
-                child: const Text('REQUEST PERMISSIONS'),
+              const SizedBox(height: 16),
+              if (errorBanner != null) ...<Widget>[
+                errorBanner,
+                const SizedBox(height: 12),
+              ],
+              if (_authorized) ...<Widget>[
+                ElevatedButton(
+                  onPressed: () => Navigator.of(context).pop(true),
+                  child: const Text('OK'),
+                ),
+                const SizedBox(height: 12),
+              ],
+              if (!_authorized) ...<Widget>[
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 440),
+                  child: const Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Text(
+                        'Google Drive permissions needed:',
+                        style: TextStyle(fontWeight: FontWeight.w600),
+                      ),
+                      SizedBox(height: 8),
+                      Text(
+                        '• File access (required to open and save drawings and '
+                        'scripts): On the next screen, check "See, edit, '
+                        'create, and delete only the specific Google Drive '
+                        'files you use with this app." Hyperbolic Drawing Tool '
+                        'can only access files you create or open with it—not '
+                        'your other Drive files.',
+                      ),
+                      SizedBox(height: 6),
+                      Text(
+                        '• Open from Google Drive (optional): '
+                        'Check "Connect itself to your Google Drive" to open '
+                        '.hyperbolic drawings and .hyperbolic.md scripts '
+                        'directly via Google Drive\'s "Open with" menu.',
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 16),
+                ElevatedButton(
+                  key: const ValueKey('drive-request-permissions-btn'),
+                  onPressed: _handleAuthorizeScopes,
+                  child: const Text('REQUEST PERMISSIONS'),
+                ),
+                const SizedBox(height: 12),
+              ],
+              OutlinedButton(
+                onPressed: widget.access.logout,
+                child: const Text('SIGN OUT'),
               ),
-              const SizedBox(height: 12),
             ],
-            OutlinedButton(
-              onPressed: widget.access.logout,
-              child: const Text('SIGN OUT'),
-            ),
-          ],
+          ),
         ),
       );
     } else {
       final String? cachedEmail = widget.access.cachedUserInfo?['email'];
-      return Padding(
-        padding: const EdgeInsets.all(24.0),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: <Widget>[
-            Text(
-              cachedEmail != null
-                  ? 'Session expired for $cachedEmail.\nPlease sign in again.'
-                  : 'You are not currently signed in.',
-              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 16),
-            CheckboxListTile(
-              title: const Text('Remember me on this device'),
-              value: _rememberMe,
-              onChanged: (bool? value) {
-                if (value != null) {
-                  setState(() {
-                    _rememberMe = value;
-                  });
-                  widget.access.setRememberMe(value);
-                }
-              },
-              controlAffinity: ListTileControlAffinity.leading,
-            ),
-            const SizedBox(height: 16),
-            buildSignInButton(onPressed: widget.access.handleSignIn),
-          ],
+      return SingleChildScrollView(
+        child: Padding(
+          padding: const EdgeInsets.all(24.0),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: <Widget>[
+              Text(
+                cachedEmail != null
+                    ? 'Session expired for $cachedEmail.\nPlease sign in again.'
+                    : 'You are not currently signed in.',
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w500,
+                ),
+                textAlign: TextAlign.center,
+              ),
+              if (errorBanner != null) ...<Widget>[
+                const SizedBox(height: 12),
+                errorBanner,
+              ],
+              const SizedBox(height: 16),
+              CheckboxListTile(
+                title: const Text('Remember me on this device'),
+                value: _rememberMe,
+                onChanged: (bool? value) {
+                  if (value != null) {
+                    setState(() {
+                      _rememberMe = value;
+                    });
+                    widget.access.setRememberMe(value);
+                  }
+                },
+                controlAffinity: ListTileControlAffinity.leading,
+              ),
+              const SizedBox(height: 16),
+              buildSignInButton(onPressed: widget.access.handleSignIn),
+            ],
+          ),
         ),
       );
     }
@@ -799,8 +1104,9 @@ class TokenStorage {
   static const _storage = FlutterSecureStorage();
 
   static Future<void> saveCredentials(
-    auth.AccessCredentials credentials,
-  ) async {
+    auth.AccessCredentials credentials, {
+    Set<String>? grantedScopes,
+  }) async {
     try {
       await _storage.write(
         key: 'access_token',
@@ -823,9 +1129,20 @@ class TokenStorage {
         key: 'expiry_date',
         value: credentials.accessToken.expiry.toUtc().toIso8601String(),
       );
+      if (grantedScopes != null) {
+        await saveGrantedScopes(grantedScopes);
+      }
       Log.drive.log('PURPLE: save tokens.');
     } catch (e) {
       Log.drive.log('RED: Error saving tokens: $e');
+    }
+  }
+
+  static Future<void> saveGrantedScopes(Set<String> scopes) async {
+    try {
+      await _storage.write(key: 'granted_scopes', value: scopes.join(' '));
+    } catch (e) {
+      Log.drive.log('RED: Error saving granted scopes: $e');
     }
   }
 
@@ -878,6 +1195,7 @@ class TokenStorage {
       final refreshToken = await _storage.read(key: 'refresh_token');
       final idToken = await _storage.read(key: 'id_token');
       final expiryDateString = await _storage.read(key: 'expiry_date');
+      final grantedScopes = await _storage.read(key: 'granted_scopes');
 
       if (accessToken != null && expiryDateString != null) {
         Log.drive.log('PURPLE: loaded tokens.');
@@ -886,6 +1204,7 @@ class TokenStorage {
           'refresh_token': ?refreshToken,
           'id_token': ?idToken,
           'expiry_date': expiryDateString,
+          'granted_scopes': ?grantedScopes,
         };
       }
     } catch (e) {
@@ -900,6 +1219,7 @@ class TokenStorage {
       await _storage.delete(key: 'refresh_token');
       await _storage.delete(key: 'id_token');
       await _storage.delete(key: 'expiry_date');
+      await _storage.delete(key: 'granted_scopes');
       Log.drive.log('PURPLE: cleared credentials.');
     } catch (e) {
       Log.drive.log('RED: Error clearing credentials: $e');

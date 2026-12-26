@@ -22,6 +22,8 @@ Kitas programas rasite [www.gchouse.org][gchouse].
 Vartotojo nustatymai saugomi tik jūsųįrenginyje (`SharedPreferences` /
 `localStorage`). Jokie asmens duomenys nerenkami.
 
-[gchouse]: https://www.gchouse.org [github]:
-https://github.com/fredgc/hyperbolic [issues]:
-https://github.com/fredgc/hyperbolic/issues
+[gchouse]: https://www.gchouse.org
+
+[github]: https://github.com/fredgc/hyperbolic
+
+[issues]: https://github.com/fredgc/hyperbolic/issues

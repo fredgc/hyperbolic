@@ -111,8 +111,14 @@ Future<String> loadLocalizedHtmlAsset(
 class LanguageMenuButton extends StatelessWidget {
   final Key? buttonKey;
   final VoidCallback? onLocaleChanged;
+  final Widget? child;
 
-  const LanguageMenuButton({super.key, this.buttonKey, this.onLocaleChanged});
+  const LanguageMenuButton({
+    super.key,
+    this.buttonKey,
+    this.onLocaleChanged,
+    this.child,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -121,7 +127,7 @@ class LanguageMenuButton extends StatelessWidget {
       builder: (context, currentLocale, _) {
         return PopupMenuButton<Locale>(
           key: buttonKey ?? const ValueKey('language-switcher-btn'),
-          icon: const Icon(Icons.language_rounded),
+          icon: child == null ? const Icon(Icons.language_rounded) : null,
           tooltip: context.l10n.switchLanguageTooltip,
           initialValue: currentLocale ?? LocaleController.autoLocale,
           onSelected: (loc) {
@@ -142,6 +148,7 @@ class LanguageMenuButton extends StatelessWidget {
               ),
             ),
           ],
+          child: child,
         );
       },
     );

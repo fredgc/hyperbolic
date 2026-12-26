@@ -5,8 +5,8 @@
     "display": "standalone",
     "background_color": "#d4c2fc",
     "theme_color": "#3b185f",
-    "description": "Hyperbolic Geometry Drawing Tool",
-    "orientation": "portrait-primary",
+    "description": "Interactive hyperbolic geometry drawing tool in the Poincaré disk with Möbius translations, interactive tutorials, and macros.",
+    "orientation": "any",
     "prefer_related_applications": false,
     "icons": [
         {

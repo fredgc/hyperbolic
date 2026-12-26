@@ -17,6 +17,8 @@ title: 关于 Hyperbolic (v{{ VERSION }})
 
 用户偏好设置仅在本地设备存储（`SharedPreferences` / `localStorage`）。不收集任何个人身份信息。
 
-[gchouse]: https://www.gchouse.org [github]:
-https://github.com/fredgc/hyperbolic [issues]:
-https://github.com/fredgc/hyperbolic/issues
+[gchouse]: https://www.gchouse.org
+
+[github]: https://github.com/fredgc/hyperbolic
+
+[issues]: https://github.com/fredgc/hyperbolic/issues

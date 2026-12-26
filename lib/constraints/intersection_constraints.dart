@@ -5,6 +5,7 @@ import 'constraint.dart';
 /// Intersection of two geometric objects (Line-Line, Line-Circle, Circle-Circle).
 class IntersectionConstraint extends Constraint {
   final int index;
+  bool _hiddenBecauseUndefined = false;
 
   IntersectionConstraint({
     required super.id,
@@ -21,29 +22,54 @@ class IntersectionConstraint extends Constraint {
   String get obj2Id => inputIds[1];
   String get pointId => outputIds[0];
 
+  bool _onLineStyle(LineObject lineObj, HyperbolicPoint pt) {
+    if (lineObj.lineStyle == LineStyle.fullLine ||
+        lineObj.p1 == null ||
+        lineObj.p2 == null) {
+      return true;
+    }
+    final p1 = lineObj.p1!;
+    final p2 = lineObj.p2!;
+    final d12 = p1.hyperbolicDistance(p2);
+    final d1p = p1.hyperbolicDistance(pt);
+    final dp2 = pt.hyperbolicDistance(p2);
+    if (lineObj.lineStyle == LineStyle.segment) {
+      return (d1p + dp2 - d12).abs() <= 1e-3;
+    }
+    // LineStyle.ray: pt must lie on the ray starting at p1 through p2
+    // (either between p1 and p2, or past p2 so p2 lies between p1 and pt).
+    return (d1p + dp2 - d12).abs() <= 1e-3 || (d12 + dp2 - d1p).abs() <= 1e-3;
+  }
+
   List<HyperbolicPoint> computeIntersections(ConstraintLookup lookup) {
     final obj1 = lookup.getObject(obj1Id);
     final obj2 = lookup.getObject(obj2Id);
     if (obj1 == null || obj2 == null) return const [];
 
+    List<HyperbolicPoint> raw = const [];
     if (obj1 is LineObject && obj2 is LineObject) {
       if (obj1.line != null && obj2.line != null) {
-        return intersectLineLine(obj1.line!, obj2.line!);
+        raw = intersectLineLine(obj1.line!, obj2.line!);
       }
     } else if (obj1 is LineObject && obj2 is CircleObject) {
       if (obj1.line != null && obj2.circle != null) {
-        return intersectLineCircle(obj1.line!, obj2.circle!);
+        raw = intersectLineCircle(obj1.line!, obj2.circle!);
       }
     } else if (obj1 is CircleObject && obj2 is LineObject) {
       if (obj2.line != null && obj1.circle != null) {
-        return intersectLineCircle(obj2.line!, obj1.circle!);
+        raw = intersectLineCircle(obj2.line!, obj1.circle!);
       }
     } else if (obj1 is CircleObject && obj2 is CircleObject) {
       if (obj1.circle != null && obj2.circle != null) {
-        return intersectCircleCircle(obj1.circle!, obj2.circle!);
+        raw = intersectCircleCircle(obj1.circle!, obj2.circle!);
       }
     }
-    return const [];
+    if (raw.isEmpty) return const [];
+    return raw.where((pt) {
+      if (obj1 is LineObject && !_onLineStyle(obj1, pt)) return false;
+      if (obj2 is LineObject && !_onLineStyle(obj2, pt)) return false;
+      return true;
+    }).toList();
   }
 
   @override
@@ -52,17 +78,19 @@ class IntersectionConstraint extends Constraint {
     if (ptObj == null) return;
 
     final intersections = computeIntersections(lookup);
-    if (intersections.isEmpty) {
-      ptObj.visible = false;
+    if (index < 0 || index >= intersections.length) {
+      if (ptObj.visible) {
+        ptObj.visible = false;
+        _hiddenBecauseUndefined = true;
+      }
       return;
     }
 
-    ptObj.visible = true;
-    if (index >= 0 && index < intersections.length) {
-      ptObj.point = intersections[index];
-    } else {
-      ptObj.point = intersections.first;
+    if (_hiddenBecauseUndefined) {
+      ptObj.visible = true;
+      _hiddenBecauseUndefined = false;
     }
+    ptObj.point = intersections[index];
   }
 
   @override

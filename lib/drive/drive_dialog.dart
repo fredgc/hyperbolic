@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:googleapis/drive/v3.dart';
 
+import '../file_holder.dart';
 import '../file_manager.dart';
 import '../l10n/l10n_extension.dart';
 import '../printer.dart';
@@ -12,8 +13,14 @@ import 'drive_service.dart';
 
 class DriveTab extends OneTab {
   final FileManager manager;
-  DriveTab(bool load, this.manager, RecentFiles recent, {super.key})
-    : super('Google Drive', load, recent);
+  final List<String>? mimeTypes;
+  DriveTab(
+    bool load,
+    this.manager,
+    RecentFiles recent, {
+    this.mimeTypes,
+    super.key,
+  }) : super('Google Drive', load, recent);
   @override
   State<OneTab> createState() => DriveState();
 
@@ -92,9 +99,15 @@ class DriveState extends State<DriveTab> {
     setState(() {
       files.clear();
     });
+    final List<String> effectiveMimeTypes =
+        widget.mimeTypes ??
+        (widget.load
+            ? MyDriveAccess.allMimeTypes
+            : const [MyDriveAccess.sceneMimeType]);
     try {
       await for (List<File> result in access.listFiles(
         specialQuery: driveQuery,
+        mimeTypes: effectiveMimeTypes,
       )) {
         Log.drive.log('Processing list $result');
         if (!_active || _fetchId != currentFetchId) break;
@@ -142,6 +155,8 @@ class DriveState extends State<DriveTab> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           ?avatar,
+          if (access.isMissingDriveInstallScope)
+            _buildDriveInstallBanner(context),
           Padding(
             padding: const EdgeInsets.symmetric(
               horizontal: 16.0,
@@ -205,7 +220,16 @@ class DriveState extends State<DriveTab> {
                   ),
                   onPressed: () {
                     Log.drive.log('CYAN: drive file make new.');
-                    DriveHolder holder = DriveHolder.create();
+                    final isScript =
+                        widget.mimeTypes != null &&
+                        widget.mimeTypes!.length == 1 &&
+                        widget.mimeTypes!.first == MyDriveAccess.scriptMimeType;
+                    DriveHolder holder = isScript
+                        ? DriveHolder.create(
+                            kind: FileKind.tutorial,
+                            mimeType: MyDriveAccess.scriptMimeType,
+                          )
+                        : DriveHolder.create();
                     Navigator.of(context).pop(holder);
                     Log.drive.log('CYAN: After pop - new file.');
                   },
@@ -220,6 +244,55 @@ class DriveState extends State<DriveTab> {
               ),
             ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildDriveInstallBanner(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 4.0),
+      child: Container(
+        key: const ValueKey('drive-install-banner'),
+        padding: const EdgeInsets.all(12.0),
+        decoration: BoxDecoration(
+          color: colorScheme.secondaryContainer,
+          borderRadius: BorderRadius.circular(8.0),
+        ),
+        child: Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 12.0,
+          runSpacing: 8.0,
+          children: [
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 460),
+              child: Text(
+                'Google Drive "Open with" is not enabled. To open .hyperbolic '
+                'drawings and .hyperbolic.md scripts directly from Google '
+                'Drive, re-authorize and check "Connect itself to your Google '
+                'Drive".',
+                style: TextStyle(
+                  color: colorScheme.onSecondaryContainer,
+                  fontSize: 13,
+                ),
+              ),
+            ),
+            ElevatedButton.icon(
+              key: const ValueKey('drive-enable-open-with-btn'),
+              icon: const Icon(Icons.add_to_drive, size: 18),
+              label: const Text('Enable "Open with"'),
+              onPressed: () async {
+                await access.requestDriveInstallScope();
+                if (mounted) {
+                  setState(() {
+                    _authorized = access.status == DriveAccessStatus.authorized;
+                  });
+                }
+              },
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -274,6 +347,9 @@ class DriveState extends State<DriveTab> {
   Widget _buildFileRow(BuildContext context, File file) {
     final String? owner = _getFileOwnerDisplay(file);
     final String? modified = _getFileModifiedDisplay(file);
+    final bool isScript =
+        MyDriveAccess.isScriptMimeType(file.mimeType) ||
+        MyDriveAccess.isScriptFilename(file.name);
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 4.0),
       child: SizedBox(
@@ -288,7 +364,13 @@ class DriveState extends State<DriveTab> {
             ),
           ),
           onPressed: () {
-            DriveHolder holder = DriveHolder(file.id!);
+            final DriveHolder holder = DriveHolder(
+              file.id!,
+              kind: isScript ? FileKind.tutorial : FileKind.scene,
+              mimeType: isScript
+                  ? MyDriveAccess.scriptMimeType
+                  : MyDriveAccess.sceneMimeType,
+            );
             holder.title = file.name ?? '-unknown name-';
             holder.file = file;
             access.logFile('Chose this file', file);
@@ -299,7 +381,7 @@ class DriveState extends State<DriveTab> {
           },
           child: Row(
             children: [
-              const Icon(Icons.file_open),
+              Icon(isScript ? Icons.auto_fix_high : Icons.file_open),
               const SizedBox(width: 8),
               Expanded(
                 child: Column(
@@ -310,6 +392,12 @@ class DriveState extends State<DriveTab> {
                       "${file.name ?? '-unknown name-'} (${file.id})",
                       overflow: TextOverflow.ellipsis,
                     ),
+                    if (isScript)
+                      Text(
+                        'Script',
+                        style: Theme.of(context).textTheme.bodySmall,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     if (modified != null)
                       Text(
                         'Modified: $modified',

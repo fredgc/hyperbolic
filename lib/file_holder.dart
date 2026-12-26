@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:go_router/go_router.dart';
 
 import 'file_manager.dart';
 import 'l10n/l10n_extension.dart';
+import 'navigation.dart';
 import 'printer.dart';
 import 'scene.dart';
 
@@ -14,6 +16,7 @@ class FileHolder {
   String get name => title;
   SceneView? viewer;
   bool changed = false;
+  bool wasCancelled = false;
   FileKind kind;
 
   static int _debugCounter = 0;
@@ -123,11 +126,18 @@ class JsonHolder extends FileHolder {
   @override
   String get type => typeName;
 
-  // Saves to clipboard?
+  // Updates URL and copies the updated scene URL to clipboard.
   @override
   Future<bool> saveData(String data, FileManager manager) async {
-    Log.files.log("Json save $this. fails.");
-    return false;
+    Log.files.log("Json save $this -> updating URL and clipboard.");
+    manager.recent.remove(this);
+    id = data;
+    final uri = ClipboardHolder.buildSceneUrl(data);
+    await Clipboard.setData(ClipboardData(text: uri.toString()));
+    if (manager.context != null && manager.context!.mounted) {
+      fixAddressBar(manager.context!, path);
+    }
+    return true;
   }
 
   // Loads from clipboard? Or from text edit?
@@ -154,9 +164,46 @@ class JsonHolder extends FileHolder {
   }
 }
 
+class ScriptHolder extends FileHolder {
+  String get data => id;
+  ScriptHolder(super.id) : super(kind: FileKind.tutorial);
+
+  @override
+  bool get skipRecent => true;
+
+  static const String typeName = "script";
+  @override
+  String get type => typeName;
+
+  @override
+  Future<bool> saveData(String data, FileManager manager) async {
+    id = data;
+    final uri = ClipboardHolder.buildScriptUrl(data);
+    await Clipboard.setData(ClipboardData(text: uri.toString()));
+    if (manager.context != null && manager.context!.mounted) {
+      GoRouter.maybeOf(manager.context!)?.go(path);
+    }
+    return true;
+  }
+
+  @override
+  Future<String> loadData(FileManager manager) async => data;
+
+  @override
+  String get path {
+    final uri = Uri(path: "/scene", queryParameters: {"script": data});
+    return uri.toString();
+  }
+
+  @override
+  String userDescription() => "$title (script)";
+}
+
 class ClipboardHolder extends FileHolder {
+  static final Uri defaultBaseUri = Uri.parse('https://hyperbolic.gchouse.org');
+
   bool makeUrl;
-  ClipboardHolder(this.makeUrl) : super("");
+  ClipboardHolder(this.makeUrl, {super.kind = FileKind.scene}) : super("");
 
   static final String typeName = "clipboard";
   @override
@@ -167,24 +214,73 @@ class ClipboardHolder extends FileHolder {
     return "$title (clipboard)";
   }
 
+  static Uri _effectiveBaseUri([Uri? baseUri]) {
+    final base = baseUri ?? Uri.base;
+    final useBase =
+        (base.scheme == 'http' || base.scheme == 'https') &&
+        base.host.isNotEmpty;
+    return useBase ? base : defaultBaseUri;
+  }
+
+  static Uri buildSceneUrl(String data, {Uri? baseUri}) {
+    final effectiveBase = _effectiveBaseUri(baseUri);
+    return Uri(
+      scheme: effectiveBase.scheme,
+      host: effectiveBase.host,
+      port: effectiveBase.hasPort ? effectiveBase.port : null,
+      path: "/scene",
+      queryParameters: {"json": data},
+    );
+  }
+
+  static Uri buildScriptUrl(String script, {Uri? baseUri}) {
+    final effectiveBase = _effectiveBaseUri(baseUri);
+    return Uri(
+      scheme: effectiveBase.scheme,
+      host: effectiveBase.host,
+      port: effectiveBase.hasPort ? effectiveBase.port : null,
+      path: "/scene",
+      queryParameters: {"script": script},
+    );
+  }
+
+  static Uri buildDriveUrl(String driveFileId, {Uri? baseUri}) {
+    final effectiveBase = _effectiveBaseUri(baseUri);
+    return Uri(
+      scheme: effectiveBase.scheme,
+      host: effectiveBase.host,
+      port: effectiveBase.hasPort ? effectiveBase.port : null,
+      path: "/scene",
+      queryParameters: {"drive": driveFileId},
+    );
+  }
+
   @override
   Future<bool> saveData(String data, FileManager manager) async {
     Log.files.log("Save to clipboard.");
     if (makeUrl) {
       Log.files.log("URI.base = ${Uri.base}");
-      var uri = Uri(
-        scheme: Uri.base.scheme,
-        host: Uri.base.host,
-        port: Uri.base.port,
-        path: "/scene",
-        queryParameters: {"json": data},
-      );
-      Log.files.log("BLUE: Maybe do this? XXX uri = $uri"); // fix navigation.
+      final uri = kind == FileKind.tutorial
+          ? buildScriptUrl(data)
+          : buildSceneUrl(data);
+      Log.files.log("BLUE: Copy URL to clipboard: $uri");
       await Clipboard.setData(ClipboardData(text: uri.toString()));
     } else {
       await Clipboard.setData(ClipboardData(text: data));
     }
     return true;
+  }
+
+  static String? extractUrlParam(Uri uri, String key) {
+    final direct = uri.queryParameters[key];
+    if (direct != null) return direct;
+    if (uri.fragment.isNotEmpty) {
+      final fragUri = Uri.parse(
+        uri.fragment.startsWith('/') ? uri.fragment : '/${uri.fragment}',
+      );
+      return fragUri.queryParameters[key];
+    }
+    return null;
   }
 
   @override
@@ -200,21 +296,28 @@ class ClipboardHolder extends FileHolder {
         text.startsWith("https://") ||
         text.startsWith("/scene?")) {
       Uri uri = Uri.parse(text);
-      String? jsonParam = uri.queryParameters['json'];
-      if (jsonParam == null && uri.fragment.isNotEmpty) {
-        final fragUri = Uri.parse(
-          uri.fragment.startsWith('/') ? uri.fragment : '/${uri.fragment}',
+      String? scriptParam = extractUrlParam(uri, 'script');
+      String? jsonParam = extractUrlParam(uri, 'json');
+      if (kind == FileKind.tutorial) {
+        if (scriptParam != null) {
+          return scriptParam;
+        }
+        throw const FormatException(
+          "URL in clipboard does not contain script data",
         );
-        jsonParam = fragUri.queryParameters['json'];
       }
-      if (jsonParam == null) {
+      if (jsonParam != null) {
+        text = jsonParam;
+        Log.files.log("Using from uri in clipboard: $text");
+      } else if (scriptParam != null) {
+        kind = FileKind.tutorial;
+        text = scriptParam;
+      } else {
         Log.files.log("XXX uri in clipboard did not have any json data.");
         throw const FormatException(
           "URL in clipboard does not contain JSON data",
         );
       }
-      text = jsonParam;
-      Log.files.log("Using from uri in clipboard: $text");
     }
     return text;
   }
@@ -253,6 +356,20 @@ class AssetHolder extends FileHolder {
   static const String typeName = "asset";
   @override
   String get type => typeName;
+
+  /// Canonical tutorial identifier derived from the asset filename
+  /// (e.g. `assets/tutorials/07_perpendicular_on_line.md` -> `'7'`,
+  /// `assets/dev/tutorials/debug_test.md` -> `'debug_test'`).
+  String get tutorialId {
+    final filename = assetPath.split('/').last.replaceAll('.md', '');
+    final numMatch = RegExp(r'^0*(\d+)_').firstMatch(filename);
+    if (numMatch != null) return numMatch.group(1)!;
+    return filename;
+  }
+
+  @override
+  String get path =>
+      kind == FileKind.tutorial ? '/tutorial/$tutorialId' : super.path;
 
   @override
   bool get skipRecent => true;

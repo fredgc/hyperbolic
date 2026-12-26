@@ -16,7 +16,7 @@ App immediately.
 ## 2. Educational & Geometric Demonstration Purpose Only
 
 The Hyperbolic Geometry Tool is an interactive mathematics application
-designed to explore non-Euclidean geometry, the Poincarédisk model, Möbius
+designed to explore non-Euclidean geometry, the Poincaré disk model, Möbius
 transformations, geodesic lines, and regular hyperbolic tessellations:
 
 * The App is intended solely for personal, academic, and classroom
@@ -32,7 +32,7 @@ transformations, geodesic lines, and regular hyperbolic tessellations:
 All non-Euclidean transformations, conformal mappings, and boundary circle
 inversions are computed numerically using finite floating-point arithmetic:
 
-* Objects near the ideal boundary of the Poincarédisk approach infinite metric
+* Objects near the ideal boundary of the Poincaré disk approach infinite metric
   distortion and may exhibit visual artifacts or rendering clipping due to
   numerical precision limits.
 

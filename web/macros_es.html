@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Macros y scripts</title>
+  <style>
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <link rel="stylesheet" href="css/doc_style.css" />
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">Macros y scripts</h1>
+</header>
+<p>Una <strong>macro</strong> es una construcción hiperbólica
+reutilizable empaquetada como una sola herramienta. En lugar de repetir
+una secuencia de varios pasos con regla y compás cada vez, seleccione
+una macro, haga clic en sus objetos de entrada en el lienzo y la
+herramienta construirá toda la figura de una vez.</p>
+<p>Las macros y los tutoriales interactivos comparten el mismo formato
+de script Markdown (<code>.hyperbolic.md</code>). Puede ejecutar un
+script como <strong>Macro</strong> o como <strong>Tutorial</strong>
+guiado paso a paso.</p>
+<h2 id="cómo-funcionan-las-macros">1. Cómo funcionan las macros</h2>
+<p>Al ejecutar una macro desde el menú <strong>Construir</strong>:</p>
+<ul>
+<li><p><strong>Solicitudes de entrada:</strong> La herramienta solicita
+en orden cada entrada declarada (puntos, rectas, círculos o
+números).</p></li>
+<li><p><strong>Construcción reactiva:</strong> Cada paso agrega objetos
+y restricciones reales al grafo de la escena. Mover cualquier entrada
+después actualiza automáticamente las salidas.</p></li>
+<li><p><strong>Objetos intermedios ocultos:</strong> Solo las variables
+indicadas en <code>&gt; output ...</code> (o las del último paso si se
+omite <code>output</code>) permanecen visibles. Los objetos auxiliares
+siguen en el grafo pero ocultos.</p></li>
+<li><p><strong>Un solo paso de deshacer:</strong> Ejecutar una macro se
+registra como una sola acción reversible.</p></li>
+</ul>
+<h2 id="administrar-macros-activas">2. Administrar macros activas</h2>
+<p>Abra <strong>Administrar macros y scripts</strong> desde el menú
+<strong>Construir</strong> para:</p>
+<ul>
+<li><p><strong>Activar o desactivar macros:</strong> Use la casilla
+junto a cada macro integrada o personalizada para mostrarla u ocultarla
+en <strong>Construir</strong>.</p></li>
+<li><p><strong>Crear y editar:</strong> Haga clic en <strong>+</strong>
+para una plantilla, seleccione una macro para editarla o use
+<strong>Grabar…</strong>.</p></li>
+<li><p><strong>Cargar, guardar y compartir:</strong> Use
+<strong>Cargar…</strong>, <strong>Guardar</strong>, <strong>Guardar
+como…</strong> y <strong>Compartir enlace</strong> con almacenamiento
+local, Google Drive, archivos, portapapeles o URL compartibles.</p></li>
+<li><p><strong>Guardar herramienta / Guardar y ejecutar:</strong> Valida
+el script, lo añade a la lista activa y opcionalmente lo selecciona como
+herramienta actual.</p></li>
+</ul>
+<p>Editar una macro integrada nunca sobrescribe la original; al guardar
+se crea una copia en <strong>Cargadas y personalizadas</strong>.</p>
+<h2 id="ejecutar-como-macro-vs.-como-tutorial">3. Ejecutar como macro
+vs. como tutorial</h2>
+<table>
+<colgroup>
+<col style="width: 16%" />
+<col style="width: 40%" />
+<col style="width: 43%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Aspecto</th>
+<th>Ejecutar como macro</th>
+<th>Ejecutar como tutorial</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Ejecución</td>
+<td>Ejecuta todos los pasos a la vez</td>
+<td>Avanza una sección <code>##</code> por vez</td>
+</tr>
+<tr class="even">
+<td>Entradas</td>
+<td>Clic en objetos existentes</td>
+<td>Crea objetos de ejemplo en el lienzo</td>
+</tr>
+<tr class="odd">
+<td>Intermedios</td>
+<td>Ocultados automáticamente</td>
+<td>Mostrados paso a paso</td>
+</tr>
+<tr class="even">
+<td>Guía</td>
+<td>Solo barra de solicitud de entradas</td>
+<td>Tarjeta flotante, resaltado y ayuda</td>
+</tr>
+<tr class="odd">
+<td>Deshacer</td>
+<td>Una sola transacción</td>
+<td>Cada acción interactiva por separado</td>
+</tr>
+</tbody>
+</table>
+<h2 id="páginas-siguientes">4. Páginas siguientes</h2>
+<ul>
+<li><p><a href="macro_language.html">Lenguaje de macros</a> — Sintaxis,
+entradas, variables, <code>find_or_create</code> y salidas.</p></li>
+<li><p><a href="macro_functions.html">Funciones de macros</a> — Lista
+completa de las 20 funciones integradas y sus argumentos.</p></li>
+</ul>
+</body>
+</html>
