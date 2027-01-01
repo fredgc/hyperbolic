@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Geometría esférica</title>
+  <style>
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <link rel="stylesheet" href="css/doc_style.css" />
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">Geometría esférica</h1>
+</header>
+<p>En la <strong>geometría esférica</strong>, trabajas en la superficie
+de una <strong>esfera unitaria</strong>
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>x</mi><mn>2</mn></msup><mo>+</mo><msup><mi>y</mi><mn>2</mn></msup><mo>+</mo><msup><mi>z</mi><mn>2</mn></msup><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">x^2 + y^2 + z^2 = 1</annotation></semantics></math>).
+Las líneas rectas son <strong>círculos máximos</strong> (circunferencias
+en la esfera cuyo centro es el centro de la esfera, como el ecuador y
+los meridianos).</p>
+<h2 id="modelo-y-propiedades">Modelo y propiedades</h2>
+<ul>
+<li><p><strong>Puntos</strong>: Vectores unitarios
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>,</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(x, y, z)</annotation></semantics></math>
+sobre la esfera. El hemisferio trasero se dibuja tenuemente para que
+puedas ver ambos lados del globo a la vez.</p></li>
+<li><p><strong>Rectas, rayos y segmentos</strong>:</p>
+<ul>
+<li><p><strong>Recta</strong>: Un círculo máximo completo que rodea la
+esfera.</p></li>
+<li><p><strong>Rayo</strong>: Medio círculo máximo que comienza en el
+primer punto y pasa por el segundo.</p></li>
+<li><p><strong>Segmento</strong>: El arco de círculo máximo más corto
+entre dos puntos.</p></li>
+</ul></li>
+<li><p><strong>Sin rectas paralelas</strong>: Dos círculos máximos
+distintos cualesquiera se intersecan en <strong>dos puntos
+antípodas</strong> (lados opuestos de la esfera).</p></li>
+<li><p><strong>Distancia</strong>: Medida como <strong>longitud de
+arco</strong> de círculo máximo en radianes. No hay borde, pero la
+distancia máxima entre dos puntos en la esfera unitaria es
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>π</mi><annotation encoding="application/x-tex">\pi</annotation></semantics></math>
+(puntos antípodas).</p></li>
+<li><p><strong>Coordenadas</strong>: Las coordenadas medidas
+<strong>X</strong> e <strong>Y</strong> informan la longitud y la
+latitud.</p></li>
+<li><p><strong>Ángulos y triángulos</strong>: Los ángulos interiores de
+todo triángulo esférico suman <strong>más de</strong>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>π</mi><annotation encoding="application/x-tex">\pi</annotation></semantics></math>
+radianes
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>180</mn><mo>∘</mo></msup><annotation encoding="application/x-tex">180^\circ</annotation></semantics></math>).
+El exceso angular
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>α</mi><mo>+</mo><mi>β</mi><mo>+</mo><mi>γ</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mi>π</mi></mrow><annotation encoding="application/x-tex">(\alpha + \beta + \gamma) - \pi</annotation></semantics></math>
+es igual al área del triángulo.</p></li>
+<li><p><strong>Triángulos equiláteros</strong>: Los triángulos pequeños
+tienen ángulos ligeramente superiores a
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>60</mn><mo>∘</mo></msup><annotation encoding="application/x-tex">60^\circ</annotation></semantics></math>.
+Con lado
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>90</mn><mo>∘</mo></msup><annotation encoding="application/x-tex">90^\circ</annotation></semantics></math>,
+cuatro se encuentran en un vértice
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>=</mo><msup><mn>90</mn><mo>∘</mo></msup></mrow><annotation encoding="application/x-tex">\alpha = 90^\circ</annotation></semantics></math>).
+No existe ningún triángulo equilátero esférico con lado mayor que
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>120</mn><mo>∘</mo></msup><annotation encoding="application/x-tex">120^\circ</annotation></semantics></math>
+(perímetro
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>&gt;</mo><mn>2</mn><mi>π</mi></mrow><annotation encoding="application/x-tex">&gt; 2\pi</annotation></semantics></math>).</p></li>
+</ul>
+<h2 id="circunferencias">Circunferencias</h2>
+<p>Una circunferencia esférica de radio
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ρ</mi><annotation encoding="application/x-tex">\rho</annotation></semantics></math>
+centrada en
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>P</mi><annotation encoding="application/x-tex">P</annotation></semantics></math>
+es el conjunto de todos los puntos de la esfera a distancia de arco de
+círculo máximo
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ρ</mi><annotation encoding="application/x-tex">\rho</annotation></semantics></math>
+de
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>P</mi><annotation encoding="application/x-tex">P</annotation></semantics></math>.</p>
+<h2 id="navegación">Navegación</h2>
+<p>Usa <strong>Rotar 3D y Zoom</strong> (<code>Z</code>) para girar la
+esfera e inspeccionar el hemisferio trasero. Rotar la esfera es una
+isometría: conserva todas las distancias y ángulos.</p>
+<h2 id="lecturas-adicionales">Lecturas adicionales</h2>
+<ul>
+<li><p><a
+href="https://es.wikipedia.org/wiki/Geometr%C3%ADa_esf%C3%A9rica">Wikipedia:
+Geometría esférica</a></p></li>
+<li><p><a
+href="https://es.wikipedia.org/wiki/C%C3%ADrculo_m%C3%A1ximo">Wikipedia:
+Círculo máximo</a></p></li>
+</ul>
+</body>
+</html>

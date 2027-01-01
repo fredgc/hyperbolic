@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="generator" content="pandoc" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
-  <title>幾何オブジェクトのガイド</title>
+  <title>オブジェクトとオブジェクトリスト</title>
   <style>
     code{white-space: pre-wrap;}
     span.smallcaps{font-variant: small-caps;}
@@ -25,43 +25,101 @@
 </head>
 <body>
 <header id="title-block-header">
-<h1 class="title">幾何オブジェクトのガイド</h1>
+<h1 class="title">オブジェクトとオブジェクトリスト</h1>
 </header>
-<p>双曲幾何作図ツールは、ポアンカレ円板モデル<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝔻</mi><mo>=</mo><mo stretchy="false" form="prefix">{</mo><mi>z</mi><mo>∈</mo><mi>ℂ</mi><mo>:</mo><mrow><mo stretchy="true" form="prefix">|</mo><mi>z</mi><mo stretchy="true" form="postfix">|</mo></mrow><mo>&lt;</mo><mn>1</mn><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">\mathbb{D} = \{z \in \mathbb{C} : |z| &lt; 1\}</annotation></semantics></math>上で幾何要素および数値パ
-ラメータをモデル化します。</p>
-<h2 id="点">1. 点</h2>
+<p>すべての作図は、<strong>点</strong>、<strong>直線</strong>（直線・半直線・線分）、<strong>円</strong>、<strong>数値</strong>
+の4種類のオブジェクトから構成されます。</p>
+<h2
+id="各幾何学におけるオブジェクトの意味">各幾何学におけるオブジェクトの意味</h2>
+<table>
+<colgroup>
+<col style="width: 10%" />
+<col style="width: 28%" />
+<col style="width: 26%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>オブジェクト</th>
+<th>ユークリッド幾何</th>
+<th>球面幾何</th>
+<th>双曲幾何</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>点</strong></td>
+<td>平面上の
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(x, y)</annotation></semantics></math></td>
+<td>球面上の単位ベクトル
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>,</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(x,y,z)</annotation></semantics></math></td>
+<td>開単位円盤内の点
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">|</mo><mi>z</mi><mo stretchy="false" form="prefix">|</mo><mo>&lt;</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">|z|&lt;1</annotation></semantics></math></td>
+</tr>
+<tr>
+<td><strong>直線</strong></td>
+<td>無限に伸びる直線</td>
+<td>大円全体</td>
+<td>円盤内の直交円弧または直径</td>
+</tr>
+<tr>
+<td><strong>半直線</strong></td>
+<td>始点から伸びる半直線</td>
+<td>始点から始まる半大円</td>
+<td>1つの理想端点へ向かう円弧または直径</td>
+</tr>
+<tr>
+<td><strong>線分</strong></td>
+<td>有限長の直線分</td>
+<td>2点間の短い方の大円弧</td>
+<td>2点間の有限な測地線弧</td>
+</tr>
+<tr>
+<td><strong>円</strong></td>
+<td>通常のユークリッド円</td>
+<td>弧長が一定の点の軌跡</td>
+<td>中心が原点側へずれたユークリッド円</td>
+</tr>
+<tr>
+<td><strong>角度</strong></td>
+<td>通常の平面角</td>
+<td>大円の接線間の角度</td>
+<td>接線間の共形角</td>
+</tr>
+<tr>
+<td><strong>距離</strong></td>
+<td>ユークリッド長の
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>2</mn><annotation encoding="application/x-tex">2</annotation></semantics></math>
+倍</td>
+<td>大円弧の長さ（最大
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>π</mi><annotation encoding="application/x-tex">\pi</annotation></semantics></math>）</td>
+<td>双曲計量（上限なし）</td>
+</tr>
+</tbody>
+</table>
+<h2 id="オブジェクトリストダイアログ">オブジェクトリストダイアログ</h2>
+<p>右上のバーにある <strong>オブジェクト</strong>
+リストボタンを開くと、現在の図面内のすべてのオブジェクトを確認・編集できます。各行には次の項目が含まれます。</p>
 <ul>
-<li><p><strong>自由点</strong>:
-<strong>点</strong>ツールを選択し、単位円板内の任意の場所をクリックします。自由点は円板内のどこへでもドラッグできます。</p></li>
-<li><p><strong>拘束点</strong>:
-<strong>交点</strong>ツールを使用して、2本の直線または円の交点として点を作成できます。</p></li>
-<li><p><strong>点の編集</strong>:
-<strong>選択</strong>ツールで点をクリックするとプロパティバーが表示され、名前の変更、カラーピッカーによる色の変更、ロック状態の切り替えが可能
-です。</p></li>
+<li><p><strong>カラーアイコン（左）</strong>:
+オブジェクトのアイコンをクリックするとポップアップメニューが開き、パレットの色を変更できます（元に戻す
+/ やり直しに対応）。</p></li>
+<li><p><strong>編集可能な名前</strong>:
+名前をクリックすると、インラインでオブジェクトの名前を変更できます。</p></li>
+<li><p><strong>ホバーツールチップ</strong>:
+行にカーソルを合わせると、オブジェクトがどのように作成されたかが表示されます（例:
+<em>「L1 と L2 の交点」</em>、<em>「P と Q を通る線分」</em>、<em>「A
+を中心とし B を通る円」</em>）。</p></li>
+<li><p><strong>未定義インジケーター (<code>link_off</code>)</strong>:
+現在の幾何学で定義元のオブジェクト同士が交わらなくなった場合（例:
+幾何学を切り替えた後）、交点の横に表示されます。</p></li>
+<li><p><strong>表示 / 非表示（目のアイコン）</strong>:
+依存するオブジェクトを削除せずに表示状態を切り替えます。非表示にした中間オブジェクトも制約として有効なままです。</p></li>
+<li><p><strong>ロック / ロック解除（南京錠アイコン）</strong>:
+オブジェクトの位置または値を固定します。制約ソルバーは、作図の他の部分をドラッグするときもロックされたオブジェクトを保持します。</p></li>
 </ul>
-<h2 id="測地線と線分">2. 測地線と線分</h2>
-<ul>
-<li><p><strong>双曲直線</strong>:
-<strong>直線</strong>ツールを選択し、2つの既存の点をクリックします（または空白部分をクリックして新規作成）。境界円と直交するように円板を横断
-する測地線が描かれます。</p></li>
-<li><p><strong>線分</strong>:
-<strong>線分</strong>ツールを選択し、2つの端点をクリックして有限長の測地線分を作成します。</p></li>
-<li><p><strong>スタイルと色</strong>:直線または線分を選択して、プロパティバーから名前や線の色を変更できます。</p></li>
-</ul>
-<h2 id="双曲円">3. 双曲円</h2>
-<ul>
-<li><p><strong>円の作成</strong>:
-<strong>円</strong>ツールを選択します。1つ目の点をクリックして双曲的な中心とし、2つ目の点をクリックして半径を決定します。</p></li>
-<li><p><strong>性質</strong>:ポアンカレモデルにおいて、双曲円は通常のユークリッド円として描かれますが、そのユークリッド中心は円板の原点側へ偏って配置されます。</p></li>
-</ul>
-<h2 id="数値オブジェクトと測定">4. 数値オブジェクトと測定</h2>
-<ul>
-<li><p><strong>距離</strong>:
-<strong>距離</strong>ツールを選択して2点をクリックします。双曲距離を表す新しい数値がパラメータ一覧に追加されます。</p></li>
-<li><p><strong>角度</strong>:
-<strong>角度</strong>ツールを選択して3点をクリックし、共形な双曲角を測定します。</p></li>
-<li><p><strong>自由パラメータ</strong>:数値パネルで<strong>+</strong>をクリックし、自由なスカラーパラメータを追加します。</p></li>
-<li><p><strong>スライダー調整</strong>:パネル内の任意の数値をクリックすると、キャンバス下のメインスライダーが有効化され、値を操作できます。</p></li>
-</ul>
+<h2 id="選択と切り替え">選択と切り替え</h2>
+<p><strong>選択</strong> ツール (<code>Esc</code>)
+を使ってキャンバス上のオブジェクトをクリックすると選択できます。同じ場所に複数のオブジェクトが重なっている場合、繰り返しクリックすると近いものから遠いものへ順番に切り替わります。</p>
 </body>
 </html>

@@ -39,7 +39,7 @@ spinduliai</h2>
 <col style="width: 41%" />
 </colgroup>
 <thead>
-<tr class="header">
+<tr>
 <th>Funkcija</th>
 <th>Parametrai (sinonimai)</th>
 <th>Grąžina</th>
@@ -47,21 +47,21 @@ spinduliai</h2>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td><code>line</code></td>
 <td><code>p1</code> (<code>from</code>), <code>p2</code>
 (<code>to</code>)</td>
 <td>1 tiesė</td>
 <td>Geodezinė tiesė per p1 ir p2</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>segment</code></td>
 <td><code>p1</code> (<code>from</code>), <code>p2</code>
 (<code>to</code>)</td>
 <td>1 tiesė</td>
 <td>Geodezinė atkarpa tarp p1 ir p2</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>ray</code></td>
 <td><code>p1</code> (<code>from</code>), <code>p2</code>
 (<code>to</code>)</td>
@@ -79,7 +79,7 @@ spinduliai</h2>
 <col style="width: 38%" />
 </colgroup>
 <thead>
-<tr class="header">
+<tr>
 <th>Funkcija</th>
 <th>Parametrai (sinonimai)</th>
 <th>Grąžina</th>
@@ -87,21 +87,21 @@ spinduliai</h2>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td><code>circle</code></td>
 <td><code>center</code> (<code>c</code>), <code>point</code>
 (<code>p</code>)</td>
 <td>1 apskritimas</td>
 <td>Apskritimas centru <code>center</code> per <code>point</code></td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>circle_radius</code></td>
 <td><code>center</code> (<code>c</code>), <code>radius</code>
 (<code>r</code>)</td>
 <td>1 apskritimas</td>
 <td>Apskritimas su spinduliu <code>radius</code></td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>compass</code></td>
 <td><code>center</code> (<code>c</code>), <code>p1</code>,
 <code>p2</code></td>
@@ -120,7 +120,7 @@ objektai</h2>
 <col style="width: 28%" />
 </colgroup>
 <thead>
-<tr class="header">
+<tr>
 <th>Funkcija</th>
 <th>Parametrai (sinonimai)</th>
 <th>Grąžina</th>
@@ -128,20 +128,20 @@ objektai</h2>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td><code>intersection</code></td>
 <td><code>obj1</code> (<code>curve1</code>, <code>c1</code>),
 <code>obj2</code> (<code>curve2</code>, <code>c2</code>)</td>
 <td>1–2 taškai</td>
 <td>Dviejų kreivių sankirta</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>point</code></td>
 <td><code>x</code>, <code>y</code>, nebūtinas <code>name</code></td>
 <td>1 taškas</td>
 <td>Laisvas taškas <code>(x, y)</code></td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>number</code></td>
 <td><code>value</code>, nebūtinas <code>name</code></td>
 <td>1 skaičius</td>
@@ -158,7 +158,7 @@ objektai</h2>
 <col style="width: 30%" />
 </colgroup>
 <thead>
-<tr class="header">
+<tr>
 <th>Funkcija</th>
 <th>Parametrai (sinonimai)</th>
 <th>Grąžina</th>
@@ -166,53 +166,53 @@ objektai</h2>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td><code>midpoint</code></td>
 <td><code>p1</code>, <code>p2</code></td>
 <td>1 taškas</td>
 <td>Hiperbolinis vidurio taškas</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>perpendicular</code></td>
 <td><code>line</code> (<code>base</code>), <code>point</code>
 (<code>p1</code>, <code>p</code>)</td>
 <td>1 tiesė</td>
 <td>Statmuo per <code>point</code></td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>perpendicular_bisector</code></td>
 <td><code>p1</code>, <code>p2</code></td>
 <td>1 tiesė</td>
 <td>Statmenoji vidurio linija</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>angle_bisector</code></td>
 <td><code>p1</code>, <code>vertex</code> (<code>v</code>),
 <code>p2</code></td>
 <td>1 spindulys</td>
 <td>Kampo pusiaukampinė</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>equilateral_triangle</code></td>
 <td><code>p1</code>, <code>p2</code></td>
 <td>1 taškas</td>
 <td>Lygiakraščio trikampio viršūnė</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>limiting_parallel</code></td>
 <td><code>line</code> (<code>base</code>), <code>point</code>
 (<code>p</code>)</td>
 <td>1–2 tiesės</td>
 <td>Ribinė(s) lygiagretė(s)</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>common_perpendicular</code></td>
 <td><code>line1</code> (<code>l1</code>), <code>line2</code>
 (<code>l2</code>)</td>
 <td>1 tiesė</td>
 <td>Bendras statmuo</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>saccheri_summit</code></td>
 <td><code>p1</code> (<code>a</code>), <code>p2</code> (<code>b</code>),
 <code>height</code> (<code>h</code>)</td>
@@ -230,7 +230,7 @@ objektai</h2>
 <col style="width: 37%" />
 </colgroup>
 <thead>
-<tr class="header">
+<tr>
 <th>Funkcija</th>
 <th>Parametrai (sinonimai)</th>
 <th>Grąžina</th>
@@ -238,20 +238,20 @@ objektai</h2>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td><code>distance</code></td>
 <td><code>p1</code>, <code>p2</code></td>
 <td>1 skaičius</td>
 <td>Hiperbolinis atstumas</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>angle</code></td>
 <td><code>p1</code>, <code>vertex</code> (<code>v</code>),
 <code>p2</code></td>
 <td>1 skaičius</td>
 <td>Kampas laipsniais</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>sum</code></td>
 <td><code>$n1, $n2, ...</code></td>
 <td>1 skaičius</td>
@@ -269,7 +269,7 @@ iškvietimas</h2>
 <col style="width: 36%" />
 </colgroup>
 <thead>
-<tr class="header">
+<tr>
 <th>Funkcija</th>
 <th>Parametrai</th>
 <th>Grąžina</th>
@@ -277,7 +277,7 @@ iškvietimas</h2>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td><code>macro</code></td>
 <td><code>"Macro Name"</code>, <code>$arg1</code>, <code>$arg2</code>,
 …</td>

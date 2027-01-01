@@ -6,6 +6,18 @@ This page highlights important updates in the **Hyperbolic Geometry Drawing
 Tool**. You can reopen this page anytime from the **Help (?)** menu or the
 **Help & Docs** sidebar.
 
+## Version 2.1
+
+-   **Euclidean and Spherical Geometries:** Added support for Euclidean plane
+    geometry and spherical geometry (unit sphere with great-circle lines, half
+    great-circle rays, 3D rotate/zoom, faint back hemisphere, arc-length
+    distances, and latitude/longitude coordinates).
+
+-   **URL & File Selection:** Launch directly in another geometry with
+    `?geometry=euclidean` or `?geometry=spherical` (or the `euclid.gchouse.org`
+    and `sphere.gchouse.org` subdomains). Saved files remember which geometry
+    they use.
+
 ## Version 2.0 (First Public Release)
 
 This is the first public release of the **Hyperbolic Geometry Drawing Tool**.

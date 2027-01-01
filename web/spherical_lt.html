@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Sferinė geometrija</title>
+  <style>
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <link rel="stylesheet" href="css/doc_style.css" />
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">Sferinė geometrija</h1>
+</header>
+<p><strong>Sferinėje geometrijoje</strong> dirbate <strong>vienetinės
+sferos</strong> paviršiuje
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>x</mi><mn>2</mn></msup><mo>+</mo><msup><mi>y</mi><mn>2</mn></msup><mo>+</mo><msup><mi>z</mi><mn>2</mn></msup><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">x^2 +
+y^2 + z^2 = 1</annotation></semantics></math>). Tiesės yra
+<strong>didieji apskritimai</strong> (sferos apskritimai, kurių centras
+sutampa su sferos centru, pavyzdžiui, pusiaujas ir meridianai).</p>
+<h2 id="modelis-ir-savybės">Modelis ir savybės</h2>
+<ul>
+<li><p><strong>Taškai</strong>: vienetiniai vektoriai
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>,</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(x, y, z)</annotation></semantics></math>
+sferoje. Galinis pusrutulis piešiamas blyškiai, kad vienu metu
+matytumėte abi gaublio puses.</p></li>
+<li><p><strong>Tiesės, spinduliai ir atkarpos</strong>:</p>
+<ul>
+<li><p><strong>Tiesė</strong>: pilnas didysis apskritimas, juosiantis
+sferą.</p></li>
+<li><p><strong>Spindulys</strong>: pusė didžiojo apskritimo,
+prasidedanti pirmajame taške ir einanti per antrąjį.</p></li>
+<li><p><strong>Atkarpa</strong>: trumpesnis didžiojo apskritimo lankas
+tarp dviejų taškų.</p></li>
+</ul></li>
+<li><p><strong>Nėra lygiagrečių tiesių</strong>: bet kurie du skirtingi
+didieji apskritimai susikerta <strong>dviejuose antipodiniuose
+taškuose</strong> (priešingose sferos pusėse).</p></li>
+<li><p><strong>Atstumas</strong>: matuojamas kaip didžiojo apskritimo
+<strong>lanko ilgis</strong> radianais. Ribos nėra, tačiau didžiausias
+atstumas tarp dviejų taškų vienetinėje sferoje yra
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>π</mi><annotation encoding="application/x-tex">\pi</annotation></semantics></math>
+(antipodiniai taškai).</p></li>
+<li><p><strong>Koordinatės</strong>: išmatuotos <strong>X</strong> ir
+<strong>Y</strong> koordinatės rodo ilgumą ir platumą.</p></li>
+<li><p><strong>Kampai ir trikampiai</strong>: kiekvieno sferinio
+trikampio vidinių kampų suma yra <strong>didesnė nei</strong>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>π</mi><annotation encoding="application/x-tex">\pi</annotation></semantics></math>
+radianų
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>180</mn><mo>∘</mo></msup><annotation encoding="application/x-tex">180^\circ</annotation></semantics></math>).
+Kampų perteklius
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>α</mi><mo>+</mo><mi>β</mi><mo>+</mo><mi>γ</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mi>π</mi></mrow><annotation encoding="application/x-tex">(\alpha + \beta + \gamma) - \pi</annotation></semantics></math>
+lygus trikampio plotui.</p></li>
+<li><p><strong>Lygiakraščiai trikampiai</strong>: mažų trikampių kampai
+yra šiek tiek didesni nei
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>60</mn><mo>∘</mo></msup><annotation encoding="application/x-tex">60^\circ</annotation></semantics></math>.
+Kai kraštinės ilgis
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>90</mn><mo>∘</mo></msup><annotation encoding="application/x-tex">90^\circ</annotation></semantics></math>,
+aplink viršūnę telpa keturi
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>=</mo><msup><mn>90</mn><mo>∘</mo></msup></mrow><annotation encoding="application/x-tex">\alpha = 90^\circ</annotation></semantics></math>).
+Sferinis lygiakraštis trikampis, kurio kraštinės ilgis didesnis nei
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>120</mn><mo>∘</mo></msup><annotation encoding="application/x-tex">120^\circ</annotation></semantics></math>
+(perimetras
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>&gt;</mo><mn>2</mn><mi>π</mi></mrow><annotation encoding="application/x-tex">&gt; 2\pi</annotation></semantics></math>),
+neegzistuoja.</p></li>
+</ul>
+<h2 id="apskritimai">Apskritimai</h2>
+<p>Sferinis apskritimas, kurio spindulys
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ρ</mi><annotation encoding="application/x-tex">\rho</annotation></semantics></math>,
+o centras
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>P</mi><annotation encoding="application/x-tex">P</annotation></semantics></math>,
+yra visų sferos taškų, esančių didžiojo apskritimo lanko ilgio
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ρ</mi><annotation encoding="application/x-tex">\rho</annotation></semantics></math>
+atstumu nuo
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>P</mi><annotation encoding="application/x-tex">P</annotation></semantics></math>,
+aibė.</p>
+<h2 id="naršymas">Naršymas</h2>
+<p>Naudokite <strong>3D sukimas ir mastelis</strong> (<code>Z</code>),
+kad suktumėte sferą ir apžiūrėtumėte galinį pusrutulį. Sferos sukimas
+yra izometrija — ji išsaugo visus atstumus ir kampus.</p>
+<h2 id="papildoma-literatūra">Papildoma literatūra</h2>
+<ul>
+<li><p><a
+href="https://en.wikipedia.org/wiki/Spherical_geometry">Vikipedija:
+Sferinė geometrija</a></p></li>
+<li><p><a href="https://en.wikipedia.org/wiki/Great_circle">Vikipedija:
+Didysis apskritimas</a></p></li>
+</ul>
+</body>
+</html>

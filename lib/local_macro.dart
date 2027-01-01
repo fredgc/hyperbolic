@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'drive.dart';
 import 'file_holder.dart';
 import 'file_manager.dart';
+import 'geometry.dart';
 import 'l10n/l10n_extension.dart';
 import 'name.dart';
 import 'recent_file.dart';
@@ -411,16 +412,22 @@ class _BuiltInScriptTabState extends State<BuiltInScriptTab> {
           ),
         ),
         for (final t in tutorials)
-          ListTile(
-            key: ValueKey('open-builtin-tutorial-${t.tutorialId}'),
-            leading: const Icon(Icons.school_outlined),
-            title: Text(
-              t.titleForLocale(currentLang),
-              softWrap: false,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+          Tooltip(
+            message: t.descriptionForGeometry(
+              widget.fileManager.current.scene?.data.geometry ??
+                  GeometryKind.hyperbolic,
             ),
-            onTap: () => Navigator.of(context).pop(t),
+            child: ListTile(
+              key: ValueKey('open-builtin-tutorial-${t.tutorialId}'),
+              leading: const Icon(Icons.school_outlined),
+              title: Text(
+                t.titleForLocale(currentLang),
+                softWrap: false,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+              onTap: () => Navigator.of(context).pop(t),
+            ),
           ),
         const Divider(),
         Padding(

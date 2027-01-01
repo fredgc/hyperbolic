@@ -1,7 +1,10 @@
 import 'dart:math' as math;
+import '../geometry.dart';
+import '../geometry_engine.dart';
 import '../objects/objects.dart';
 import '../transform.dart';
 import 'constraint.dart';
+import 'intersection_constraints.dart';
 
 /// A free point constraint.
 ///
@@ -39,11 +42,13 @@ class FreePointConstraint extends Constraint {
       final yNum = lookup.getNumber(yNumberId!);
       if (xNum != null && yNum != null) {
         ptObj.point = HyperbolicPoint(xNum.value, yNum.value);
+        ptObj.spherePoint = null;
       }
     }
 
-    // Clamp point strictly inside unit disk:
-    if (!ptObj.point.isInsideDisk) {
+    // Clamp point strictly inside unit disk (hyperbolic mode only):
+    if (lookup.geometry == GeometryKind.hyperbolic &&
+        !ptObj.point.isInsideDisk) {
       final unit = ptObj.point.normalized();
       ptObj.point = HyperbolicPoint.nearBoundary(unit.x, unit.y, 1e-12);
     }
@@ -102,6 +107,59 @@ class PointOnLineConstraint extends Constraint {
     final paramNum = lookup.getNumber(paramNumberId);
     final ptObj = lookup.getPoint(pointId);
     if (lineObj == null || paramNum == null || ptObj == null) return;
+
+    if (lookup.geometry == GeometryKind.euclidean) {
+      final p1 = lineObj.p1;
+      final p2 = lineObj.p2;
+      if (p1 == null || p2 == null) return;
+      if (lineObj.lineStyle == LineStyle.segment) {
+        final t = paramNum.value;
+        ptObj.point = HyperbolicPoint(
+          p1.x + t * (p2.x - p1.x),
+          p1.y + t * (p2.y - p1.y),
+        );
+      } else {
+        final dx = p2.x - p1.x;
+        final dy = p2.y - p1.y;
+        final len = math.sqrt(dx * dx + dy * dy);
+        if (len < 1e-12) return;
+        final s = paramNum.value / 2.0;
+        ptObj.point = HyperbolicPoint(p1.x + s * dx / len, p1.y + s * dy / len);
+      }
+      return;
+    }
+
+    if (lookup.geometry == GeometryKind.spherical) {
+      final p1 = lineObj.p1;
+      final p2 = lineObj.p2;
+      if (p1 == null || p2 == null) return;
+      final s1 = SphericalGeometry.fromDiskCoords(p1.x, p1.y);
+      final s2 = SphericalGeometry.fromDiskCoords(p2.x, p2.y);
+      final n = s1.greatCircleNormal(s2);
+      if (n == null) return;
+      final tan = n.cross(s1);
+      final tanNorm = tan.norm;
+      if (tanNorm < 1e-12) return;
+      final u = SpherePoint.normalized(
+        tan.x / tanNorm,
+        tan.y / tanNorm,
+        tan.z / tanNorm,
+      );
+      final angle = lineObj.lineStyle == LineStyle.segment
+          ? paramNum.value * s1.arcLength(s2)
+          : paramNum.value;
+      final c = math.cos(angle);
+      final s = math.sin(angle);
+      ptObj.setSpherePoint(
+        SpherePoint.normalized(
+          c * s1.x + s * u.x,
+          c * s1.y + s * u.y,
+          c * s1.z + s * u.z,
+        ),
+      );
+      return;
+    }
+
     if (lineObj.line == null) return;
 
     if (lineObj.lineStyle == LineStyle.segment &&
@@ -182,7 +240,49 @@ class PointOnCircleConstraint extends Constraint {
     if (circleObj == null || angleNum == null || ptObj == null) return;
     if (circleObj.circle == null) return;
 
-    ptObj.point = circleObj.circle!.pointAtAngle(angleNum.value);
+    final c = circleObj.circle!.hyperbolicCenter;
+    final rho = circleObj.circle!.hyperbolicRadius;
+    final theta = angleNum.value;
+    if (lookup.geometry == GeometryKind.euclidean) {
+      final r = rho / 2.0;
+      ptObj.point = HyperbolicPoint(
+        c.x + r * math.cos(theta),
+        c.y + r * math.sin(theta),
+      );
+      return;
+    }
+    if (lookup.geometry == GeometryKind.spherical) {
+      final sc = SphericalGeometry.fromDiskCoords(c.x, c.y);
+      final ref = sc.z.abs() < 0.9
+          ? const SpherePoint(0, 0, 1)
+          : const SpherePoint(1, 0, 0);
+      final d = ref.dot(sc);
+      final e1 = SpherePoint.normalized(
+        ref.x - d * sc.x,
+        ref.y - d * sc.y,
+        ref.z - d * sc.z,
+      );
+      final e2 = sc.cross(e1);
+      final ct = math.cos(theta);
+      final st = math.sin(theta);
+      final dir = SpherePoint(
+        ct * e1.x + st * e2.x,
+        ct * e1.y + st * e2.y,
+        ct * e1.z + st * e2.z,
+      );
+      final cr = math.cos(rho);
+      final sr = math.sin(rho);
+      ptObj.setSpherePoint(
+        SpherePoint.normalized(
+          cr * sc.x + sr * dir.x,
+          cr * sc.y + sr * dir.y,
+          cr * sc.z + sr * dir.z,
+        ),
+      );
+      return;
+    }
+
+    ptObj.point = circleObj.circle!.pointAtAngle(theta);
   }
 
   factory PointOnCircleConstraint.fromJson(Map<String, dynamic> json) {
@@ -233,6 +333,20 @@ class MidpointConstraint extends Constraint {
       return;
     }
 
+    if (lookup.geometry == GeometryKind.euclidean) {
+      pt.point = EuclideanGeometry.midpoint(p1.point, p2.point);
+      return;
+    }
+    if (lookup.geometry == GeometryKind.spherical) {
+      final s1 = SphericalGeometry.fromDiskCoords(p1.point.x, p1.point.y);
+      final s2 = SphericalGeometry.fromDiskCoords(p2.point.x, p2.point.y);
+      final mid = s1.midpoint(s2);
+      if (mid != null) {
+        pt.setSpherePoint(mid);
+      }
+      return;
+    }
+
     pt.point = HyperbolicSegment(p1.point, p2.point).midpoint;
   }
 
@@ -276,13 +390,43 @@ class EquilateralPointConstraint extends Constraint {
     if (p1 == null || p2 == null || pt == null) return;
     if (p1.point == p2.point) return;
 
-    final c1 = HyperbolicCircle.fromPoints(p1.point, p2.point);
-    final c2 = HyperbolicCircle.fromPoints(p2.point, p1.point);
-    final intersections = intersectCircleCircle(c1, c2);
+    final List<HyperbolicPoint> intersections;
+    if (lookup.geometry == GeometryKind.euclidean) {
+      final r = p1.point.euclideanDistance(p2.point);
+      intersections = EuclideanGeometry.circleCircleIntersections(
+        p1.point,
+        r,
+        p2.point,
+        r,
+      );
+    } else if (lookup.geometry == GeometryKind.spherical) {
+      final s1 = SphericalGeometry.fromDiskCoords(p1.point.x, p1.point.y);
+      final s2 = SphericalGeometry.fromDiskCoords(p2.point.x, p2.point.y);
+      final d = math.cos(s1.arcLength(s2));
+      intersections = IntersectionConstraint.intersectSpherePlanes(
+        s1,
+        d,
+        s2,
+        d,
+      );
+    } else {
+      final c1 = HyperbolicCircle.fromPoints(p1.point, p2.point);
+      final c2 = HyperbolicCircle.fromPoints(p2.point, p1.point);
+      intersections = intersectCircleCircle(c1, c2);
+    }
     if (intersections.isEmpty) return;
 
     if (intersections.length == 1) {
-      pt.point = intersections.first;
+      if (lookup.geometry == GeometryKind.spherical) {
+        pt.setSpherePoint(
+          SphericalGeometry.fromDiskCoords(
+            intersections.first.x,
+            intersections.first.y,
+          ),
+        );
+      } else {
+        pt.point = intersections.first;
+      }
       return;
     }
 
@@ -293,7 +437,11 @@ class EquilateralPointConstraint extends Constraint {
       (p) => dx * (p.y - p1.point.y) - dy * (p.x - p1.point.x) > 0,
       orElse: () => intersections.first,
     );
-    pt.point = target;
+    if (lookup.geometry == GeometryKind.spherical) {
+      pt.setSpherePoint(SphericalGeometry.fromDiskCoords(target.x, target.y));
+    } else {
+      pt.point = target;
+    }
   }
 
   factory EquilateralPointConstraint.fromJson(Map<String, dynamic> json) {

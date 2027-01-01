@@ -1,9 +1,12 @@
 import 'dart:convert';
 import '../constraints/constraints.dart';
+import '../geometry.dart';
 import '../objects/objects.dart';
 import '../transform.dart';
 
 class SceneData {
+  GeometryKind get geometry => graph.geometry;
+  set geometry(GeometryKind value) => graph.geometry = value;
   String title = 'Untitled Drawing';
   String description = '';
   double zoom = 1.0;
@@ -17,11 +20,14 @@ class SceneData {
 
   List<dynamic> get drawables => objects;
 
-  SceneData();
+  SceneData({GeometryKind geometry = GeometryKind.hyperbolic}) {
+    graph.geometry = geometry;
+  }
 
   factory SceneData.fromJsonString(String jsonString) {
     final Map<String, dynamic> json = jsonDecode(jsonString);
     final scene = SceneData();
+    scene.geometry = GeometryKind.fromString(json['geometry'] as String?);
     scene.title = json['title'] as String? ?? 'Untitled Drawing';
     scene.description = json['description'] as String? ?? '';
     scene.zoom = (json['zoom'] as num?)?.toDouble() ?? 1.0;
@@ -48,6 +54,9 @@ class SceneData {
 
   Map<String, dynamic> toJson() {
     final map = graph.toJson();
+    if (geometry != GeometryKind.hyperbolic) {
+      map['geometry'] = geometry.id;
+    }
     map['title'] = title;
     map['description'] = description;
     map['zoom'] = zoom;

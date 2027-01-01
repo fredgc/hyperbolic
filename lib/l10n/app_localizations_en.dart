@@ -956,4 +956,25 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0, $_temp1, $_temp2';
   }
+
+  @override
+  String get geometryMenu => 'Geometry';
+
+  @override
+  String get geometryEuclidean => 'Euclidean';
+
+  @override
+  String get geometrySpherical => 'Spherical';
+
+  @override
+  String get geometryHyperbolic => 'Hyperbolic';
+
+  @override
+  String geometryActiveLabel(String name) {
+    return '$name (active)';
+  }
+
+  @override
+  String get undefinedIntersectionTooltip =>
+      'Undefined: objects do not intersect in the current geometry.';
 }

@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="generator" content="pandoc" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
-  <title>Guide des objets géométriques</title>
+  <title>Objets et liste des objets</title>
   <style>
     code{white-space: pre-wrap;}
     span.smallcaps{font-variant: small-caps;}
@@ -25,62 +25,111 @@
 </head>
 <body>
 <header id="title-block-header">
-<h1 class="title">Guide des objets géométriques</h1>
+<h1 class="title">Objets et liste des objets</h1>
 </header>
-<p>L’outil de dessin hyperbolique modélise les entités géométriques et
-les paramètres numériques dans le modèle du disque de
-Poincaré<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝔻</mi><mo>=</mo><mo stretchy="false" form="prefix">{</mo><mi>z</mi><mo>∈</mo><mi>ℂ</mi><mo>:</mo><mrow><mo stretchy="true" form="prefix">|</mo><mi>z</mi><mo stretchy="true" form="postfix">|</mo></mrow><mo>&lt;</mo><mn>1</mn><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">\mathbb{D} = \{z \in \mathbb{C} : |z| &lt; 1\}</annotation></semantics></math>.</p>
-<h2 id="points">1. Points</h2>
+<p>Chaque construction est bâtie à partir de quatre types d’objets :
+<strong>points</strong>, <strong>droites</strong> (droites complètes,
+demi-droites et segments), <strong>cercles</strong> et
+<strong>nombres</strong>.</p>
+<h2 id="signification-des-objets-selon-la-géométrie">Signification des
+objets selon la géométrie</h2>
+<table>
+<colgroup>
+<col style="width: 10%" />
+<col style="width: 25%" />
+<col style="width: 31%" />
+<col style="width: 32%" />
+</colgroup>
+<thead>
+<tr>
+<th>Objet</th>
+<th>Euclidienne</th>
+<th>Sphérique</th>
+<th>Hyperbolique</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Point</strong></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(x, y)</annotation></semantics></math>
+dans le plan plat</td>
+<td>Vecteur unitaire
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>,</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(x, y, z)</annotation></semantics></math></td>
+<td>Point dans le disque unité
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">|</mo><mi>z</mi><mo stretchy="false" form="prefix">|</mo><mo>&lt;</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">|z|&lt;1</annotation></semantics></math></td>
+</tr>
+<tr>
+<td><strong>Droite</strong></td>
+<td>Droite infinie</td>
+<td>Grand cercle complet</td>
+<td>Arc orthogonal ou diamètre du disque</td>
+</tr>
+<tr>
+<td><strong>Demi-dr.</strong></td>
+<td>Demi-droite depuis l’origine</td>
+<td>Demi-grand cercle depuis l’origine</td>
+<td>Arc/diamètre vers un point idéal</td>
+</tr>
+<tr>
+<td><strong>Segment</strong></td>
+<td>Segment droit fini</td>
+<td>Plus court arc de grand cercle</td>
+<td>Arc géodésique fini entre deux pts</td>
+</tr>
+<tr>
+<td><strong>Cercle</strong></td>
+<td>Cercle euclidien ordinaire</td>
+<td>Lieu à longueur d’arc constante</td>
+<td>Cercle euclidien à centre décalé</td>
+</tr>
+<tr>
+<td><strong>Angle</strong></td>
+<td>Angle planaire standard</td>
+<td>Angle entre tangentes des cercles</td>
+<td>Angle conforme entre les tangentes</td>
+</tr>
+<tr>
+<td><strong>Distance</strong></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">2\times</annotation></semantics></math>
+longueur euclid.</td>
+<td>Longueur d’arc (max
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>π</mi><annotation encoding="application/x-tex">\pi</annotation></semantics></math>)</td>
+<td>Métrique hyperbolique (non bornée)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="la-boîte-de-dialogue-liste-des-objets">La boîte de dialogue
+Liste des objets</h2>
+<p>Ouvrez le bouton de la liste <strong>Objets</strong> en haut à droite
+pour inspecter et modifier chaque objet de la figure actuelle. Chaque
+ligne comprend :</p>
 <ul>
-<li><p><strong>Points libres</strong> : Sélectionnez l’outil
-<strong>Point</strong> et cliquez n’importe oùà l’intérieur du disque
-unité. Les points libres peuventêtre déplacés partout dans le
-disque.</p></li>
-<li><p><strong>Points contraints</strong> : Des points peuventêtre
-créésàl’intersection de deux droites ou cerclesàl’aide de l’outil
-<strong>Intersection</strong>.</p></li>
-<li><p><strong>Modifier des points</strong> : Cliquez sur un point avec
-l’outil <strong>Sélectionner</strong> pour afficher sa barre de
-propriétés. Vous pouvez le renommer, modifier sa couleur ou changer son
-verrouillage.</p></li>
+<li><p><strong>Icône de couleur (à gauche)</strong> : cliquez sur
+l’icône de l’objet pour ouvrir un menu contextuel et modifier sa couleur
+de palette (prend en charge Annuler/Rétablir).</p></li>
+<li><p><strong>Nom modifiable</strong> : cliquez sur le nom pour
+renommer l’objet directement.</p></li>
+<li><p><strong>Infobulle au survol</strong> : survolez une ligne pour
+voir comment l’objet a été créé (par exemple, <em>« Intersection de L1
+et L2 »</em>, <em>« Segment passant par P et Q »</em>, ou <em>« Cercle
+centré en A passant par B »</em>).</p></li>
+<li><p><strong>Indicateur non défini (<code>link_off</code>)</strong> :
+apparaît à côté d’un point d’intersection lorsque ses objets générateurs
+ne se coupent plus dans la géométrie actuelle (par exemple, après un
+changement de géométrie).</p></li>
+<li><p><strong>Afficher / Masquer (icône œil)</strong> : bascule la
+visibilité sans supprimer les objets dépendants. Les objets
+intermédiaires masqués restent des contraintes actives.</p></li>
+<li><p><strong>Verrouiller / Déverrouiller (icône cadenas)</strong> :
+fige la position ou la valeur d’un objet. Le solveur de contraintes
+respecte les objets verrouillés lors du déplacement d’autres parties de
+la construction.</p></li>
 </ul>
-<h2 id="droites-et-segments-géodésiques">2. Droites et segments
-géodésiques</h2>
-<ul>
-<li><p><strong>Droites hyperboliques</strong> : Sélectionnez l’outil
-<strong>Droite</strong>, puis cliquez sur deux points existants (ou sur
-des zones vides pour créer des points). La droite géodésique traverse le
-disque orthogonalement au cercle limite.</p></li>
-<li><p><strong>Segments</strong> : Sélectionnez l’outil
-<strong>Segment</strong> et cliquez sur deux extrémités pour créer un
-segment géodésique fini.</p></li>
-<li><p><strong>Style et couleur</strong> : Sélectionnez une droite ou un
-segment pour le renommer ou personnaliser la couleur du tracédans la
-barre des propriétés.</p></li>
-</ul>
-<h2 id="cercles-hyperboliques">3. Cercles hyperboliques</h2>
-<ul>
-<li><p><strong>Création de cercles</strong> : Sélectionnez l’outil
-<strong>Cercle</strong>. Cliquez sur le premier point servant de centre
-hyperbolique, puis sur un second point pour définir le rayon.</p></li>
-<li><p><strong>Propriétés</strong> : Dans le modèle de Poincaré, les
-cercles hyperboliques apparaissent comme des cercles euclidiens dont le
-centre est décalévers l’origine du disque.</p></li>
-</ul>
-<h2 id="nombres-et-mesures">4. Nombres et mesures</h2>
-<ul>
-<li><p><strong>Distance</strong> : Sélectionnez l’outil
-<strong>Distance</strong> et cliquez sur deux points. Un nouveau nombre
-représentant la distance hyperbolique s’ajouteàla liste.</p></li>
-<li><p><strong>Angle</strong> : Sélectionnez l’outil
-<strong>Angle</strong> et cliquez sur trois points pour mesurer l’angle
-conforme hyperbolique.</p></li>
-<li><p><strong>Paramètres libres</strong> : Dans le panneau des nombres,
-cliquez sur <strong>+</strong> pour ajouter un paramètre scalaire
-libre.</p></li>
-<li><p><strong>Ajustement par curseur</strong> : Cliquez sur un nombre
-dans le panneau pour activer le curseur interactif situésous le
-canevas.</p></li>
-</ul>
+<h2 id="sélection-et-parcours-des-objets">Sélection et parcours des
+objets</h2>
+<p>Avec l’outil <strong>Sélectionner</strong> (<code>Esc</code>),
+cliquez sur un objet sur le canevas pour le sélectionner. Si plusieurs
+objets se superposent au même endroit, cliquer plusieurs fois les
+parcourt du plus proche au plus éloigné.</p>
 </body>
 </html>

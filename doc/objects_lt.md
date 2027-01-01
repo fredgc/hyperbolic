@@ -1,54 +1,54 @@
 ---
-title: Geometrinių objektų gidas
+title: Objektai ir objektų sąrašas
 ---
 
-Hiperbolinės geometrijos braižymoįrankis modeliuoja geometrinius darinius ir
-skaitinius parametrus Poincarédisko modelyje $\mathbb{D} = \{z \in \mathbb{C}
-: |z| < 1\}$.
+Kiekviena konstrukcija sudaroma iš keturių tipų objektų: **taškų**,
+**tiesių** (pilnų tiesių, spindulių ir atkarpų), **apskritimų** ir
+**skaičių**.
 
-## 1. Taškai
+## Ką objektai reiškia kiekvienoje geometrijoje
 
-* **Laisvieji taškai**: pasirinkiteįrankį**Taškas** ir spustelėkite bet kur
-  vienetinio disko viduje. Laisvuosius taškus galima laisvai vilkti disko
-  ribose.
+| Objektas     | Euklido                          | Sferinė                               | Hiperbolinė                          |
+| ------------ | -------------------------------- | ------------------------------------- | ------------------------------------ |
+| **Taškas**   | $(x, y)$ plokštumoje             | Vienetinis vektorius $(x, y, z)$      | Taškas atvirame diske $|z|<1$        |
+| **Tiesė**    | Begalinė tiesė                   | Pilnas didysis apskritimas            | Statmenas lankas arba skersmuo diske |
+| **Spindulys**| Pustiesė nuo pradžios taško      | Pusė didžiojo apskritimo              | Lankas/skersmuo iki idealaus galo    |
+| **Atkarpa**  | Baigtinė tiesi atkarpa           | Trumpesnis didžiojo apskritimo lankas | Baigtinis geodezinės lankas          |
+| **Apskrit.** | Įprastas Euklido apskritimas     | Vienodo lanko ilgio taškų aibė        | Euklido apskritimas su paslinktu c.  |
+| **Kampas**   | Standartinis plokštumos kampas   | Kampas tarp didžiojo apskr. liestinių | Konforminis kampas tarp liestinių    |
+| **Atstumas** | $2\times$ Euklido ilgis          | Didžiojo apskritimo lankas (maks $\pi$)| Hiperbolinė metrika (neribota)      |
 
-* **Sąlyginiai taškai**: taškus galima sukurti kaip dviejųtiesiųar apskritimų
-  sankirtąnaudojantįrankį**Sankirta**.
+## Objektų sąrašo dialogas
 
-* **Taškųredagavimas**: spustelėkite taškąsuįrankiu **Pasirinkti**, kad
-  atvertumėte savybiųjuostą. Galite pervardyti tašką, pakeisti jo spalvąarba
-  užrakinti.
+Atverkite mygtuką **Objektai** viršutinėje dešinėje juostoje, kad
+peržiūrėtumėte ir redaguotumėte kiekvieną dabartinio brėžinio objektą.
+Kiekvienoje eilutėje yra:
 
-## 2. Geodezinės tiesės ir atkarpos
+* **Spalvos piktograma (kairėje)**: spustelėkite objekto piktogramą, kad
+  atvertumėte iškylantįjį meniu ir pakeistumėte paletės spalvą (palaiko
+  atšaukimą ir pakartojimą).
 
-* **Hiperbolinės tiesės**: pasirinkiteįrankį**Tiesė** ir spustelėkite du
-  taškus (arba tuščiąvietąnaujiems taškams sukurti). Geodezinėtiesėbrėžiama
-  statmenai ribiniam apskritimui.
+* **Redaguojamas pavadinimas**: spustelėkite pavadinimą, kad pervadintumėte
+  objektą tiesiogiai sąraše.
 
-* **Atkarpos**: pasirinkiteįrankį**Atkarpa** ir spustelėkite du galinius
-  taškus, kad sukurtumėte baigtinęgeodezinęatkarpą.
+* **Užvedimo patarimas**: užveskite pelę ant eilutės, kad pamatytumėte, kaip
+  objektas buvo sukurtas (pavyzdžiui, *„L1 ir L2 sankirta“*, *„Atkarpa per P
+  ir Q“* arba *„Apskritimas su centru A per B“*).
 
-* **Stilius ir spalva**: pasirinkite tiesęarba atkarpąsavybiųjuostoje, kad
-  pakeistumėte jos pavadinimąar brūkšnio spalvą.
+* **Neapibrėžtumo indikatorius (`link_off`)**: atsiranda šalia sankirtos
+  taško, kai jo apibrėžiantys objektai dabartinėje geometrijoje nebesusikerta
+  (pavyzdžiui, perjungus geometriją).
 
-## 3. Hiperboliniai apskritimai
+* **Rodyti / slėpti (akies piktograma)**: perjunkite matomumą neištrindami
+  priklausomų objektų. Paslėpti tarpiniai objektai lieka aktyvūs
+  apribojimai.
 
-* **Apskritimųkūrimas**: pasirinkiteįrankį**Apskritimas**. Spustelėkite
-  pirmąjįtaškąkaip hiperbolinįcentrą, o antrąjį–spinduliui nustatyti.
+* **Užrakinti / atrakinti (spynos piktograma)**: užfiksuokite objekto padėtį
+  arba reikšmę. Apribojimų sprendiklis atsižvelgia į užrakintus objektus
+  tempiant kitas konstrukcijos dalis.
 
-* **Savybės**: Poincarémodelyje hiperboliniai apskritimai atvaizduojami kaip
-  Euklido apskritimai, kuriųcentras pasislinkęs disko centro link.
+## Žymėjimas ir perėjimas per objektus
 
-## 4. Skaičiai ir matavimai
-
-* **Atstumas**: pasirinkiteįrankį**Atstumas** ir spustelėkite du taškus.
-  Hiperbolinįatstumąreiškiantis skaičius pridedamas prie parametrųsąrašo.
-
-* **Kampas**: pasirinkiteįrankį**Kampas** ir spustelėkite tris taškus, kad
-  išmatuotumėte konforminįhiperbolinįkampą.
-
-* **Laisvieji parametrai**: skaičiųskydelyje spustelėkite **+**, kad
-  pridėtumėte laisvąskaliarinįparametrą.
-
-* **Derinimasšliaužikliu**: spustelėkite skaičiųskydelyje, kad suaktyvintumėte
-  pagrindinįšliaužiklįpo drobe.
+Su įrankiu **Žymėti** (`Esc`) spustelėkite objektą drobėje, kad jį
+pažymėtumėte. Jei toje pačioje vietoje persidengia keli objektai,
+pakartotiniai paspaudimai pereina per juos nuo artimiausio iki tolimiausio.

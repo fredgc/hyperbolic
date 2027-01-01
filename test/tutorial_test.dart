@@ -9,6 +9,7 @@ import 'package:shared_preferences_platform_interface/shared_preferences_async_p
 import 'package:hyperbolic/constraints/constraints.dart';
 import 'package:hyperbolic/file_holder.dart';
 import 'package:hyperbolic/file_manager.dart';
+import 'package:hyperbolic/geometry.dart';
 import 'package:hyperbolic/my_app.dart';
 import 'package:hyperbolic/objects/objects.dart';
 import 'package:hyperbolic/scene/scene_data.dart';
@@ -656,18 +657,11 @@ All done.
         await tester.pumpAndSettle();
         expect(find.text('Done'), findsOneWidget);
 
-        // Tap Finish -> shows completion card
+        // Tap Finish (keep scene) -> skips completion dialog & closes card
+        expect(find.text('Finish (keep scene)'), findsOneWidget);
         await tester.tap(find.byKey(const ValueKey('tutorial-next-btn')));
         await tester.pumpAndSettle();
-        expect(find.text('Tutorial Completed!'), findsOneWidget);
-        expect(
-          find.byKey(const ValueKey('tutorial-finish-btn')),
-          findsOneWidget,
-        );
-
-        // Tap Finish (Keep Scene) -> closes tutorial card
-        await tester.tap(find.byKey(const ValueKey('tutorial-finish-btn')));
-        await tester.pumpAndSettle();
+        expect(find.text('Tutorial Completed!'), findsNothing);
         expect(find.byType(TutorialCard), findsNothing);
 
         // Start again and verify Close button dismisses the card
@@ -714,7 +708,7 @@ All done.
 
         final scene = app.manager.current.scene!;
         final d1 = scene.data.objects.whereType<NumberObject>().firstWhere(
-          (n) => n.name == 'd1',
+          (n) => n.name == 'A-B',
         );
         scene.selectObject(d1);
         await tester.pump();
@@ -979,9 +973,7 @@ All done.
         await tester.pumpAndSettle();
         await tester.tap(find.text('Tutorials'));
         await tester.pumpAndSettle();
-        await tester.tap(
-          find.text('1. Introduction: Using the Hyperbolic Geometry Tool'),
-        );
+        await tester.tap(find.text('1. Introduction: Using the Geometry Tool'));
         await tester.pumpAndSettle();
 
         // Active tool and in-progress creation are cancelled immediately,
@@ -1301,7 +1293,7 @@ All done.
         // After picking P: no canvas tap hand to the right of P; highlight d1.
         scene.creationFirstObjId = p.id;
         expect(ctrl.canvasCue, isNull);
-        expect(ctrl.currentHighlightId, equals('object.d1'));
+        expect(ctrl.currentHighlightId, equals('object.A-B'));
 
         // Complete step 3 (circle c1), move to step 4 (point on c1).
         ctrl.doItForMe();
@@ -1461,100 +1453,70 @@ All done.
       },
     );
 
-    test(
-      'Tutorial 5 constructs a point on line AB via a second line and hides p1, p2, l1',
-      () async {
-        final app = MyApp.fullApp();
-        app.manager.driveAccess.isTesting = true;
-        await app.initialize();
+    test('Tutorial 5 constructs a point on line AB via a second line', () async {
+      final app = MyApp.fullApp();
+      app.manager.driveAccess.isTesting = true;
+      await app.initialize();
 
-        final file = File('assets/tutorials/05_point_on_line_and_hide.md');
-        final tutorial = Tutorial.fromMarkdown(file.readAsStringSync());
-        expect(tutorial.steps.length, equals(6));
+      final file = File('assets/tutorials/05_point_on_line_and_hide.md');
+      final tutorial = Tutorial.fromMarkdown(file.readAsStringSync());
+      expect(tutorial.steps.length, equals(5));
 
-        final scene = SceneView(app.manager, app.settings, SceneData());
-        app.manager.current.scene = scene;
-        final ctrl = TutorialController(scene, tutorial);
+      final scene = SceneView(app.manager, app.settings, SceneData());
+      app.manager.current.scene = scene;
+      final ctrl = TutorialController(scene, tutorial);
 
-        // Step 1: Setup Line AB (A, B, AB).
-        expect(scene.data.objects.whereType<PointObject>().length, equals(2));
-        expect(scene.data.objects.whereType<LineObject>().length, equals(1));
-        expect(
-          scene.data.objects.whereType<LineObject>().first.name,
-          equals('AB'),
-        );
-        expect(ctrl.isContinueEnabled, isTrue);
-        ctrl.nextStep();
+      // Step 1: Setup Line AB (A, B, AB).
+      expect(scene.data.objects.whereType<PointObject>().length, equals(2));
+      expect(scene.data.objects.whereType<LineObject>().length, equals(1));
+      expect(
+        scene.data.objects.whereType<LineObject>().first.name,
+        equals('AB'),
+      );
+      expect(ctrl.isContinueEnabled, isTrue);
+      ctrl.nextStep();
 
-        // Step 2: Place two points p1 and p2 on opposite sides of AB.
-        expect(ctrl.isContinueEnabled, isFalse);
-        scene.currentTool.value = HyperbolicTool.point;
-        final p1 = scene.createFreePoint(const HyperbolicPoint(0.0, 0.35));
-        expect(p1.name, equals('p1'));
-        expect(ctrl.isContinueEnabled, isFalse);
-        final p2 = scene.createFreePoint(const HyperbolicPoint(0.0, -0.35));
-        expect(p2.name, equals('p2'));
-        expect(ctrl.isContinueEnabled, isTrue);
-        ctrl.nextStep();
+      // Step 2: Place two points p1 and p2 on opposite sides of AB.
+      expect(ctrl.isContinueEnabled, isFalse);
+      scene.currentTool.value = HyperbolicTool.point;
+      final p1 = scene.createFreePoint(const HyperbolicPoint(0.0, 0.35));
+      expect(p1.name, equals('p1'));
+      expect(ctrl.isContinueEnabled, isFalse);
+      final p2 = scene.createFreePoint(const HyperbolicPoint(0.0, -0.35));
+      expect(p2.name, equals('p2'));
+      expect(ctrl.isContinueEnabled, isTrue);
+      ctrl.nextStep();
 
-        // Step 3: Draw the second line l1 through p1 and p2.
-        expect(ctrl.isContinueEnabled, isFalse);
-        scene.currentTool.value = HyperbolicTool.line;
-        final l1 = scene.createLine(p1.id, p2.id, style: LineStyle.fullLine);
-        expect(l1.name, equals('l1'));
-        expect(ctrl.isContinueEnabled, isTrue);
-        ctrl.nextStep();
+      // Step 3: Draw the second line l1 through p1 and p2.
+      expect(ctrl.isContinueEnabled, isFalse);
+      scene.currentTool.value = HyperbolicTool.line;
+      final l1 = scene.createLine(p1.id, p2.id, style: LineStyle.fullLine);
+      expect(l1.name, equals('L1'));
+      expect(ctrl.isContinueEnabled, isTrue);
+      ctrl.nextStep();
 
-        // Step 4: Intersect AB and l1 to create x1 on AB.
-        expect(ctrl.isContinueEnabled, isFalse);
-        final ab = scene.data.objects.whereType<LineObject>().firstWhere(
-          (l) => l.name == 'AB',
-        );
-        scene.currentTool.value = HyperbolicTool.intersection;
-        scene.createIntersection(ab.id, l1.id);
-        expect(ctrl.isContinueEnabled, isTrue);
-        final x1 = scene.data.objects.whereType<PointObject>().firstWhere(
-          (p) => p.name == 'x1',
-        );
-        expect(ab.line!.containsPoint(x1.point, eps: 1e-3), isTrue);
-        ctrl.nextStep();
+      // Step 4: Intersect AB and l1 to create x1 on AB.
+      expect(ctrl.isContinueEnabled, isFalse);
+      final ab = scene.data.objects.whereType<LineObject>().firstWhere(
+        (l) => l.name == 'AB',
+      );
+      scene.currentTool.value = HyperbolicTool.intersection;
+      scene.createIntersection(ab.id, l1.id);
+      expect(ctrl.isContinueEnabled, isTrue);
+      final x1 = scene.data.objects.whereType<PointObject>().firstWhere(
+        (p) => p.name == 'x1',
+      );
+      expect(ab.line!.containsPoint(x1.point, eps: 1e-3), isTrue);
 
-        // Step 5: Hide intermediate objects p1, p2, and l1.
-        final hideDirectives = ctrl.currentStep!.directives
-            .whereType<HideIntermediatesDirective>()
-            .toList();
-        expect(hideDirectives.length, equals(3));
-        expect(
-          hideDirectives.map((d) => d.statusText(scene)).toList(),
-          equals(['Hide p1', 'Hide p2', 'Hide l1']),
-        );
-        expect(ctrl.isContinueEnabled, isFalse);
+      // Step 5: Complete.
+      ctrl.nextStep();
+      expect(ctrl.isContinueEnabled, isTrue);
+      ctrl.nextStep();
+      expect(ctrl.isCompleted, isTrue);
 
-        // Hiding p1 and p2 alone is not enough.
-        scene.setObjectVisible(p1, false);
-        expect(hideDirectives[0].isSatisfied(scene), isTrue);
-        expect(ctrl.isContinueEnabled, isFalse);
-        scene.setObjectVisible(p2, false);
-        expect(hideDirectives[1].isSatisfied(scene), isTrue);
-        expect(ctrl.isContinueEnabled, isFalse);
-
-        // Hiding l1 completes the step while AB and x1 remain visible.
-        scene.setObjectVisible(l1, false);
-        expect(hideDirectives[2].isSatisfied(scene), isTrue);
-        expect(ctrl.isContinueEnabled, isTrue);
-        expect(ab.visible, isTrue);
-        expect(x1.visible, isTrue);
-
-        // Step 6: Complete.
-        ctrl.nextStep();
-        expect(ctrl.isContinueEnabled, isTrue);
-        ctrl.nextStep();
-        expect(ctrl.isCompleted, isTrue);
-
-        ctrl.dispose();
-        scene.dispose();
-      },
-    );
+      ctrl.dispose();
+      scene.dispose();
+    });
 
     test(
       'Tutorial 8 step 2 rejects a circle too small to cross L and accepts one crossing L',
@@ -1730,6 +1692,70 @@ $longParagraphs
         await tester.pumpAndSettle();
         expect(find.text('Second Long Step'), findsOneWidget);
         expect(scrollController.offset, equals(0.0));
+      },
+    );
+
+    testWidgets(
+      'Tutorial hover descriptions have no literal newlines and do not overflow',
+      (tester) async {
+        final tutorials = getBuiltInTutorials(includeDev: false);
+        expect(tutorials, isNotEmpty);
+
+        for (final t in tutorials) {
+          for (final g in GeometryKind.values) {
+            final tip = t.descriptionForGeometry(g);
+            expect(
+              tip,
+              isNotEmpty,
+              reason: '${t.assetPath} ($g) has empty hover description',
+            );
+            expect(
+              tip.contains(r'\n'),
+              isFalse,
+              reason: '${t.assetPath} ($g) tooltip contains literal \\n: $tip',
+            );
+            expect(
+              tip.contains('\n'),
+              isFalse,
+              reason: '${t.assetPath} ($g) tooltip contains raw newline: $tip',
+            );
+            expect(
+              tip.contains(':::'),
+              isFalse,
+              reason: '${t.assetPath} ($g) tooltip contains ::: fence: $tip',
+            );
+          }
+        }
+
+        // Verify Tooltip displays cleanly without overflow on a narrow screen.
+        tester.view.physicalSize = const Size(360, 640);
+        tester.view.devicePixelRatio = 1.0;
+        addTearDown(() {
+          tester.view.resetPhysicalSize();
+          tester.view.resetDevicePixelRatio();
+        });
+
+        final sampleTip = tutorials.first.descriptionForGeometry(
+          GeometryKind.hyperbolic,
+        );
+        final tooltipKey = GlobalKey<TooltipState>();
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: Center(
+                child: Tooltip(
+                  key: tooltipKey,
+                  message: sampleTip,
+                  child: const Text('1. Introduction'),
+                ),
+              ),
+            ),
+          ),
+        );
+        tooltipKey.currentState!.ensureTooltipVisible();
+        await tester.pumpAndSettle();
+        expect(find.text(sampleTip), findsOneWidget);
+        expect(tester.takeException(), isNull);
       },
     );
   });

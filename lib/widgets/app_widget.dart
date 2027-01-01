@@ -12,6 +12,8 @@ import 'package:go_router/go_router.dart';
 import '../constraints/constraints.dart';
 import '../edit.dart';
 import '../file_manager.dart';
+import '../geometry.dart';
+import '../geometry_engine.dart';
 import '../help.dart';
 import '../keyboard_detector.dart';
 import '../l10n/l10n_extension.dart';
@@ -57,6 +59,7 @@ class AppWidget extends StatefulWidget {
 class AppWidgetState extends State<AppWidget>
     with SingleTickerProviderStateMixin, WidgetsBindingObserver {
   final MyMenu viewMenu = MyMenu('View');
+  final MyMenu geometryMenu = MyMenu('Geometry');
   final MyShortcutManager shortcutManager = MyShortcutManager();
   late StreamSubscription _fileListener;
   late StreamSubscription _settingsListener;
@@ -68,6 +71,7 @@ class AppWidgetState extends State<AppWidget>
   bool _resumeTickerOnForeground = false;
   NumberObject? _boundNumber;
   MacroRecorderController? _recorderController;
+  Offset _tutorialCardOffset = Offset.zero;
   final Map<ToolGroup, HyperbolicTool> _groupActiveTool = {
     for (final g in ToolGroup.values) g: g.tools.first,
   };
@@ -80,6 +84,8 @@ class AppWidgetState extends State<AppWidget>
   bool get isEditingText => isEditingTextField();
 
   void selectTool(HyperbolicTool tool) {
+    final geometry = widget.sceneViewer.data.geometry;
+    if (tool == HyperbolicTool.moveDisk && !geometry.hasMobiusMove) return;
     if (!widget.sceneViewer.isToolUnlocked(tool)) return;
     final selectedObj = widget.sceneViewer.selected;
     if ((tool == HyperbolicTool.measureCoordinateX ||
@@ -274,6 +280,7 @@ class AppWidgetState extends State<AppWidget>
     WidgetsBinding.instance.addObserver(this);
     widget.sceneViewer.ensureToolListener();
     _setupViewMenu();
+    _setupGeometryMenu();
     _setupShortcuts();
     _numberSlider = MySlider('', -10.0, 10.0, 0.0);
     _numberSlider.allowAnimate = false;
@@ -338,6 +345,7 @@ class AppWidgetState extends State<AppWidget>
     widget.tutorialMenu.isExpanded = oldWidget.tutorialMenu.isExpanded;
     widget.editMenu.isExpanded = oldWidget.editMenu.isExpanded;
     _setupViewMenu();
+    _setupGeometryMenu();
     _setupShortcuts();
   }
 
@@ -346,6 +354,7 @@ class AppWidgetState extends State<AppWidget>
     super.reassemble();
     widget.sceneViewer.ensureToolListener();
     _setupViewMenu();
+    _setupGeometryMenu();
     _setupShortcuts();
   }
 
@@ -468,6 +477,81 @@ class AppWidgetState extends State<AppWidget>
     } finally {
       _updatingSlider = false;
     }
+  }
+
+  void switchGeometry(GeometryKind target) {
+    final scene = widget.sceneViewer;
+    final previous = scene.data.geometry;
+    widget.fileManager.defaultGeometry = target;
+    widget.fileManager.syncAddressBar(geometry: target);
+    if (previous == target) return;
+
+    // Convert free points via the common tangent-plane bridge at the origin.
+    // Derived objects (including intersections) re-evaluate under the new
+    // geometry; impossible intersections remain hidden rather than deleted.
+    for (final obj in scene.data.objects.whereType<PointObject>()) {
+      final cid = obj.constraintId;
+      final isFree =
+          cid == null ||
+          scene.data.graph.constraints.any(
+            (c) => c.id == cid && c is FreePointConstraint,
+          );
+      if (isFree) {
+        if (target == GeometryKind.spherical) {
+          final sp = previous == GeometryKind.spherical
+              ? obj.effectiveSpherePoint
+              : EuclideanGeometry.convertToSphere(obj.point, from: previous);
+          obj.setSpherePoint(sp);
+        } else if (previous == GeometryKind.spherical) {
+          obj.point = EuclideanGeometry.convertFromSphere(
+            obj.effectiveSpherePoint,
+            to: target,
+          );
+          obj.spherePoint = null;
+        } else {
+          obj.point = EuclideanGeometry.convertPoint(
+            obj.point,
+            from: previous,
+            to: target,
+          );
+          obj.spherePoint = null;
+        }
+      }
+    }
+
+    scene.data.geometry = target;
+
+    if (!target.hasMobiusMove &&
+        scene.currentTool.value == HyperbolicTool.moveDisk) {
+      scene.currentTool.value = HyperbolicTool.panZoom;
+    }
+
+    scene.data.graph.evaluateAll();
+    scene.transform.resetAll();
+    widget.fileManager.maybeChange();
+    _setupGeometryMenu();
+    scene.requestRepaintScene();
+    if (mounted) setState(() {});
+  }
+
+  void _setupGeometryMenu() {
+    final current = widget.sceneViewer.data.geometry;
+    String labelFor(GeometryKind kind) =>
+        kind == current ? '${kind.displayName} (active)' : kind.displayName;
+    geometryMenu.items = [
+      MyMenuItem(
+        labelFor(GeometryKind.euclidean),
+        callback: () => switchGeometry(GeometryKind.euclidean),
+      ),
+      MyMenuItem(
+        labelFor(GeometryKind.spherical),
+        callback: () => switchGeometry(GeometryKind.spherical),
+      ),
+      MyMenuItem(
+        labelFor(GeometryKind.hyperbolic),
+        callback: () => switchGeometry(GeometryKind.hyperbolic),
+      ),
+    ];
   }
 
   void _setupViewMenu() {
@@ -701,10 +785,49 @@ class AppWidgetState extends State<AppWidget>
               ),
             ),
             const Divider(),
-            widget.fileMenu.buildDrawerList(context),
             widget.tutorialMenu.buildDrawerList(context),
+            widget.fileMenu.buildDrawerList(context),
             widget.editMenu.buildDrawerList(context),
             viewMenu.buildDrawerList(context),
+            () {
+              final current = widget.sceneViewer.data.geometry;
+              final l10n = context.l10n;
+              String nameFor(GeometryKind kind) => switch (kind) {
+                GeometryKind.euclidean => l10n.geometryEuclidean,
+                GeometryKind.spherical => l10n.geometrySpherical,
+                GeometryKind.hyperbolic => l10n.geometryHyperbolic,
+              };
+              String labelFor(GeometryKind kind) => kind == current
+                  ? l10n.geometryActiveLabel(nameFor(kind))
+                  : nameFor(kind);
+              String tipFor(GeometryKind kind) => switch (kind) {
+                GeometryKind.euclidean =>
+                  'Euclidean - traditional geometry with all five postulates',
+                GeometryKind.spherical =>
+                  'Spherical - because who needs parallel lines?',
+                GeometryKind.hyperbolic =>
+                  'Hyperbolic - because sometimes you want lots of parallel lines',
+              };
+              final localizedGeometryMenu = MyMenu(l10n.geometryMenu)
+                ..items = [
+                  MyMenuItem(
+                    labelFor(GeometryKind.euclidean),
+                    tip: tipFor(GeometryKind.euclidean),
+                    callback: () => switchGeometry(GeometryKind.euclidean),
+                  ),
+                  MyMenuItem(
+                    labelFor(GeometryKind.spherical),
+                    tip: tipFor(GeometryKind.spherical),
+                    callback: () => switchGeometry(GeometryKind.spherical),
+                  ),
+                  MyMenuItem(
+                    labelFor(GeometryKind.hyperbolic),
+                    tip: tipFor(GeometryKind.hyperbolic),
+                    callback: () => switchGeometry(GeometryKind.hyperbolic),
+                  ),
+                ];
+              return localizedGeometryMenu.buildDrawerList(context);
+            }(),
             const Divider(),
             ListTile(
               leading: const Icon(Icons.info_outline),
@@ -990,11 +1113,37 @@ class AppWidgetState extends State<AppWidget>
     );
   }
 
+  List<HyperbolicTool> _visibleToolsForGroup(ToolGroup group) {
+    final geometry = widget.sceneViewer.data.geometry;
+    return [
+      for (final tool in group.tools)
+        if (tool != HyperbolicTool.moveDisk || geometry.hasMobiusMove) tool,
+    ];
+  }
+
+  String _toolLabel(BuildContext context, HyperbolicTool tool) {
+    final geometry = widget.sceneViewer.data.geometry;
+    if (geometry == GeometryKind.spherical) {
+      if (tool == HyperbolicTool.panZoom) return geometry.panZoomLabel;
+      if (tool == HyperbolicTool.measureCoordinateX) {
+        return geometry.coordXLabel;
+      }
+      if (tool == HyperbolicTool.measureCoordinateY) {
+        return geometry.coordYLabel;
+      }
+    }
+    return tool.localizedLabel(context.l10n);
+  }
+
   Widget _buildToolGroupButton(ToolGroup group, HyperbolicTool activeTool) {
+    final visibleTools = _visibleToolsForGroup(group);
     HyperbolicTool currentGroupTool =
-        _groupActiveTool[group] ?? group.tools.first;
+        _groupActiveTool[group] ?? visibleTools.first;
+    if (!visibleTools.contains(currentGroupTool)) {
+      currentGroupTool = visibleTools.first;
+    }
     if (!widget.sceneViewer.isToolUnlocked(currentGroupTool)) {
-      final firstUnlocked = group.tools
+      final firstUnlocked = visibleTools
           .where(widget.sceneViewer.isToolUnlocked)
           .firstOrNull;
       if (firstUnlocked != null) {
@@ -1010,13 +1159,14 @@ class AppWidgetState extends State<AppWidget>
     final isGroupActive =
         activeMacro != null ||
         (widget.sceneViewer.activeMacro == null &&
-            group.tools.contains(activeTool));
+            visibleTools.contains(activeTool));
     final groupLabel = group.localizedLabel(context.l10n);
+    final currentLabel = _toolLabel(context, currentGroupTool);
     final baseTooltip = activeMacro != null
         ? activeMacro.name
         : (currentGroupTool.shortcutKey != null
-              ? '${currentGroupTool.localizedLabel(context.l10n)} (${currentGroupTool.shortcutKey})'
-              : currentGroupTool.localizedLabel(context.l10n));
+              ? '$currentLabel (${currentGroupTool.shortcutKey})'
+              : currentLabel);
 
     final menuKey = _groupMenuKeys[group];
 
@@ -1052,17 +1202,13 @@ class AppWidgetState extends State<AppWidget>
                   : null,
               label: isGroupActive
                   ? Text(
-                      activeMacro != null
-                          ? activeMacro.name
-                          : currentGroupTool.localizedLabel(context.l10n),
+                      activeMacro != null ? activeMacro.name : currentLabel,
                       style: const TextStyle(fontSize: 12.0),
                     )
                   : Icon(
                       currentGroupTool.icon,
                       size: 16.0,
-                      semanticLabel: currentGroupTool.localizedLabel(
-                        context.l10n,
-                      ),
+                      semanticLabel: currentLabel,
                     ),
               showCheckmark: false,
               visualDensity: VisualDensity.compact,
@@ -1076,7 +1222,7 @@ class AppWidgetState extends State<AppWidget>
                   ? (selected) {
                       if (activeMacro != null ||
                           (activeTool == currentGroupTool &&
-                              group.tools.length > 1)) {
+                              visibleTools.length > 1)) {
                         menuKey?.currentState?.showButtonMenu();
                       } else {
                         selectTool(currentGroupTool);
@@ -1085,7 +1231,7 @@ class AppWidgetState extends State<AppWidget>
                   : null,
             ),
           ),
-          if (group.tools.length > 1)
+          if (visibleTools.length > 1)
             _wrapToolGroupMenuHighlight(
               group,
               currentGroupTool,
@@ -1124,7 +1270,7 @@ class AppWidgetState extends State<AppWidget>
                   },
                   itemBuilder: (context) {
                     return [
-                      for (final tool in group.tools)
+                      for (final tool in visibleTools)
                         PopupMenuItem<Object>(
                           value: tool,
                           enabled: widget.sceneViewer.isToolUnlocked(tool),
@@ -1143,8 +1289,8 @@ class AppWidgetState extends State<AppWidget>
                                 Flexible(
                                   child: Text(
                                     tool.shortcutKey != null
-                                        ? '${tool.localizedLabel(context.l10n)} (${tool.shortcutKey})'
-                                        : tool.localizedLabel(context.l10n),
+                                        ? '${_toolLabel(context, tool)} (${tool.shortcutKey})'
+                                        : _toolLabel(context, tool),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: TextStyle(
@@ -1227,7 +1373,20 @@ class AppWidgetState extends State<AppWidget>
                         ),
                         if (widget.settings.activeMacros.isNotEmpty)
                           const PopupMenuDivider(),
-                        for (final macro in widget.settings.activeMacros)
+                        for (final macro in widget.settings.activeMacros.where((
+                          m,
+                        ) {
+                          final g = widget.sceneViewer.data.geometry;
+                          if (m.id == 'builtin_limiting_parallel' &&
+                              !g.supportsLimitingParallel) {
+                            return false;
+                          }
+                          if (m.id == 'builtin_common_perpendicular' &&
+                              !g.supportsCommonPerpendicular) {
+                            return false;
+                          }
+                          return true;
+                        }))
                           PopupMenuItem<Object>(
                             value: macro,
                             child: Row(
@@ -1634,10 +1793,37 @@ class AppWidgetState extends State<AppWidget>
             return Stack(
               children: [
                 Positioned.fill(child: canvasWidget),
+                if (controller == null &&
+                    widget.settings.shouldShowTutorialHint &&
+                    widget.sceneViewer.data.objects.isEmpty &&
+                    widget.fileManager.builtInTutorials.isNotEmpty)
+                  Positioned(
+                    top: 12,
+                    left: 0,
+                    right: 0,
+                    child: Center(
+                      child: FilledButton.tonalIcon(
+                        key: const ValueKey('start-tutorial-hint-btn'),
+                        icon: const Icon(Icons.school_outlined, size: 18),
+                        label: const Text('Start Tutorial 1'),
+                        onPressed: () {
+                          widget.fileManager.loadFile(
+                            widget.fileManager.builtInTutorials.first,
+                          );
+                        },
+                      ),
+                    ),
+                  ),
                 if (controller != null)
                   Positioned(
-                    top: 16,
-                    right: 16,
+                    top: (16 + _tutorialCardOffset.dy).clamp(
+                      0.0,
+                      math.max(0.0, constraints.maxHeight - 60),
+                    ),
+                    right: (16 - _tutorialCardOffset.dx).clamp(
+                      0.0,
+                      math.max(0.0, constraints.maxWidth - 60),
+                    ),
                     child: ConstrainedBox(
                       constraints: BoxConstraints(
                         maxWidth: maxCardWidth,
@@ -1645,9 +1831,19 @@ class AppWidgetState extends State<AppWidget>
                       ),
                       child: TutorialCard(
                         controller: controller,
-                        onClose: () =>
-                            widget.fileManager.closeTutorial(keepScene: false),
-                        onFinish: widget.fileManager.finishTutorial,
+                        onDragDelta: (delta) {
+                          setState(() {
+                            _tutorialCardOffset += delta;
+                          });
+                        },
+                        onClose: () {
+                          _tutorialCardOffset = Offset.zero;
+                          widget.fileManager.closeTutorial(keepScene: false);
+                        },
+                        onFinish: () {
+                          _tutorialCardOffset = Offset.zero;
+                          widget.fileManager.finishTutorial();
+                        },
                       ),
                     ),
                   )
@@ -1768,6 +1964,7 @@ class ToolShortcutMapper implements ShortcutMapper {
       LogicalKeyboardKey.keyD: HyperbolicTool.measureDistance,
       LogicalKeyboardKey.keyA: HyperbolicTool.measureAngle,
       LogicalKeyboardKey.keyH: HyperbolicTool.moveDisk,
+      LogicalKeyboardKey.keyZ: HyperbolicTool.panZoom,
     };
 
     for (final entry in toolKeys.entries) {

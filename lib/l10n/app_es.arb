@@ -278,5 +278,11 @@
   "macroErrorShareEmpty": "No se puede compartir un script vacío.",
   "macroStatusCopiedShareLink": "Se copió el enlace compartible de \"{title}\" al portapapeles.",
   "poincareCanvasLabel": "Lienzo de geometría hiperbólica del disco de Poincaré",
-  "poincareCanvasValue": "{points, plural, =0{Sin puntos} =1{1 punto} other{{points} puntos}}, {lines, plural, =0{sin rectas} =1{1 recta} other{{lines} rectas}}, {circles, plural, =0{sin círculos} =1{1 círculo} other{{circles} círculos}}"
+  "poincareCanvasValue": "{points, plural, =0{Sin puntos} =1{1 punto} other{{points} puntos}}, {lines, plural, =0{sin rectas} =1{1 recta} other{{lines} rectas}}, {circles, plural, =0{sin círculos} =1{1 círculo} other{{circles} círculos}}",
+  "geometryMenu": "Geometría",
+  "geometryEuclidean": "Euclidiana",
+  "geometrySpherical": "Esférica",
+  "geometryHyperbolic": "Hiperbólica",
+  "geometryActiveLabel": "{name} (activa)",
+  "undefinedIntersectionTooltip": "Indefinido: los objetos no se intersecan en la geometría actual."
 }

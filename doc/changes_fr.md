@@ -6,6 +6,19 @@ Cette page présente les mises à jour importantes de l'**Outil de Dessin de
 Géométrie Hyperbolique**. Vous pouvez la rouvrir à tout moment depuis le menu
 **Aide (?)** ou le panneau latéral **Aide et documentation**.
 
+## Version 2.1
+
+-   **Géométries euclidienne et sphérique :** Ajout de la prise en charge de la
+    géométrie plane euclidienne et de la géométrie sphérique (sphère unité avec
+    grands cercles, demi-grands cercles pour les demi-droites, rotation/zoom 3D,
+    hémisphère arrière atténué, distances d'arc et coordonnées
+    latitude/longitude).
+
+-   **Sélection par URL et fichier :** Lancez directement dans une autre
+    géométrie avec `?geometry=euclidean` ou `?geometry=spherical` (ou les
+    sous-domaines `euclid.gchouse.org` et `sphere.gchouse.org`). Les fichiers
+    enregistrés mémorisent leur géométrie.
+
 ## Version 2.0 (Première version publique)
 
 Il s'agit de la première version publique de l'**Outil de Dessin de Géométrie

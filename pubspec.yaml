@@ -1,7 +1,7 @@
 name: hyperbolic
 description: "Hyperbolic Geometry Drawing Tool"
 publish_to: 'none'
-version: 2.0.40+7
+version: 2.1.36+9
 
 environment:
   sdk: ^3.12.2
@@ -136,6 +136,11 @@ flutter:
     - assets/terms_pt.html
     - assets/terms_zh.html
     - assets/tutorials.html
+    - assets/euclidean.html
+    - assets/spherical.html
+    - assets/hyperbolic.html
+    - assets/numbers.html
+    - assets/settings.html
     - assets/macros.html
     - assets/macro_language.html
     - assets/macro_functions.html

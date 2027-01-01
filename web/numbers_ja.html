@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>数値とスライダー</title>
+  <style>
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <link rel="stylesheet" href="css/doc_style.css" />
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">数値とスライダー</h1>
+</header>
+<p>数値は、自由パラメータ、測定された距離、角度、座標、および合計を表します。これらはキャンバスの横または下にある
+<strong>パラメータ / 数値</strong> パネルに表示されます。</p>
+<h2 id="数値の作成">数値の作成</h2>
+<ul>
+<li><p><strong>自由な数値</strong>: 測定メニューから
+<strong>自由な数値</strong> ツールを選択し、パラメータパネル下部の
+<strong>+</strong>
+ボタンをクリックして、編集可能なスカラーパラメータを追加します。</p></li>
+<li><p><strong>距離</strong>: <strong>距離</strong>
+ツールを選択して2点をクリックします。</p></li>
+<li><p><strong>角度</strong>: <strong>角度</strong>
+ツールを選択して3点（最初の点、頂点、2つ目の点）をクリックします。</p></li>
+<li><p><strong>座標（X / Y）</strong>: <strong>座標 X</strong> または
+<strong>座標 Y</strong>
+を選択して点をクリックします。球面幾何学では、これらは経度と緯度を返します。</p></li>
+<li><p><strong>数値の合計</strong>: <strong>数値の合計</strong>
+を選択し、パラメータパネルで2つ以上の数値を選んで <strong>完了</strong>
+をクリックします。</p></li>
+</ul>
+<h2 id="名前値単位の編集">名前・値・単位の編集</h2>
+<ul>
+<li><p><strong>名前変更</strong>:
+数値を選択し、ツールバーの名前欄で名前を編集します（例: <code>d1</code>
+を <code>R</code> に変更）。</p></li>
+<li><p><strong>単位の切り替え（角度）</strong>:
+角度の数値（または角度の合計）の横にある <code>rad</code> /
+<code>°</code>
+単位バッジをクリックして、ラジアンと度を切り替えます。</p></li>
+<li><p><strong>ロック / ロック解除</strong>:
+南京錠アイコンをクリックして、測定された距離や角度をロックします。ロックすると、接続された点をドラッグした際に、ロックされた値を保つようロックされていない祖先オブジェクトが調整されます。</p></li>
+</ul>
+<h2
+id="スライダーと上限下限の使い方">スライダーと上限・下限の使い方</h2>
+<p>パラメータパネル内の任意の数値をクリックすると、キャンバスの下にあるインタラクティブなスライダーにその数値が接続されます。</p>
+<ul>
+<li><p><strong>調整</strong>:
+スライダーのつまみをドラッグして、自由パラメータを変更したり、派生した距離や角度をリアルタイムに解いたりします。</p></li>
+<li><p><strong>アニメーション</strong>: スライダーの再生 /
+速度ボタンを使用して、数値を範囲内で滑らかにアニメーションさせます。終点に達するか、ソルバーが幾何学的な限界（球面上の距離
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>π</mi><annotation encoding="application/x-tex">\pi</annotation></semantics></math>
+など）に達すると、アニメーションは自動的に停止します。</p></li>
+<li><p><strong>最小 / 最大の上限変更</strong>:
+スライダーのどちらかの端を右クリックまたはダブルタップする（またはパラメータパネルの数値を右クリックする）と、範囲ダイアログが開き、カスタムの
+<strong>最小</strong> と <strong>最大</strong>
+の値を設定できます。</p></li>
+</ul>
+<h2 id="数値の並べ替え">数値の並べ替え</h2>
+<p>測定メニューから <strong>数値の並べ替え</strong>
+を選択すると、パラメータパネルにドラッグハンドルが表示され、リストを並べ替えることができます。</p>
+</body>
+</html>

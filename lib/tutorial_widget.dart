@@ -4,6 +4,8 @@ import 'package:flutter_markdown_plus_latex/flutter_markdown_plus_latex.dart';
 import 'package:flutter_math_fork/flutter_math.dart';
 import 'package:markdown/markdown.dart' as md;
 
+import 'geometry.dart';
+import 'geometry_engine.dart';
 import 'l10n/l10n_extension.dart';
 
 import 'scene/scene_view.dart';
@@ -17,7 +19,7 @@ class TutorialLatexInlineSyntax extends md.InlineSyntax {
         r'(\$\$((?:\\.|[^\\$])+?)\$\$)|'
         r'(\\\[((?:\\.|[^\\])+?)\\\])|'
         r'(\\\(((?:\\.|[^\\])+?)\\\))|'
-        r'''(\$([^\s$](?:\\.|[^\\\n$])*?[^\s$]|\S)\$)(?=[\s)\],;:?!"'~.\-’”»›）］｝！？。，：；]|$)''',
+        r'''(\$([^\s$](?:\\.|[^\\$])*?[^\s$]|\S)\$)(?=[\s)\],;:?!"'~.\-’”»›）］｝！？。，：；]|$)''',
       );
 
   @override
@@ -30,10 +32,10 @@ class TutorialLatexInlineSyntax extends md.InlineSyntax {
             raw.startsWith(r'\('))
         ? 2
         : 1;
-    final equation = raw.substring(
-      delimiterLength,
-      raw.length - delimiterLength,
-    );
+    final equation = raw
+        .substring(delimiterLength, raw.length - delimiterLength)
+        .replaceAll(RegExp(r'\s+'), ' ')
+        .trim();
 
     final element = md.Element.text('latex', equation);
     element.attributes['MathStyle'] = isDisplay ? 'display' : 'text';
@@ -101,12 +103,14 @@ class TutorialCard extends StatefulWidget {
   final TutorialController controller;
   final VoidCallback onClose;
   final VoidCallback? onFinish;
+  final ValueChanged<Offset>? onDragDelta;
 
   const TutorialCard({
     super.key,
     required this.controller,
     required this.onClose,
     this.onFinish,
+    this.onDragDelta,
   });
 
   @override
@@ -118,6 +122,21 @@ class _TutorialCardState extends State<TutorialCard> {
   bool _isMinimized = false;
   final ScrollController _scrollController = ScrollController();
   int _lastStepIndex = -1;
+
+  void _handleDrag(DragUpdateDetails details) {
+    if (widget.onDragDelta != null) {
+      widget.onDragDelta!(details.delta);
+    } else {
+      setState(() {
+        _offset += details.delta;
+      });
+    }
+  }
+
+  Widget _maybeTranslate(Widget child) {
+    if (widget.onDragDelta != null) return child;
+    return Transform.translate(offset: _offset, child: child);
+  }
 
   @override
   void initState() {
@@ -163,9 +182,8 @@ class _TutorialCardState extends State<TutorialCard> {
         final controller = widget.controller;
 
         if (controller.isCompleted) {
-          return Transform.translate(
-            offset: _offset,
-            child: Card(
+          return _maybeTranslate(
+            Card(
               elevation: 8,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(16),
@@ -218,14 +236,9 @@ class _TutorialCardState extends State<TutorialCard> {
         );
 
         if (_isMinimized) {
-          return Transform.translate(
-            offset: _offset,
-            child: GestureDetector(
-              onPanUpdate: (details) {
-                setState(() {
-                  _offset += details.delta;
-                });
-              },
+          return _maybeTranslate(
+            GestureDetector(
+              onPanUpdate: _handleDrag,
               child: Card(
                 elevation: 6,
                 shape: RoundedRectangleBorder(
@@ -280,9 +293,8 @@ class _TutorialCardState extends State<TutorialCard> {
 
         final isContinueEnabled = controller.isContinueEnabled;
 
-        return Transform.translate(
-          offset: _offset,
-          child: Card(
+        return _maybeTranslate(
+          Card(
             elevation: 8,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(16),
@@ -302,11 +314,7 @@ class _TutorialCardState extends State<TutorialCard> {
                   // Header Row with Drag Handle
                   GestureDetector(
                     behavior: HitTestBehavior.opaque,
-                    onPanUpdate: (details) {
-                      setState(() {
-                        _offset += details.delta;
-                      });
-                    },
+                    onPanUpdate: _handleDrag,
                     child: Row(
                       children: [
                         Icon(
@@ -398,7 +406,7 @@ class _TutorialCardState extends State<TutorialCard> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(
+                            SelectableText(
                               step.title,
                               style: theme.textTheme.titleSmall?.copyWith(
                                 fontWeight: FontWeight.bold,
@@ -407,6 +415,7 @@ class _TutorialCardState extends State<TutorialCard> {
                             const SizedBox(height: 6),
                             MarkdownBody(
                               data: step.body,
+                              selectable: true,
                               shrinkWrap: true,
                               extensionSet: md.ExtensionSet.gitHubFlavored,
                               blockSyntaxes: [LatexBlockSyntax()],
@@ -506,18 +515,42 @@ class _TutorialCardState extends State<TutorialCard> {
                             TutorialHighlight(
                               highlightId: 'card.ok',
                               activeHighlightId: controller.currentHighlightId,
-                              child: ElevatedButton(
-                                key: const ValueKey('tutorial-next-btn'),
-                                onPressed: isContinueEnabled
-                                    ? controller.nextStep
-                                    : null,
-                                child: Text(
-                                  controller.currentStepIndex <
-                                          controller.tutorial.steps.length - 1
-                                      ? context.l10n.tutorialContinue
-                                      : context.l10n.tutorialFinish,
-                                ),
-                              ),
+                              child: () {
+                                final isFinalStep =
+                                    controller.currentStepIndex >=
+                                    controller.tutorial.steps.length - 1;
+                                if (!isFinalStep) {
+                                  return ElevatedButton(
+                                    key: const ValueKey('tutorial-next-btn'),
+                                    onPressed: isContinueEnabled
+                                        ? controller.nextStep
+                                        : null,
+                                    child: Text(context.l10n.tutorialContinue),
+                                  );
+                                }
+                                final btn = ElevatedButton.icon(
+                                  key: const ValueKey('tutorial-next-btn'),
+                                  onPressed: isContinueEnabled
+                                      ? () {
+                                          controller.nextStep();
+                                          (widget.onFinish ?? widget.onClose)();
+                                        }
+                                      : null,
+                                  icon: Icon(
+                                    Icons.check_circle,
+                                    color: Colors.green.shade600,
+                                    size: 22,
+                                  ),
+                                  label: const Text('Finish (keep scene)'),
+                                );
+                                return Tooltip(
+                                  message:
+                                      'Great job! You have completed all steps '
+                                      'in ${controller.tutorial.title}. You can '
+                                      'now continue playing with the scene.',
+                                  child: btn,
+                                );
+                              }(),
                             ),
                           ],
                         ),
@@ -742,6 +775,16 @@ class TutorialCanvasOverlay extends StatelessWidget {
   }
 
   Offset _toScreen(HyperbolicPoint pt) {
+    if (scene.data.geometry == GeometryKind.spherical) {
+      final sp = scene.transform.rotateSphere(
+        SphericalGeometry.fromDiskCoords(pt.x, pt.y),
+      );
+      final (x, y, _) = SphericalGeometry.projectOrthographic(sp);
+      return scene.transform.viewToScreen(HyperbolicPoint(x, y));
+    }
+    if (scene.data.geometry == GeometryKind.euclidean) {
+      return scene.transform.viewToScreen(pt);
+    }
     final viewPt = scene.transform.diskToView(pt);
     return scene.transform.viewToScreen(viewPt);
   }
@@ -902,8 +945,19 @@ class _TutorialCanvasHighlightPainter extends CustomPainter {
     if (p <= 0.01) return;
 
     final transform = scene.transform;
-    final viewPt = transform.diskToView(targetPoint);
-    final screenPt = transform.viewToScreen(viewPt);
+    final Offset screenPt;
+    if (scene.data.geometry == GeometryKind.spherical) {
+      final sp = transform.rotateSphere(
+        SphericalGeometry.fromDiskCoords(targetPoint.x, targetPoint.y),
+      );
+      final (x, y, _) = SphericalGeometry.projectOrthographic(sp);
+      screenPt = transform.viewToScreen(HyperbolicPoint(x, y));
+    } else if (scene.data.geometry == GeometryKind.euclidean) {
+      screenPt = transform.viewToScreen(targetPoint);
+    } else {
+      final viewPt = transform.diskToView(targetPoint);
+      screenPt = transform.viewToScreen(viewPt);
+    }
 
     final glowPaint = Paint()
       ..color = Colors.amberAccent.withOpacity(0.5 * p)

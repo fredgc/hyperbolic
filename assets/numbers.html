@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Numbers &amp; Sliders</title>
+  <style>
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <link rel="stylesheet" href="css/doc_style.css" />
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">Numbers &amp; Sliders</h1>
+</header>
+<p>Numbers represent free parameters, measured distances, angles,
+coordinates, and sums. They appear in the <strong>Parameters /
+Numbers</strong> panel beside or below the canvas.</p>
+<h2 id="creating-numbers">Creating Numbers</h2>
+<ul>
+<li><p><strong>Free Number</strong>: Select the <strong>Free
+Number</strong> tool from the Measure menu, then click the
+<strong>+</strong> button at the bottom of the Parameters panel to add
+an editable scalar parameter.</p></li>
+<li><p><strong>Distance</strong>: Select the <strong>Distance</strong>
+tool and click two points.</p></li>
+<li><p><strong>Angle</strong>: Select the <strong>Angle</strong> tool
+and click three points (first point, vertex, second point).</p></li>
+<li><p><strong>Coordinates (X / Y)</strong>: Select <strong>Coord
+X</strong> or <strong>Coord Y</strong> and click a point. In Spherical
+geometry these report longitude and latitude.</p></li>
+<li><p><strong>Sum Numbers</strong>: Select <strong>Sum
+Numbers</strong>, pick two or more numbers in the Parameters panel, and
+click <strong>Done</strong>.</p></li>
+</ul>
+<h2 id="editing-names-values-units">Editing Names, Values &amp;
+Units</h2>
+<ul>
+<li><p><strong>Rename</strong>: Select a number and edit its name in the
+toolbar name field (for example, renaming <code>d1</code> to
+<code>R</code>).</p></li>
+<li><p><strong>Toggle Units (Angles)</strong>: Click the
+<code>rad</code> / <code>°</code> unit badge next to an angle number (or
+a sum of angles) to switch between radians and degrees.</p></li>
+<li><p><strong>Lock / Unlock</strong>: Click the padlock icon to lock a
+measured distance or angle. When locked, dragging connected points
+adjusts unlocked ancestors to preserve the locked value.</p></li>
+</ul>
+<h2 id="using-the-slider-limits">Using the Slider &amp; Limits</h2>
+<p>Click any number in the Parameters panel to attach it to the
+interactive slider beneath the canvas.</p>
+<ul>
+<li><p><strong>Adjusting</strong>: Drag the slider handle to change free
+parameters or solve for derived distances and angles in real
+time.</p></li>
+<li><p><strong>Animation</strong>: Use the play/speed buttons on the
+slider to smoothly animate a number between its limits. Animation stops
+automatically at the endpoint or if the solver hits a geometric limit
+(such as distance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>π</mi><annotation encoding="application/x-tex">\pi</annotation></semantics></math>
+on a sphere).</p></li>
+<li><p><strong>Changing Min / Max Limits</strong>: Right-click or
+double-tap either end of the slider (or right-click the number in the
+Parameters panel) to open the Limits dialog and set custom
+<strong>Min</strong> and <strong>Max</strong> values.</p></li>
+</ul>
+<h2 id="reordering-numbers">Reordering Numbers</h2>
+<p>Select <strong>Reorder Numbers</strong> from the Measure menu to show
+drag handles in the Parameters panel and reorder the list.</p>
+</body>
+</html>

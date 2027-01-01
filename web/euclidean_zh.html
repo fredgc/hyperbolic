@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>欧几里得几何</title>
+  <style>
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <link rel="stylesheet" href="css/doc_style.css" />
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">欧几里得几何</h1>
+</header>
+<p>在<strong>欧几里得几何</strong>中，你在熟悉的平坦平面中工作，欧几里得全部五条公设均成立。</p>
+<h2 id="模型与性质">模型与性质</h2>
+<ul>
+<li><p><strong>点</strong>：无限平面中的普通点
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(x, y)</annotation></semantics></math>。没有边界边缘——只要浮点精度允许，你可以任意平移和缩小。</p></li>
+<li><p><strong>直线、射线与线段</strong>：向两个方向无限延伸的直线、从一点出发的半直线，以及有限的直线段。</p></li>
+<li><p><strong>平行公设</strong>：给定一条直线
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math>
+和不在
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math>
+上的一点
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>P</mi><annotation encoding="application/x-tex">P</annotation></semantics></math>，过
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>P</mi><annotation encoding="application/x-tex">P</annotation></semantics></math>
+<strong>恰好有一条</strong>直线与
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math>
+平行。</p></li>
+<li><p><strong>角与三角形</strong>：每个三角形的内角和恰好为
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>π</mi><annotation encoding="application/x-tex">\pi</annotation></semantics></math>
+弧度（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>180</mn><mo>∘</mo></msup><annotation encoding="application/x-tex">180^\circ</annotation></semantics></math>）。六个等边三角形可以整齐地密铺在一个顶点周围（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>6</mn><mo>×</mo><msup><mn>60</mn><mo>∘</mo></msup><mo>=</mo><msup><mn>360</mn><mo>∘</mo></msup></mrow><annotation encoding="application/x-tex">6 \times 60^\circ = 360^\circ</annotation></semantics></math>）。</p></li>
+<li><p><strong>矩形与四边形</strong>：萨凯里四边形的顶角和兰伯特四边形的第四个角都恰好为
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>90</mn><mo>∘</mo></msup><annotation encoding="application/x-tex">90^\circ</annotation></semantics></math>。</p></li>
+</ul>
+<h2 id="比例与转换">比例与转换</h2>
+<p>为了在原点附近匹配双曲和球面模型的局部切平面比例，测量的欧几里得距离会进行缩放，以便小型图形在三种几何之间平滑转换：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo stretchy="false" form="prefix">(</mo><mi>A</mi><mo>,</mo><mi>B</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>2</mn><msqrt><mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>B</mi><mi>x</mi></msub><mo>−</mo><msub><mi>A</mi><mi>x</mi></msub><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mo>+</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>B</mi><mi>y</mi></msub><mo>−</mo><msub><mi>A</mi><mi>y</mi></msub><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mrow></msqrt></mrow><annotation encoding="application/x-tex">d(A, B) = 2 \sqrt{(B_x - A_x)^2 + (B_y - A_y)^2}</annotation></semantics></math></p>
+<h2 id="导航">导航</h2>
+<p>使用<strong>平移与缩放</strong>（<code>Z</code>）在平面上移动以及放大或缩小。使用<strong>导航
+-&gt; 重置视图</strong>（或按 <strong>Home</strong>）返回原点。</p>
+<h2 id="延伸阅读">延伸阅读</h2>
+<ul>
+<li><p><a
+href="https://zh.wikipedia.org/wiki/%E6%AC%A7%E5%87%A0%E9%87%8C%E5%BE%97%E5%87%A0%E4%BD%95">维基百科：欧几里得几何</a></p></li>
+<li><p><a
+href="https://zh.wikipedia.org/wiki/%E5%B9%B3%E8%A1%8C%E5%85%AC%E8%AE%BE">维基百科：平行公设</a></p></li>
+</ul>
+</body>
+</html>

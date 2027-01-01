@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="generator" content="pandoc" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
-  <title>Steuerung und Navigation</title>
+  <title>Symbolleisten-Anleitung</title>
   <style>
     code{white-space: pre-wrap;}
     span.smallcaps{font-variant: small-caps;}
@@ -25,73 +25,117 @@
 </head>
 <body>
 <header id="title-block-header">
-<h1 class="title">Steuerung und Navigation</h1>
+<h1 class="title">Symbolleisten-Anleitung</h1>
 </header>
-<p>Die Anwendung bietet intuitive Werkzeuge in der Symbolleiste,
-interaktive Gesten auf der Zeichenfläche und einen Schieberegler zur
-Manipulation hyperbolischer Diagramme:</p>
-<h2 id="ansichtsnavigation">1. Ansichtsnavigation</h2>
+<p>Die Symbolleiste ist in sechs Werkzeuggruppen von links nach rechts
+gegliedert. Klicke auf eine Werkzeugschaltfläche, um sie zu aktivieren,
+oder auf den kleinen Dropdown-Pfeil neben der aktiven Gruppe, um
+zwischen den Werkzeugen innerhalb dieser Gruppe zu wechseln.</p>
+<p>Einzelheiten zu numerischen Parametern und Schiebereglern findest du
+unter <strong>Zahlen &amp; Schieberegler</strong>. Informationen zu
+Objekteigenschaften sowie zum Ausblenden und Sperren findest du unter
+<strong>Objekte &amp; Objektliste</strong>.</p>
+<h2 id="navigieren-auswählen-ansicht">1. Navigieren (Auswählen &amp;
+Ansicht)</h2>
 <ul>
-<li><p><strong>Möbius-Translation (Scheibe verschieben)</strong>: Wählen
-Sie das Werkzeug <strong>Scheibe verschieben</strong> und ziehen Sie an
-einer beliebigen Stelle auf der Zeichenfläche. Die hyperbolische Ebene
-wird durch Scheibenautomorphismen (Isometrien) gleichmäßig verschoben,
-sodass der Punkt unter dem Zeiger mitgeführt wird, während alle
-hyperbolischen Längen, Winkel und Kreise erhalten bleiben.</p></li>
-<li><p><strong>Euklidische Verschiebung &amp; Zoom</strong>:</p>
+<li><p><strong>Auswählen (<code>Esc</code>)</strong>: Klicke auf
+Objekte, um sie auszuwählen, ziehe freie oder gebundene Punkte oder
+ziehe abgeleitete Objekte mithilfe des Constraint-Solvers. Wiederholtes
+Klicken auf dieselbe Stelle schaltet zwischen überlappenden Objekten
+um.</p></li>
+<li><p><strong>Möbius-Bewegung</strong> <em>(nur hyperbolisch)</em>:
+Ziehe an einer beliebigen Stelle auf der Scheibe, um eine hyperbolische
+Verschiebung (Isometrie) anzuwenden, die einen anderen Bereich ins
+Zentrum bewegt und dabei alle hyperbolischen Abstände und Winkel
+erhält.</p></li>
+<li><p><strong>Verschieben &amp; Zoomen / 3D-Drehen &amp; Zoomen
+(<code>Z</code>)</strong>:</p>
 <ul>
-<li><p><strong>Mausrad / Touchpad</strong>: Scrollen oder
-zusammenziehen, um stufenlos hinein- oder herauszuzoomen.</p></li>
-<li><p><strong>Verschieben/Zoom-Werkzeug</strong>: Wählen Sie das
-Werkzeug <strong>Verschieben/Zoom</strong> und ziehen Sie, um den
-euklidischen Bildausschnitt zu verschieben.</p></li>
-<li><p><strong>Ansicht zurücksetzen</strong>: Klicken Sie in der
-Symbolleiste oder im Menü Ansicht auf <strong>Ansicht
-zurücksetzen</strong>, um zu Standardursprung und -zoom
-zurückzukehren.</p></li>
+<li><p>In <strong>Euklidisch</strong> und <strong>Hyperbolisch</strong>:
+Ziehen zum Verschieben, Scrollen oder Aufziehen zum Zoomen.</p></li>
+<li><p>In <strong>Sphärisch</strong>: Ziehen zum Drehen der 3D-Kugel,
+Scrollen oder Aufziehen zum Zoomen.</p></li>
 </ul></li>
+<li><p><strong>Ansicht zurücksetzen (<code>Pos1</code>)</strong>: Im
+Menü <strong>Navigieren</strong> verfügbar, um zum Standardzentrum und
+zur Standardvergrößerung zurückzukehren.</p></li>
 </ul>
-<h2 id="auswahl-objektbearbeitung">2. Auswahl &amp;
-Objektbearbeitung</h2>
+<h2 id="punkte">2. Punkte</h2>
 <ul>
-<li><p><strong>Objekte auswählen</strong>: Wählen Sie das Werkzeug
-<strong>Auswählen</strong> und klicken Sie auf einen Punkt, eine
-Geodäte, einen Kreis oder eine Zahl.</p></li>
-<li><p><strong>Eigenschaftenleiste</strong>: Wenn ein Objekt ausgewählt
-ist, erscheint ein Bannerüber der Zeichenfläche mit:</p>
-<ul>
-<li><p>Typ-Indikator des Objekts.</p></li>
-<li><p>Direkt bearbeitbares Feld <strong>Name</strong> (Tippen zum
-Bearbeiten mit Rückgängig/Wiederholen).</p></li>
-<li><p>Interaktives Farbauswahlfeld zur Wahl einer beliebigen
-benutzerdefinierten Farbe.</p></li>
-<li><p>Umschalter <strong>Sperren / Entsperren</strong> und Schaltfläche
-<strong>Löschen</strong>.</p></li>
-</ul></li>
+<li><p><strong>Punkt (<code>P</code>)</strong>: Setze einen freien Punkt
+auf die Zeichenfläche.</p></li>
+<li><p><strong>Punkt auf Objekt</strong>: Setze einen Punkt, der entlang
+einer vorhandenen Geraden, eines Strahls, einer Strecke oder eines
+Kreises gleitet.</p></li>
+<li><p><strong>Mittelpunkt</strong>: Konstruiere den Mittelpunkt
+zwischen zwei Punkten <em>(freigeschaltet durch Tutorial
+4)</em>.</p></li>
+<li><p><strong>Schnittpunkt (<code>I</code>)</strong>: Klicke zwei
+Geraden oder Kreise an, um ihre Schnittpunkte zu markieren.</p></li>
 </ul>
-<h2 id="interaktiver-schieberegler">3. Interaktiver Schieberegler</h2>
+<h2 id="geraden">3. Geraden</h2>
 <ul>
-<li><p>Befindet sich direkt unter der Poincaré-Kreisscheibe.</p></li>
-<li><p><strong>Inaktiver Zustand</strong>: Wenn keine Zahl ausgewählt
-ist, ist der Schieberegler deaktiviert und zeigt keine
-Beschriftung.</p></li>
-<li><p><strong>Aktiver Zustand</strong>: Durch Klicken auf einen
-numerischen Parameter im Zahlenfeld wird der Schieberegler an diesen
-gebunden; Name, Bereich und aktueller Wert werden aktualisiert.</p></li>
-<li><p>Ziehen Sie den Regler oder verwenden Sie die Pfeilschaltflächen,
-um den Parameter stufenlos anzupassen und abhängige geometrische Objekte
-in Echtzeit zu beobachten.</p></li>
+<li><p><strong>Gerade (<code>L</code>)</strong>: Zeichne eine
+vollständige Gerade (Geodäte / Großkreis) durch zwei Punkte.</p></li>
+<li><p><strong>Strecke</strong>: Zeichne eine endliche Strecke zwischen
+zwei Punkten.</p></li>
+<li><p><strong>Strahl</strong>: Zeichne einen Strahl, der am ersten
+Punkt beginnt und durch den zweiten verläuft.</p></li>
+<li><p><strong>Gerade verlängern</strong>: Erweitere eine vorhandene
+Strecke oder einen Strahl zu einer vollständigen Geraden.</p></li>
 </ul>
-<h2 id="einstellungen-hilfe">4. Einstellungen &amp; Hilfe</h2>
+<h2 id="kreise">4. Kreise</h2>
 <ul>
-<li><p><strong>Einstellungen</strong>: Klicken Sie auf das
-Zahnrad-Symbol in der oberen Leiste, um visuelle Designs, Farben und
-Einstellungen anzupassen. Einstellungen bleiben sitzungsübergreifend
-erhalten.</p></li>
-<li><p><strong>Hilfe-Menü</strong>: Klicken Sie auf das
-Fragezeichen-Symbol (?) in der oberen Leiste, umÜber-Informationen,
-Konstruktionsanleitungen und Entwicklerdokumentation
-anzuzeigen.</p></li>
+<li><p><strong>Kreis (<code>C</code>)</strong>: Klicke einen Mittelpunkt
+an und dann einen zweiten Punkt auf dem Kreis.</p></li>
+<li><p><strong>Kreis (Radius)</strong>: Klicke einen Mittelpunkt an und
+wähle dann eine vorhandene Zahl im Bereich Parameter als Radius
+aus.</p></li>
 </ul>
+<h2 id="konstruieren">5. Konstruieren</h2>
+<p>Höhere Konstruktionswerkzeuge werden beim Abschließen der
+entsprechenden Tutorials freigeschaltet (oder sofort alle über
+<strong>Einstellungen -&gt; Alle Werkzeuge anzeigen</strong>):</p>
+<ul>
+<li><p><strong>Gleichseitiges Dreieck</strong>: Konstruiere ein
+gleichseitiges Dreieck über einem Paar Basispunkte <em>(Tutorial
+9)</em>.</p></li>
+<li><p><strong>Mittelsenkrechte</strong>: Konstruiere die
+Mittelsenkrechte zweier Punkte <em>(Tutorial 4)</em>.</p></li>
+<li><p><strong>Winkelhalbierende</strong>: Halbiere den Winkel aus drei
+Punkten <em>(Tutorial 6)</em>.</p></li>
+<li><p><strong>Senkrechte</strong>: Konstruiere eine Senkrechte zu einer
+gegebenen Geraden durch einen Punkt <em>(Tutorials 7 &amp;
+8)</em>.</p></li>
+<li><p><strong>Zirkel</strong>: Übertrage einen Abstand zwischen zwei
+Punkten auf einen neuen Mittelpunkt <em>(Tutorial 10)</em>.</p></li>
+</ul>
+<h2 id="messen">6. Messen</h2>
+<p>Das Menü <strong>Messen</strong> befindet sich im Bereich Parameter /
+Zahlen:</p>
+<ul>
+<li><p><strong>Freie Zahl</strong>: Zeigt die Schaltfläche
+<strong>+</strong> an, um einen freien Parameter hinzuzufügen.</p></li>
+<li><p><strong>Abstand</strong>: Miss den Abstand zwischen zwei
+Punkten.</p></li>
+<li><p><strong>Winkel</strong>: Miss den Winkel aus drei Punkten
+(erster, Scheitel, zweiter).</p></li>
+<li><p><strong>Koord. X / Koord. Y</strong>: Miss Koordinaten
+(Längen-/Breitengrad auf der Kugel).</p></li>
+<li><p><strong>Zahlen summieren</strong>: Erzeuge eine Zahl, die der
+Summe von zwei oder mehr ausgewählten Zahlen entspricht.</p></li>
+<li><p><strong>Zahlen neu anordnen</strong>: Blende Ziehpunkte ein, um
+Zahlen im Panel neu zu sortieren.</p></li>
+</ul>
+<h2 id="leiste-für-ausgewählte-objekte-tastenkürzel">Leiste für
+ausgewählte Objekte &amp; Tastenkürzel</h2>
+<p>Wenn ein Objekt ausgewählt ist, zeigt die Symbolleiste seinen Namen
+(zum Umbenennen anklicken), die <strong>Farbauswahl</strong>,
+<strong>Ausblenden/Einblenden</strong>,
+<strong>Sperren/Entsperren</strong> und <strong>Löschen</strong>.
+Standardkürzel (<code>Ctrl+Z</code> Rückgängig, <code>Ctrl+Y</code>
+Wiederholen, <code>Ctrl+C</code>/<code>V</code>/<code>X</code>,
+<code>Ctrl+N</code>, <code>Ctrl+O</code>) werden auf Desktop und im Web
+unterstützt.</p>
 </body>
 </html>

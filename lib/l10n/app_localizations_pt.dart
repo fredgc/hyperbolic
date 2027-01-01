@@ -966,4 +966,25 @@ class AppLocalizationsPt extends AppLocalizations {
     );
     return '$_temp0, $_temp1, $_temp2';
   }
+
+  @override
+  String get geometryMenu => 'Geometria';
+
+  @override
+  String get geometryEuclidean => 'Euclidiana';
+
+  @override
+  String get geometrySpherical => 'Esférica';
+
+  @override
+  String get geometryHyperbolic => 'Hiperbólica';
+
+  @override
+  String geometryActiveLabel(String name) {
+    return '$name (ativa)';
+  }
+
+  @override
+  String get undefinedIntersectionTooltip =>
+      'Indefinido: os objetos não se interceptam na geometria atual.';
 }

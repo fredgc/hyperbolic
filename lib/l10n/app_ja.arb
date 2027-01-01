@@ -278,5 +278,11 @@
   "macroErrorShareEmpty": "空のスクリプトは共有できません。",
   "macroStatusCopiedShareLink": "「{title}」の共有リンクをクリップボードにコピーしました。",
   "poincareCanvasLabel": "ポアンカレ円板 双曲幾何学キャンバス",
-  "poincareCanvasValue": "点 {points} 個、直線 {lines} 本、円 {circles} 個"
+  "poincareCanvasValue": "点 {points} 個、直線 {lines} 本、円 {circles} 個",
+  "geometryMenu": "幾何学",
+  "geometryEuclidean": "ユークリッド",
+  "geometrySpherical": "球面",
+  "geometryHyperbolic": "双曲",
+  "geometryActiveLabel": "{name}（使用中）",
+  "undefinedIntersectionTooltip": "未定義: 現在の幾何学ではオブジェクトが交差しません。"
 }

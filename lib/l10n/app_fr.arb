@@ -278,5 +278,11 @@
   "macroErrorShareEmpty": "Impossible de partager un script vide.",
   "macroStatusCopiedShareLink": "Lien partageable pour « {title} » copié dans le presse-papiers.",
   "poincareCanvasLabel": "Canevas de géométrie hyperbolique du disque de Poincaré",
-  "poincareCanvasValue": "{points, plural, =0{Aucun point} =1{1 point} other{{points} points}}, {lines, plural, =0{aucune droite} =1{1 droite} other{{lines} droites}}, {circles, plural, =0{aucun cercle} =1{1 cercle} other{{circles} cercles}}"
+  "poincareCanvasValue": "{points, plural, =0{Aucun point} =1{1 point} other{{points} points}}, {lines, plural, =0{aucune droite} =1{1 droite} other{{lines} droites}}, {circles, plural, =0{aucun cercle} =1{1 cercle} other{{circles} cercles}}",
+  "geometryMenu": "Géométrie",
+  "geometryEuclidean": "Euclidienne",
+  "geometrySpherical": "Sphérique",
+  "geometryHyperbolic": "Hyperbolique",
+  "geometryActiveLabel": "{name} (active)",
+  "undefinedIntersectionTooltip": "Indéfini : les objets ne se coupent pas dans la géométrie actuelle."
 }

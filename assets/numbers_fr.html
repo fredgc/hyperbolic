@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Nombres et curseurs</title>
+  <style>
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <link rel="stylesheet" href="css/doc_style.css" />
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">Nombres et curseurs</h1>
+</header>
+<p>Les nombres représentent des paramètres libres, des distances
+mesurées, des angles, des coordonnées et des sommes. Ils apparaissent
+dans le panneau <strong>Paramètres / Nombres</strong> à côté ou sous le
+canevas.</p>
+<h2 id="créer-des-nombres">Créer des nombres</h2>
+<ul>
+<li><p><strong>Nombre libre</strong> : sélectionnez l’outil
+<strong>Nombre libre</strong> dans le menu Mesurer, puis cliquez sur le
+bouton <strong>+</strong> en bas du panneau Paramètres pour ajouter un
+paramètre scalaire modifiable.</p></li>
+<li><p><strong>Distance</strong> : sélectionnez l’outil
+<strong>Distance</strong> et cliquez sur deux points.</p></li>
+<li><p><strong>Angle</strong> : sélectionnez l’outil
+<strong>Angle</strong> et cliquez sur trois points (premier point,
+sommet, second point).</p></li>
+<li><p><strong>Coordonnées (X / Y)</strong> : sélectionnez <strong>Coord
+X</strong> ou <strong>Coord Y</strong> et cliquez sur un point. En
+géométrie sphérique, elles indiquent la longitude et la
+latitude.</p></li>
+<li><p><strong>Sommer les nombres</strong> : sélectionnez <strong>Sommer
+les nombres</strong>, choisissez deux nombres ou plus dans le panneau
+Paramètres, puis cliquez sur <strong>Terminé</strong>.</p></li>
+</ul>
+<h2 id="modifier-les-noms-valeurs-et-unités">Modifier les noms, valeurs
+et unités</h2>
+<ul>
+<li><p><strong>Renommer</strong> : sélectionnez un nombre et modifiez
+son nom dans le champ de nom de la barre d’outils (par exemple, renommer
+<code>d1</code> en <code>R</code>).</p></li>
+<li><p><strong>Changer d’unité (angles)</strong> : cliquez sur le badge
+d’unité <code>rad</code> / <code>°</code> à côté d’un angle (ou d’une
+somme d’angles) pour basculer entre radians et degrés.</p></li>
+<li><p><strong>Verrouiller / Déverrouiller</strong> : cliquez sur
+l’icône de cadenas pour verrouiller une distance ou un angle mesuré. Une
+fois verrouillé, déplacer les points reliés ajuste les ancêtres non
+verrouillés afin de préserver la valeur verrouillée.</p></li>
+</ul>
+<h2 id="utiliser-le-curseur-et-les-limites">Utiliser le curseur et les
+limites</h2>
+<p>Cliquez sur un nombre dans le panneau Paramètres pour l’associer au
+curseur interactif sous le canevas.</p>
+<ul>
+<li><p><strong>Ajuster</strong> : faites glisser le curseur pour
+modifier les paramètres libres ou résoudre les distances et angles
+dérivés en temps réel.</p></li>
+<li><p><strong>Animation</strong> : utilisez les boutons de
+lecture/vitesse sur le curseur pour animer fluidement un nombre entre
+ses limites. L’animation s’arrête automatiquement à l’extrémité ou si le
+solveur atteint une limite géométrique (comme la distance
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>π</mi><annotation encoding="application/x-tex">\pi</annotation></semantics></math>
+sur une sphère).</p></li>
+<li><p><strong>Modifier les limites Min / Max</strong> : faites un clic
+droit ou un double tap sur l’une des extrémités du curseur (ou un clic
+droit sur le nombre dans le panneau Paramètres) pour ouvrir la boîte de
+dialogue Limites et définir des valeurs <strong>Min</strong> et
+<strong>Max</strong> personnalisées.</p></li>
+</ul>
+<h2 id="réorganiser-les-nombres">Réorganiser les nombres</h2>
+<p>Sélectionnez <strong>Réorganiser les nombres</strong> dans le menu
+Mesurer pour afficher les poignées de glisser-déposer dans le panneau
+Paramètres et réorganiser la liste.</p>
+</body>
+</html>

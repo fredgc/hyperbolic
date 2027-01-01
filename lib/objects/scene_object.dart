@@ -34,6 +34,15 @@ abstract class SceneObject {
   /// Null if this object is not attached to any constraint.
   String? constraintId;
 
+  /// Optional parametric position for curve labels:
+  /// - Line/segment/ray: parameter `t` along `p1 -> p2` (may be `< 0` or `> 1`).
+  /// - Circle: angle in radians around the center.
+  /// Null means auto-place to minimize overlap.
+  double? labelPos;
+
+  /// Optional screen-space offset applied relative to the label anchor point.
+  Offset? labelOffset;
+
   SceneObject({
     required this.id,
     required this.name,
@@ -41,6 +50,8 @@ abstract class SceneObject {
     this.visible = true,
     this.locked = false,
     this.constraintId,
+    this.labelPos,
+    this.labelOffset,
   });
 
   static final List<Color> _legacyDarkPalette = [
@@ -113,7 +124,19 @@ abstract class SceneObject {
     'visible': visible,
     'locked': locked,
     if (constraintId != null) 'constraintId': constraintId,
+    if (labelPos != null) 'labelPos': labelPos,
+    if (labelOffset != null)
+      'labelOffset': {'dx': labelOffset!.dx, 'dy': labelOffset!.dy},
   };
+
+  static Offset? parseLabelOffset(dynamic raw) {
+    if (raw is Map<String, dynamic>) {
+      final dx = (raw['dx'] as num?)?.toDouble();
+      final dy = (raw['dy'] as num?)?.toDouble();
+      if (dx != null && dy != null) return Offset(dx, dy);
+    }
+    return null;
+  }
 
   void copyBasePropertiesFrom(SceneObject other) {
     name = other.name;
@@ -121,6 +144,8 @@ abstract class SceneObject {
     visible = other.visible;
     locked = other.locked;
     constraintId = other.constraintId;
+    labelPos = other.labelPos;
+    labelOffset = other.labelOffset;
   }
 
   SceneObject clone();

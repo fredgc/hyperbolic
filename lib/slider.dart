@@ -1,4 +1,6 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show BrowserContextMenu;
 
 import 'l10n/l10n_extension.dart';
 import "printer.dart";
@@ -330,24 +332,32 @@ class MySlider with ChangeNotifier {
             ),
           ),
           Expanded(
-            child: GestureDetector(
-              onScaleStart: scaleStart,
-              onScaleUpdate: scaleUpdate,
-              onScaleEnd: scaleEnd,
-              onTapUp: tapUp,
-              onSecondaryTapUp: (details) => onEditLimits?.call(
-                details.localPosition.dx >= size.width / 2,
-              ),
-              onDoubleTapDown: (details) =>
-                  _lastDoubleTapDownPos = details.localPosition,
-              onDoubleTap: () {
-                final dx = _lastDoubleTapDownPos?.dx ?? size.width / 2;
-                onEditLimits?.call(dx >= size.width / 2);
+            child: MouseRegion(
+              onEnter: (_) {
+                if (kIsWeb) BrowserContextMenu.disableContextMenu();
               },
-              child: ClipRect(
-                child: CustomPaint(
-                  painter: SliderPainter(slider: this, repaint: this),
-                  child: Container(),
+              onExit: (_) {
+                if (kIsWeb) BrowserContextMenu.enableContextMenu();
+              },
+              child: GestureDetector(
+                onScaleStart: scaleStart,
+                onScaleUpdate: scaleUpdate,
+                onScaleEnd: scaleEnd,
+                onTapUp: tapUp,
+                onSecondaryTapUp: (details) => onEditLimits?.call(
+                  details.localPosition.dx >= size.width / 2,
+                ),
+                onDoubleTapDown: (details) =>
+                    _lastDoubleTapDownPos = details.localPosition,
+                onDoubleTap: () {
+                  final dx = _lastDoubleTapDownPos?.dx ?? size.width / 2;
+                  onEditLimits?.call(dx >= size.width / 2);
+                },
+                child: ClipRect(
+                  child: CustomPaint(
+                    painter: SliderPainter(slider: this, repaint: this),
+                    child: Container(),
+                  ),
                 ),
               ),
             ),
@@ -447,24 +457,32 @@ class MySlider with ChangeNotifier {
       ),
       TableCell(
         verticalAlignment: TableCellVerticalAlignment.fill,
-        child: GestureDetector(
-          key: ValueKey("canvas-$name"),
-          onScaleStart: scaleStart,
-          onScaleUpdate: scaleUpdate,
-          onScaleEnd: scaleEnd,
-          onTapUp: tapUp,
-          onSecondaryTapUp: (details) =>
-              onEditLimits?.call(details.localPosition.dx >= size.width / 2),
-          onDoubleTapDown: (details) =>
-              _lastDoubleTapDownPos = details.localPosition,
-          onDoubleTap: () {
-            final dx = _lastDoubleTapDownPos?.dx ?? size.width / 2;
-            onEditLimits?.call(dx >= size.width / 2);
+        child: MouseRegion(
+          onEnter: (_) {
+            if (kIsWeb) BrowserContextMenu.disableContextMenu();
           },
-          child: ClipRect(
-            child: CustomPaint(
-              painter: SliderPainter(slider: this, repaint: this),
-              child: Container(),
+          onExit: (_) {
+            if (kIsWeb) BrowserContextMenu.enableContextMenu();
+          },
+          child: GestureDetector(
+            key: ValueKey("canvas-$name"),
+            onScaleStart: scaleStart,
+            onScaleUpdate: scaleUpdate,
+            onScaleEnd: scaleEnd,
+            onTapUp: tapUp,
+            onSecondaryTapUp: (details) =>
+                onEditLimits?.call(details.localPosition.dx >= size.width / 2),
+            onDoubleTapDown: (details) =>
+                _lastDoubleTapDownPos = details.localPosition,
+            onDoubleTap: () {
+              final dx = _lastDoubleTapDownPos?.dx ?? size.width / 2;
+              onEditLimits?.call(dx >= size.width / 2);
+            },
+            child: ClipRect(
+              child: CustomPaint(
+                painter: SliderPainter(slider: this, repaint: this),
+                child: Container(),
+              ),
             ),
           ),
         ),

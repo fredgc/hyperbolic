@@ -278,5 +278,11 @@
   "macroErrorShareEmpty": "无法分享空脚本。",
   "macroStatusCopiedShareLink": "已将“{title}”的可分享链接复制到剪贴板。",
   "poincareCanvasLabel": "庞加莱圆盘双曲几何画布",
-  "poincareCanvasValue": "{points} 个点，{lines} 条直线，{circles} 个圆"
+  "poincareCanvasValue": "{points} 个点，{lines} 条直线，{circles} 个圆",
+  "geometryMenu": "几何",
+  "geometryEuclidean": "欧几里得",
+  "geometrySpherical": "球面",
+  "geometryHyperbolic": "双曲",
+  "geometryActiveLabel": "{name}（当前）",
+  "undefinedIntersectionTooltip": "未定义：对象在当前几何中不相交。"
 }

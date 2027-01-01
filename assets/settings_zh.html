@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>设置</title>
+  <style>
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <link rel="stylesheet" href="css/doc_style.css" />
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">设置</h1>
+</header>
+<p>从左侧抽屉打开<strong>设置</strong>，以自定义外观、交互和开发者选项。设置会在会话之间自动持久化保存。</p>
+<h2 id="外观与颜色">外观与颜色</h2>
+<ul>
+<li><p><strong>主题 /
+浅色与深色模式</strong>：在浅色和深色配色方案之间切换。</p></li>
+<li><p><strong>背景颜色</strong>：选择画布背景颜色。</p></li>
+<li><p><strong>网格颜色与显示网格</strong>：开启或关闭背景坐标网格并选择其颜色。网格会根据当前几何自动适配：</p>
+<ul>
+<li><p><strong>欧几里得</strong>：笛卡尔
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math>
+网格。</p></li>
+<li><p><strong>球面</strong>：每隔
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>15</mn><mo>∘</mo></msup><annotation encoding="application/x-tex">15^\circ</annotation></semantics></math>
+的纬线和经线。</p></li>
+<li><p><strong>双曲</strong>：以原点为中心的极坐标测地网格。</p></li>
+</ul></li>
+<li><p><strong>对象调色板</strong>：自定义几何对象使用的 9
+种调色板颜色（默认、紫色、蓝色、蓝绿色、青色、绿色、橙色、红色、棕色）。</p></li>
+</ul>
+<blockquote>
+<p><strong>关于共享图形与颜色的重要说明：</strong>
+保存和共享的图形<strong>不会</strong>存储实际的
+RGB/十六进制颜色值。每个对象仅存储其在调色板中的整数<strong>颜色索引</strong>（<code>0</code>–<code>8</code>）。当其他用户打开你的图形时，对象会使用<em>他们</em>所选的调色板和浅色/深色主题进行渲染。</p>
+</blockquote>
+<h2 id="交互">交互</h2>
+<ul>
+<li><p><strong>命中距离</strong>：控制点击或轻触点、直线或圆所需的接近程度。</p></li>
+<li><p><strong>显示所有工具</strong>：无需完成引导教程，立即解锁全部构造工具。</p></li>
+</ul>
+<h2 id="语言与几何">语言与几何</h2>
+<ul>
+<li><p><strong>语言</strong>：从左侧抽屉中选择语言（英语、德语、西班牙语、法语、日语、立陶宛语、葡萄牙语或中文）。</p></li>
+<li><p><strong>几何</strong>：从抽屉中的<strong>菜单 -&gt;
+几何</strong>在<strong>欧几里得</strong>、<strong>球面</strong>和<strong>双曲</strong>之间切换。</p></li>
+</ul>
+</body>
+</html>

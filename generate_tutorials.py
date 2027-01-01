@@ -28,6 +28,26 @@ def extract_title(file_path):
     return name_without_ext.replace("_", " ").replace("-", " ").title()
 
 
+def extract_description(file_path):
+    """Extracts intro text between '# Title' and the first '## ' step."""
+    lines = []
+    seen_title = False
+    try:
+        with open(file_path, "r", encoding="utf-8") as f:
+            for raw in f:
+                stripped = raw.strip()
+                if not seen_title:
+                    if stripped.startswith("# "):
+                        seen_title = True
+                    continue
+                if stripped.startswith("## "):
+                    break
+                lines.append(raw.rstrip("\r\n"))
+    except Exception as e:
+        print(f"Warning: Failed to read {file_path}: {e}", file=sys.stderr)
+    return "\n".join(lines).strip()
+
+
 def escape_dart_string(s):
     return s.replace("\\", "\\\\").replace('"', '\\"').replace("$", "\\$")
 
@@ -98,9 +118,13 @@ def main():
     lines.append("final List<AssetHolder> kBuiltInTutorials = [")
     for path, title, loc_map in built_in:
         rel_path = os.path.relpath(path, root_dir)
+        desc = extract_description(path)
         lines.append("  AssetHolder(")
         lines.append(f'    "{escape_dart_string(rel_path)}",')
         lines.append(f'    title: "{escape_dart_string(title)}",')
+        if desc:
+            escaped_desc = escape_dart_string(desc).replace("\n", "\\n")
+            lines.append(f'    description: "{escaped_desc}",')
         if loc_map:
             lines.append("    localizedTitles: const {")
             for loc, loc_title in sorted(loc_map.items()):
@@ -114,9 +138,13 @@ def main():
     lines.append("final List<AssetHolder> kDevTutorials = [")
     for path, title, loc_map in dev_built_in:
         rel_path = os.path.relpath(path, root_dir)
+        desc = extract_description(path)
         lines.append("  AssetHolder(")
         lines.append(f'    "{escape_dart_string(rel_path)}",')
         lines.append(f'    title: "{escape_dart_string(title)}",')
+        if desc:
+            escaped_desc = escape_dart_string(desc).replace("\n", "\\n")
+            lines.append(f'    description: "{escaped_desc}",')
         if loc_map:
             lines.append("    localizedTitles: const {")
             for loc, loc_title in sorted(loc_map.items()):

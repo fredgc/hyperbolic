@@ -1,3 +1,5 @@
+import '../geometry.dart';
+import '../geometry_engine.dart';
 import '../objects/objects.dart';
 import '../transform.dart';
 import 'constraint.dart';
@@ -27,10 +29,32 @@ class CircleCenterPointConstraint extends Constraint {
 
     if (centerObj.point == ptObj.point) return;
 
-    circleObj.circle = HyperbolicCircle.fromPoints(
-      centerObj.point,
-      ptObj.point,
-    );
+    switch (lookup.geometry) {
+      case GeometryKind.euclidean:
+        circleObj.circle = HyperbolicCircle(
+          hyperbolicCenter: centerObj.point,
+          hyperbolicRadius: EuclideanGeometry.distance(
+            centerObj.point,
+            ptObj.point,
+          ),
+        );
+        break;
+      case GeometryKind.spherical:
+        circleObj.circle = HyperbolicCircle(
+          hyperbolicCenter: centerObj.point,
+          hyperbolicRadius: SphericalGeometry.distance(
+            centerObj.effectiveSpherePoint,
+            ptObj.effectiveSpherePoint,
+          ),
+        );
+        break;
+      case GeometryKind.hyperbolic:
+        circleObj.circle = HyperbolicCircle.fromPoints(
+          centerObj.point,
+          ptObj.point,
+        );
+        break;
+    }
   }
 
   factory CircleCenterPointConstraint.fromJson(Map<String, dynamic> json) {
@@ -137,7 +161,21 @@ class CompassCircleConstraint extends Constraint {
       return;
     }
 
-    final double rho = p1Obj.point.hyperbolicDistance(p2Obj.point);
+    final double rho;
+    switch (lookup.geometry) {
+      case GeometryKind.euclidean:
+        rho = EuclideanGeometry.distance(p1Obj.point, p2Obj.point);
+        break;
+      case GeometryKind.spherical:
+        rho = SphericalGeometry.distance(
+          p1Obj.effectiveSpherePoint,
+          p2Obj.effectiveSpherePoint,
+        );
+        break;
+      case GeometryKind.hyperbolic:
+        rho = p1Obj.point.hyperbolicDistance(p2Obj.point);
+        break;
+    }
     if (rho <= 0.0) return;
 
     circleObj.circle = HyperbolicCircle(

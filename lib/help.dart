@@ -62,10 +62,34 @@ class HelpScreen extends StatefulWidget {
       icon: Icons.visibility_outlined,
     ),
     HelpPageEntry(
+      title: l10n.menuTutorials,
+      filename: 'tutorials.html',
+      route: '/help?page=tutorials.html',
+      icon: Icons.school_outlined,
+    ),
+    HelpPageEntry(
+      title: l10n.geometryEuclidean,
+      filename: 'euclidean.html',
+      route: '/help?page=euclidean.html',
+      icon: Icons.grid_on_outlined,
+    ),
+    HelpPageEntry(
+      title: l10n.geometrySpherical,
+      filename: 'spherical.html',
+      route: '/help?page=spherical.html',
+      icon: Icons.public_outlined,
+    ),
+    HelpPageEntry(
+      title: l10n.geometryHyperbolic,
+      filename: 'hyperbolic.html',
+      route: '/help?page=hyperbolic.html',
+      icon: Icons.blur_circular_outlined,
+    ),
+    HelpPageEntry(
       title: l10n.toolbarAndSliders,
       filename: 'controls.html',
       route: '/help?page=controls.html',
-      icon: Icons.tune,
+      icon: Icons.build_outlined,
     ),
     HelpPageEntry(
       title: l10n.hyperbolicObjects,
@@ -73,17 +97,23 @@ class HelpScreen extends StatefulWidget {
       route: '/help?page=objects.html',
       icon: Icons.category_outlined,
     ),
+    const HelpPageEntry(
+      title: 'Numbers & Sliders',
+      filename: 'numbers.html',
+      route: '/help?page=numbers.html',
+      icon: Icons.tune,
+    ),
+    HelpPageEntry(
+      title: l10n.settingsTitle,
+      filename: 'settings.html',
+      route: '/help?page=settings.html',
+      icon: Icons.settings_outlined,
+    ),
     HelpPageEntry(
       title: l10n.fileManagement,
       filename: 'files.html',
       route: '/help?page=files.html',
       icon: Icons.folder_open_outlined,
-    ),
-    HelpPageEntry(
-      title: l10n.menuTutorials,
-      filename: 'tutorials.html',
-      route: '/help?page=tutorials.html',
-      icon: Icons.school_outlined,
     ),
     HelpPageEntry(
       title: l10n.helpMacros,

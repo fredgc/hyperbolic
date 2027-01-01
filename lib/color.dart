@@ -262,6 +262,12 @@ class SavableTheme extends Savable<int> with WidgetsBindingObserver {
     Colors.black,
     (scheme) => scheme.surface,
   );
+  SavableColor gridColor = SavableColor(
+    "grid_color",
+    "Grid Color",
+    Colors.grey,
+    (scheme) => scheme.onSurface.withOpacity(0.22),
+  );
   ColorScheme _scheme = const ColorScheme.light();
   ThemeMode themeMode = ThemeMode.system;
   ThemeData themeData = ThemeData.light();
@@ -280,6 +286,7 @@ class SavableTheme extends Savable<int> with WidgetsBindingObserver {
         : ui.PlatformDispatcher.instance.platformBrightness;
     themeColor.callback = updateThemeColorAndCallback;
     backgroundColor.callback = updateBgColorAndCallback;
+    gridColor.callback = updateBgColorAndCallback;
     update(updateBgColor: true);
     try {
       WidgetsBinding.instance.addObserver(this);
@@ -307,6 +314,7 @@ class SavableTheme extends Savable<int> with WidgetsBindingObserver {
     themeColor.load(prefs);
     update(updateBgColor: true);
     backgroundColor.load(prefs);
+    gridColor.load(prefs);
     update(updateBgColor: false);
   }
 
@@ -316,6 +324,7 @@ class SavableTheme extends Savable<int> with WidgetsBindingObserver {
     prefs.setInt("theme_mode", themeMode.index);
     themeColor.save(prefs);
     backgroundColor.save(prefs);
+    gridColor.save(prefs);
   }
 
   @override
@@ -337,6 +346,7 @@ class SavableTheme extends Savable<int> with WidgetsBindingObserver {
     );
     if (updateBgColor) {
       backgroundColor.value = _scheme.surface;
+      gridColor.value = _scheme.onSurface.withOpacity(0.22);
     }
     themeData = ThemeData(
       brightness: brightness,
@@ -386,6 +396,7 @@ class SavableTheme extends Savable<int> with WidgetsBindingObserver {
       switcher(context, rebuild),
       for (var w in themeColor.build(context, rebuild)) w,
       for (var w in backgroundColor.build(context, rebuild)) w,
+      for (var w in gridColor.build(context, rebuild)) w,
       null,
     ];
   }

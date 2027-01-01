@@ -1,69 +1,116 @@
 ---
-title: Guide des commandes et de la navigation
+title: Guide de la barre d'outils
 ---
 
-L'application fournit des outils intuitifs dans la barre d'outils, des gestes
-interactifs sur le canevas et un curseur dédiépour manipuler les diagrammes
-hyperboliques :
+La barre d'outils est organisée en six groupes d'outils disposés de gauche à
+droite. Cliquez sur un bouton pour activer un outil, ou cliquez sur la petite
+flèche déroulante à côté du groupe actif pour changer d'outil dans ce groupe.
 
-## 1. Navigation dans la vue
+Pour plus de détails sur les paramètres numériques et les curseurs, voir
+**Nombres et curseurs**. Pour les propriétés des objets et le
+masquage/verrouillage, voir **Objets et liste des objets**.
 
-* **Translation de Möbius (Déplacer le disque)** : Sélectionnez l'outil
-  **Déplacer le disque** et faites glisser le pointeur sur le canevas. Le plan
-  hyperbolique est translatéde manière fluide par des automorphismes du disque
-  (isométries), déplaçant le point sous le pointeur tout en préservant toutes
-  les longueurs, angles et cercles hyperboliques.
+## 1. Naviguer (Sélection et vue)
 
-* **Déplacement et zoom euclidiens** :
+* **Sélectionner (`Esc`)** : cliquez sur des objets pour les sélectionner,
+  faites glisser des points libres ou contraints, ou faites glisser des objets
+  dérivés à l'aide du solveur de contraintes. Cliquer plusieurs fois au même
+  endroit permet de parcourir les objets superposés.
 
-  * **Molette / Pavétactile** : Faites défiler ou pincez pour zoomer ou
-    dézoomer en douceur.
+* **Déplacement de Möbius** *(Hyperbolique uniquement)* : faites glisser
+  n'importe où sur le disque pour appliquer une translation hyperbolique
+  (isométrie) qui amène une autre région au centre tout en préservant toutes
+  les distances et tous les angles hyperboliques.
 
-  * **Outil Pan/Zoom** : Sélectionnez l'outil **Pan/Zoom** et faites glisser
-    pour déplacer la vue euclidienne.
+* **Panoramique et zoom / Rotation 3D et zoom (`Z`)** :
 
-  * **Réinitialiser la vue** : Cliquez sur le bouton **Réinitialiser la vue**
-    dans la barre d'outils ou le menu Affichage pour rétablir l'origine et le
-    zoom par défaut.
+  * En **euclidienne** et **hyperbolique**, faites glisser pour déplacer la
+    vue et utilisez la molette ou le pincement pour zoomer.
 
-## 2. Sélection et modification d'objets
+  * En **sphérique**, faites glisser pour faire tourner le globe 3D et
+    utilisez la molette ou le pincement pour zoomer.
 
-* **Sélection d'objets** : Sélectionnez l'outil **Sélectionner** et cliquez
-  sur un point, une géodésique, un cercle ou un nombre.
+* **Réinitialiser la vue (`Home`)** : disponible dans le menu **Naviguer**
+  pour revenir au centre et au zoom par défaut.
 
-* **Barre des propriétés** : Lorsqu'un objet est sélectionné, un bandeau
-  apparaît au-dessus du canevas, affichant :
+## 2. Points
 
-  * Un indicateur du type d'objet.
+* **Point (`P`)** : place un point libre sur le canevas.
 
-  * Un champ de **Nom** modifiable (permettant la modification avec
-    Annuler/Rétablir).
+* **Point sur un objet** : place un point contraint à glisser le long d'une
+  droite, d'une demi-droite, d'un segment ou d'un cercle existant.
 
-  * Un sélecteur de couleur interactif pour choisir une couleur personnalisée.
+* **Milieu** : construit le milieu entre deux points *(débloqué par le
+  tutoriel 4)*.
 
-  * Un bouton **Verrouiller / Déverrouiller** et un bouton **Supprimer**.
+* **Intersection (`I`)** : cliquez sur deux droites ou cercles pour marquer
+  leur(s) point(s) d'intersection.
 
-## 3. Curseur interactif dédié
+## 3. Droites
 
-* Situédirectement sous le canevas du disque de Poincaré.
+* **Droite (`L`)** : trace une droite complète (géodésique / grand cercle)
+  passant par deux points.
 
-* **État inactif** : Lorsqu'aucun nombre n'est sélectionné, le curseur est
-  désactivéavec uneétiquette vide.
+* **Segment** : trace un segment fini entre deux points.
 
-* **État actif** : En cliquant sur un paramètre numérique dans le panneau des
-  nombres, le curseur se lieàce nombre en mettantàjour le nom, la plage et la
-  valeur actuelle.
+* **Demi-droite** : trace une demi-droite partant du premier point et passant
+  par le second.
 
-* Faites glisser le curseur ou utilisez les boutons fléchés pour ajuster le
-  paramètre de manière fluide et observer la miseàjour des objets géométriques
-  dépendants en temps réel.
+* **Prolonger la droite** : prolonge un segment ou une demi-droite existant
+  en une droite complète.
 
-## 4. Paramètres et aide
+## 4. Cercles
 
-* **Bouton Paramètres** : Cliquez sur l'icône d'engrenage dans la barre
-  supérieure pour configurer les thèmes, les couleurs et les préférences. Les
-  paramètres sont conservés d'une sessionàl'autre.
+* **Cercle (`C`)** : cliquez sur un point centre, puis sur un second point du
+  cercle.
 
-* **Menu d'aide** : Cliquez sur l'icône d'aide (?) dans la barre supérieure
-  pour consulter la pageÀpropos, les guides de construction et la
-  documentation de développement.
+* **Cercle (Rayon)** : cliquez sur un point centre, puis sélectionnez un
+  nombre existant dans le panneau Paramètres comme rayon.
+
+## 5. Construire
+
+Les outils de construction avancés se débloquent au fur et à mesure des
+tutoriels correspondants (ou tous immédiatement via **Paramètres -> Afficher
+tous les outils**) :
+
+* **Triangle équilatéral** : construit un triangle équilatéral à partir d'une
+  paire de points de base *(tutoriel 9)*.
+
+* **Médiatrice** : construit la médiatrice de deux points *(tutoriel 4)*.
+
+* **Bissectrice** : construit la bissectrice de l'angle formé par trois
+  points *(tutoriel 6)*.
+
+* **Perpendiculaire** : construit une droite perpendiculaire à une droite
+  donnée passant par un point *(tutoriels 7 et 8)*.
+
+* **Compas** : reporte la distance entre deux points vers un nouveau centre
+  *(tutoriel 10)*.
+
+## 6. Mesurer
+
+Le menu **Mesurer** se trouve dans le panneau Paramètres / Nombres :
+
+* **Nombre libre** : affiche le bouton **+** pour ajouter un paramètre libre.
+
+* **Distance** : mesure la distance entre deux points.
+
+* **Angle** : mesure l'angle formé par trois points (premier, sommet,
+  second).
+
+* **Coord X / Coord Y** : mesure les coordonnées (longitude/latitude sur la
+  sphère).
+
+* **Sommer les nombres** : crée un nombre égal à la somme de deux nombres
+  sélectionnés ou plus.
+
+* **Réorganiser les nombres** : affiche des poignées de glisser-déposer pour
+  réorganiser les nombres dans le panneau.
+
+## Barre d'objet sélectionné et raccourcis
+
+Lorsqu'un objet est sélectionné, la barre d'outils affiche son nom (cliquer
+pour renommer), le sélecteur de **couleur**, **Masquer/Afficher**,
+**Verrouiller/Déverrouiller** et **Supprimer**. Les raccourcis standard
+(`Ctrl+Z` Annuler, `Ctrl+Y` Rétablir, `Ctrl+C`/`V`/`X`, `Ctrl+N`, `Ctrl+O`)
+sont pris en charge sur ordinateur/web.

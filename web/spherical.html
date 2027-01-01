@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Spherical Geometry</title>
+  <style>
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <link rel="stylesheet" href="css/doc_style.css" />
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">Spherical Geometry</h1>
+</header>
+<p>In <strong>Spherical geometry</strong>, you work on the surface of a
+<strong>unit sphere</strong>
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>x</mi><mn>2</mn></msup><mo>+</mo><msup><mi>y</mi><mn>2</mn></msup><mo>+</mo><msup><mi>z</mi><mn>2</mn></msup><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">x^2 + y^2 + z^2 = 1</annotation></semantics></math>).
+Straight lines are <strong>great circles</strong> (circles on the sphere
+whose center is the center of the sphere, such as the equator and lines
+of longitude).</p>
+<h2 id="model-properties">Model &amp; Properties</h2>
+<ul>
+<li><p><strong>Points</strong>: Unit vectors
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>,</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(x, y, z)</annotation></semantics></math>
+on the sphere. The back hemisphere is drawn faintly so you can see both
+sides of the globe at once.</p></li>
+<li><p><strong>Lines, Rays &amp; Segments</strong>:</p>
+<ul>
+<li><strong>Line</strong>: A full great circle wrapping around the
+sphere.</li>
+<li><strong>Ray</strong>: A half great circle starting at the first
+point and passing through the second.</li>
+<li><strong>Segment</strong>: The shorter great-circle arc between two
+points.</li>
+</ul></li>
+<li><p><strong>No Parallel Lines</strong>: Any two distinct great
+circles intersect at <strong>two antipodal points</strong> (opposite
+sides of the sphere).</p></li>
+<li><p><strong>Distance</strong>: Measured as great-circle <strong>arc
+length</strong> in radians. There is no boundary, but the maximum
+distance between any two points on the unit sphere is
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>π</mi><annotation encoding="application/x-tex">\pi</annotation></semantics></math>
+(antipodal points).</p></li>
+<li><p><strong>Coordinates</strong>: Measured <strong>X</strong> and
+<strong>Y</strong> coordinates report longitude and latitude.</p></li>
+<li><p><strong>Angles &amp; Triangles</strong>: The interior angles of
+every spherical triangle sum to <strong>more than</strong>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>π</mi><annotation encoding="application/x-tex">\pi</annotation></semantics></math>
+radians
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>180</mn><mo>∘</mo></msup><annotation encoding="application/x-tex">180^\circ</annotation></semantics></math>).
+The angle excess
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>α</mi><mo>+</mo><mi>β</mi><mo>+</mo><mi>γ</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mi>π</mi></mrow><annotation encoding="application/x-tex">(\alpha + \beta + \gamma) - \pi</annotation></semantics></math>
+equals the triangle’s area.</p></li>
+<li><p><strong>Equilateral Triangles</strong>: Small triangles have
+angles just above
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>60</mn><mo>∘</mo></msup><annotation encoding="application/x-tex">60^\circ</annotation></semantics></math>.
+At side length
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>90</mn><mo>∘</mo></msup><annotation encoding="application/x-tex">90^\circ</annotation></semantics></math>,
+four meet around a vertex
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>=</mo><msup><mn>90</mn><mo>∘</mo></msup></mrow><annotation encoding="application/x-tex">\alpha = 90^\circ</annotation></semantics></math>).
+No spherical equilateral triangle exists with side length greater than
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>120</mn><mo>∘</mo></msup><annotation encoding="application/x-tex">120^\circ</annotation></semantics></math>
+(perimeter
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>&gt;</mo><mn>2</mn><mi>π</mi></mrow><annotation encoding="application/x-tex">&gt; 2\pi</annotation></semantics></math>).</p></li>
+</ul>
+<h2 id="circles">Circles</h2>
+<p>A spherical circle of radius
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ρ</mi><annotation encoding="application/x-tex">\rho</annotation></semantics></math>
+centered at
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>P</mi><annotation encoding="application/x-tex">P</annotation></semantics></math>
+is the set of all points on the sphere at great-circle arc length
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ρ</mi><annotation encoding="application/x-tex">\rho</annotation></semantics></math>
+from
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>P</mi><annotation encoding="application/x-tex">P</annotation></semantics></math>.</p>
+<h2 id="navigation">Navigation</h2>
+<p>Use <strong>3D Rotate &amp; Zoom</strong> (<code>Z</code>) to spin
+the sphere and inspect the back hemisphere. Rotating the sphere is an
+isometry—it preserves all distances and angles.</p>
+<h2 id="further-reading">Further Reading</h2>
+<ul>
+<li><p><a
+href="https://en.wikipedia.org/wiki/Spherical_geometry">Wikipedia:
+Spherical geometry</a></p></li>
+<li><p><a href="https://en.wikipedia.org/wiki/Great_circle">Wikipedia:
+Great circle</a></p></li>
+</ul>
+</body>
+</html>

@@ -2,10 +2,103 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../constraints/constraints.dart';
+import '../geometry.dart';
+import '../geometry_engine.dart';
 import '../objects/objects.dart';
 import '../scene/scene_view.dart';
 import '../transform.dart';
 import 'macro.dart';
+
+double _tutorialDistance(
+  SceneView scene,
+  HyperbolicPoint a,
+  HyperbolicPoint b,
+) {
+  switch (scene.data.geometry) {
+    case GeometryKind.euclidean:
+      return EuclideanGeometry.distance(a, b);
+    case GeometryKind.spherical:
+      return SphericalGeometry.distance(
+        SphericalGeometry.fromDiskCoords(a.x, a.y),
+        SphericalGeometry.fromDiskCoords(b.x, b.y),
+      );
+    case GeometryKind.hyperbolic:
+      return a.hyperbolicDistance(b);
+  }
+}
+
+bool _lineContainsPoint(
+  SceneView scene,
+  LineObject ln,
+  HyperbolicPoint pt, {
+  double eps = 0.05,
+}) {
+  switch (scene.data.geometry) {
+    case GeometryKind.euclidean:
+      final a = ln.p1;
+      final b = ln.p2;
+      if (a == null || b == null) return false;
+      final dx = b.x - a.x;
+      final dy = b.y - a.y;
+      final len = math.sqrt(dx * dx + dy * dy);
+      if (len < 1e-12) return false;
+      final dist = ((pt.x - a.x) * dy - (pt.y - a.y) * dx).abs() / len;
+      return dist <= eps;
+    case GeometryKind.spherical:
+      final a = ln.p1;
+      final b = ln.p2;
+      if (a == null || b == null) return false;
+      final sa = SphericalGeometry.fromDiskCoords(a.x, a.y);
+      final sb = SphericalGeometry.fromDiskCoords(b.x, b.y);
+      final n = sa.greatCircleNormal(sb);
+      if (n == null) return false;
+      final sp = SphericalGeometry.fromDiskCoords(pt.x, pt.y);
+      return sp.dot(n).abs() <= eps;
+    case GeometryKind.hyperbolic:
+      final geomLine = ln.line;
+      return geomLine != null && geomLine.containsPoint(pt, eps: eps);
+  }
+}
+
+bool _linesArePerpendicular(
+  SceneView scene,
+  HyperbolicPoint a1,
+  HyperbolicPoint a2,
+  HyperbolicPoint b1,
+  HyperbolicPoint b2, {
+  double eps = 0.08,
+}) {
+  switch (scene.data.geometry) {
+    case GeometryKind.euclidean:
+      final dx1 = a2.x - a1.x;
+      final dy1 = a2.y - a1.y;
+      final dx2 = b2.x - b1.x;
+      final dy2 = b2.y - b1.y;
+      final l1 = math.sqrt(dx1 * dx1 + dy1 * dy1);
+      final l2 = math.sqrt(dx2 * dx2 + dy2 * dy2);
+      if (l1 < 1e-12 || l2 < 1e-12) return false;
+      final dot = (dx1 * dx2 + dy1 * dy2).abs() / (l1 * l2);
+      return dot < eps;
+    case GeometryKind.spherical:
+      final n1 = SphericalGeometry.fromDiskCoords(
+        a1.x,
+        a1.y,
+      ).greatCircleNormal(SphericalGeometry.fromDiskCoords(a2.x, a2.y));
+      final n2 = SphericalGeometry.fromDiskCoords(
+        b1.x,
+        b1.y,
+      ).greatCircleNormal(SphericalGeometry.fromDiskCoords(b2.x, b2.y));
+      if (n1 == null || n2 == null) return false;
+      return n1.dot(n2).abs() < eps;
+    case GeometryKind.hyperbolic:
+      final la = HyperbolicLine.fromPoints(a1, a2);
+      final lb = HyperbolicLine.fromPoints(b1, b2);
+      final hits = intersectLineLine(la, lb);
+      if (hits.isEmpty) return false;
+      final p = hits.first;
+      return la.tangentAt(p).dot(lb.tangentAt(p)).abs() < eps;
+  }
+}
 
 /// Visual cue rendered on the Poincaré disk canvas for a tutorial step.
 enum TutorialCueKind {
@@ -44,6 +137,7 @@ abstract class TutorialDirective {
 
   bool get isSetupAction => false;
   bool get canDoItForMe => false;
+  bool hasPendingOptionalAction(SceneView scene) => false;
 
   bool isSatisfied(SceneView scene);
   String statusText(SceneView scene);
@@ -61,6 +155,27 @@ class AcknowledgeDirective extends TutorialDirective {
 
   @override
   String statusText(SceneView scene) => 'Click Continue to proceed.';
+}
+
+/// Marks objects created on this step (or explicitly named in [targetNames])
+/// as tutorial outputs. When the tutorial finishes, output objects are colored
+/// white/default (palette index 0). Macros ignore tutorial directives.
+class OutputDirective extends TutorialDirective {
+  final List<String> targetNames;
+
+  OutputDirective({this.targetNames = const []});
+
+  @override
+  String get highlightId => 'canvas.main';
+
+  @override
+  bool get isSetupAction => true;
+
+  @override
+  bool isSatisfied(SceneView scene) => true;
+
+  @override
+  String statusText(SceneView scene) => 'Output marked.';
 }
 
 /// A setup directive that resets the canvas to an empty state.
@@ -160,7 +275,7 @@ class SetupLineItem extends SetupItem {
       p2: p2.point,
       lineStyle: style,
       visible: visible,
-      color: color ?? 2,
+      color: color ?? 7,
     );
     scene.data.graph.addObject(line);
     scene.data.graph.addConstraint(
@@ -199,7 +314,7 @@ class SetupCircleItem extends SetupItem {
     );
 
     final id = 'circ_${name}_${DateTime.now().microsecondsSinceEpoch}';
-    final radius = center.point.hyperbolicDistance(pt.point);
+    final radius = _tutorialDistance(scene, center.point, pt.point);
     final circle = CircleObject(
       id: id,
       name: name,
@@ -256,9 +371,64 @@ class HideObjectDirective extends TutorialDirective {
 
   @override
   void onStepStart(SceneView scene) {
+    for (final obj in _resolveHideTargets(scene, targetNames)) {
+      obj.visible = false;
+    }
+    scene.requestRepaintScene();
+  }
+}
+
+/// Resolves hide target specs (plain names/IDs or point selectors such as
+/// `closest(x10|x11, x9)` or `other_side(x3|x4, L2, B)`) into scene objects.
+List<SceneObject> _resolveHideTargets(SceneView scene, List<String> specs) {
+  final seen = <String>{};
+  final results = <SceneObject>[];
+  for (final spec in specs) {
+    if (spec.contains('(')) {
+      for (final pt in _findPoints(scene, spec)) {
+        if (seen.add(pt.id)) results.add(pt);
+      }
+      continue;
+    }
     for (final obj in scene.data.objects) {
-      if (targetNames.contains(obj.name) || targetNames.contains(obj.id)) {
-        obj.visible = false;
+      if ((obj.name == spec || obj.id == spec) && seen.add(obj.id)) {
+        results.add(obj);
+      }
+    }
+  }
+  return results;
+}
+
+/// Optional directive that lets the user skip hiding [targetNames] or click
+/// "Do it for me" to hide them.
+class OptionalHideDirective extends TutorialDirective {
+  final List<String> targetNames;
+
+  OptionalHideDirective(this.targetNames);
+
+  @override
+  String get highlightId => 'canvas.main';
+
+  @override
+  bool get canDoItForMe => true;
+
+  @override
+  bool hasPendingOptionalAction(SceneView scene) =>
+      _resolveHideTargets(scene, targetNames).any((obj) => obj.visible);
+
+  @override
+  bool isSatisfied(SceneView scene) => true;
+
+  @override
+  String statusText(SceneView scene) => hasPendingOptionalAction(scene)
+      ? 'Optional: hide ${targetNames.join(", ")}.'
+      : 'Objects hidden.';
+
+  @override
+  void applyDoItForMe(SceneView scene) {
+    for (final obj in _resolveHideTargets(scene, targetNames)) {
+      if (obj.visible) {
+        scene.setObjectVisible(obj, false);
       }
     }
     scene.requestRepaintScene();
@@ -425,13 +595,15 @@ class AddPointDirective extends TutorialDirective {
       final curve = _findTargetCurve(scene);
       PointObject? pt;
       if (curve is CircleObject && curve.circle != null) {
-        pt = scene.createPointOnCircle(
-          curve.id,
-          curve.circle!.pointAtAngle(0.0),
+        final nearPt = _circlePointAtAngle(
+          curve.circle!,
+          0.0,
+          scene.data.geometry,
         );
+        pt = scene.createPointOnCircle(curve.id, nearPt);
       } else if (curve is LineObject) {
         final nearPt = (curve.p1 != null && curve.p2 != null)
-            ? HyperbolicSegment(curve.p1!, curve.p2!).midpoint
+            ? _segmentMidpoint(curve.p1!, curve.p2!, scene.data.geometry)
             : (curve.line?.projectPoint(const HyperbolicPoint.origin()) ??
                   const HyperbolicPoint.origin());
         pt = scene.createPointOnLine(curve.id, nearPt);
@@ -785,10 +957,87 @@ PointObject? _findPoint(SceneView scene, String nameOrId) {
   return null;
 }
 
-/// Resolves a point specification that may contain `|`-separated alternatives
-/// (e.g. `"x1|x2"`) into all matching points currently in [scene].
+/// Returns a signed value indicating which side of [line] contains [p] in the
+/// active geometry, or `null` if [line] is degenerate.
+double? _pointSideOfLine(SceneView scene, LineObject line, HyperbolicPoint p) {
+  final p1 = line.p1;
+  final p2 = line.p2;
+  if (p1 == null || p2 == null) return null;
+  if (scene.data.geometry == GeometryKind.spherical) {
+    final s1 = SphericalGeometry.fromDiskCoords(p1.x, p1.y);
+    final s2 = SphericalGeometry.fromDiskCoords(p2.x, p2.y);
+    final sp = SphericalGeometry.fromDiskCoords(p.x, p.y);
+    final nx = s1.y * s2.z - s1.z * s2.y;
+    final ny = s1.z * s2.x - s1.x * s2.z;
+    final nz = s1.x * s2.y - s1.y * s2.x;
+    return sp.x * nx + sp.y * ny + sp.z * nz;
+  }
+  if (scene.data.geometry == GeometryKind.hyperbolic) {
+    final hLine = line.line;
+    if (hLine != null && !hLine.isDiameter) {
+      final dx = p.x - hLine.euclideanCenter.x;
+      final dy = p.y - hLine.euclideanCenter.y;
+      return dx * dx + dy * dy - hLine.euclideanRadius * hLine.euclideanRadius;
+    }
+  }
+  return (p2.x - p1.x) * (p.y - p1.y) - (p2.y - p1.y) * (p.x - p1.x);
+}
+
+/// Resolves a point specification that may contain:
+/// - a plain name/ID (e.g. `"x4"`),
+/// - `|`-separated alternatives (e.g. `"x10|x11"`),
+/// - `closest(cands, ref)` / `farthest(cands, ref)`, or
+/// - `same_side(cands, line, ref)` / `other_side(cands, line, ref)`.
 List<PointObject> _findPoints(SceneView scene, String spec) {
-  final parts = spec.split('|').map((s) => s.trim()).where((s) => s.isNotEmpty);
+  final trimmed = spec.trim();
+  final selMatch = RegExp(
+    r'^(closest|farthest|same_side|other_side)\s*\((.*)\)$',
+    caseSensitive: false,
+  ).firstMatch(trimmed);
+  if (selMatch != null) {
+    final fn = selMatch.group(1)!.toLowerCase();
+    final args = selMatch
+        .group(2)!
+        .split(',')
+        .map((s) => s.trim())
+        .where((s) => s.isNotEmpty)
+        .toList();
+    if ((fn == 'closest' || fn == 'farthest') && args.length >= 2) {
+      final candidates = _findPoints(scene, args[0]);
+      final ref = _findPoint(scene, args[1]);
+      if (candidates.isEmpty || ref == null) return [];
+      PointObject best = candidates.first;
+      double bestDist = _tutorialDistance(scene, best.point, ref.point);
+      for (int i = 1; i < candidates.length; i++) {
+        final d = _tutorialDistance(scene, candidates[i].point, ref.point);
+        if (fn == 'closest' ? d < bestDist : d > bestDist) {
+          bestDist = d;
+          best = candidates[i];
+        }
+      }
+      return [best];
+    }
+    if ((fn == 'same_side' || fn == 'other_side') && args.length >= 3) {
+      final candidates = _findPoints(scene, args[0]);
+      final line = _findLine(scene, args[1]);
+      final ref = _findPoint(scene, args[2]);
+      if (candidates.isEmpty || line == null || ref == null) return [];
+      final refSide = _pointSideOfLine(scene, line, ref.point);
+      if (refSide == null || refSide.abs() < 1e-12) return [];
+      final wantSame = fn == 'same_side';
+      return candidates.where((c) {
+        final cSide = _pointSideOfLine(scene, line, c.point);
+        if (cSide == null || cSide.abs() < 1e-12) return false;
+        return wantSame ? (cSide * refSide > 0) : (cSide * refSide < 0);
+      }).toList();
+    }
+    return [];
+  }
+
+  final parts = trimmed
+      .split('|')
+      .map((s) => s.trim())
+      .where((s) => s.isNotEmpty);
   final seen = <String>{};
   final results = <PointObject>[];
   for (final part in parts) {
@@ -800,17 +1049,18 @@ List<PointObject> _findPoints(SceneView scene, String spec) {
   return results;
 }
 
-/// Picks the candidate point closest (in hyperbolic distance) to [ref].
+/// Picks the candidate point closest to [ref] in the active geometry.
 PointObject? _pickClosestPoint(
+  SceneView scene,
   List<PointObject> candidates,
   HyperbolicPoint? ref,
 ) {
   if (candidates.isEmpty) return null;
   if (ref == null || candidates.length == 1) return candidates.first;
   PointObject best = candidates.first;
-  double bestDist = best.point.hyperbolicDistance(ref);
+  double bestDist = _tutorialDistance(scene, best.point, ref);
   for (int i = 1; i < candidates.length; i++) {
-    final d = candidates[i].point.hyperbolicDistance(ref);
+    final d = _tutorialDistance(scene, candidates[i].point, ref);
     if (d < bestDist) {
       bestDist = d;
       best = candidates[i];
@@ -838,7 +1088,7 @@ PointObject _pickAnglePartner(
         );
     if (connected) return cand;
   }
-  return _pickClosestPoint(candidates, vertex.point)!;
+  return _pickClosestPoint(scene, candidates, vertex.point)!;
 }
 
 String _formatPointSpec(String spec) {
@@ -850,9 +1100,75 @@ String _formatPointSpec(String spec) {
   return parts.length <= 1 ? spec : parts.join(' or ');
 }
 
+HyperbolicPoint _circlePointAtAngle(
+  HyperbolicCircle c,
+  double theta,
+  GeometryKind geometry,
+) {
+  final center = c.hyperbolicCenter;
+  final rho = c.hyperbolicRadius;
+  if (geometry == GeometryKind.euclidean) {
+    final r = rho / 2.0;
+    return HyperbolicPoint(
+      center.x + r * math.cos(theta),
+      center.y + r * math.sin(theta),
+    );
+  }
+  if (geometry == GeometryKind.spherical) {
+    final sc = SphericalGeometry.fromDiskCoords(center.x, center.y);
+    final ref = sc.z.abs() < 0.9
+        ? const SpherePoint(0, 0, 1)
+        : const SpherePoint(1, 0, 0);
+    final d = ref.dot(sc);
+    final e1 = SpherePoint.normalized(
+      ref.x - d * sc.x,
+      ref.y - d * sc.y,
+      ref.z - d * sc.z,
+    );
+    final e2 = sc.cross(e1);
+    final ct = math.cos(theta);
+    final st = math.sin(theta);
+    final dir = SpherePoint(
+      ct * e1.x + st * e2.x,
+      ct * e1.y + st * e2.y,
+      ct * e1.z + st * e2.z,
+    );
+    final cr = math.cos(rho);
+    final sr = math.sin(rho);
+    return SphericalGeometry.toDiskCoords(
+      SpherePoint.normalized(
+        cr * sc.x + sr * dir.x,
+        cr * sc.y + sr * dir.y,
+        cr * sc.z + sr * dir.z,
+      ),
+    );
+  }
+  return c.pointAtAngle(theta);
+}
+
+HyperbolicPoint _segmentMidpoint(
+  HyperbolicPoint p1,
+  HyperbolicPoint p2,
+  GeometryKind geometry,
+) {
+  if (geometry == GeometryKind.euclidean) {
+    return EuclideanGeometry.midpoint(p1, p2);
+  }
+  if (geometry == GeometryKind.spherical) {
+    final s1 = SphericalGeometry.fromDiskCoords(p1.x, p1.y);
+    final s2 = SphericalGeometry.fromDiskCoords(p2.x, p2.y);
+    final mid = s1.midpoint(s2);
+    if (mid != null) return SphericalGeometry.toDiskCoords(mid);
+  }
+  return HyperbolicSegment(p1, p2).midpoint;
+}
+
 /// Samples candidate points along [target] (line, segment, ray, or circle)
-/// strictly inside the Poincaré disk.
-List<HyperbolicPoint> _sampleCurveCandidates(SceneObject target) {
+/// in the active [geometry].
+List<HyperbolicPoint> _sampleCurveCandidates(
+  SceneObject target, {
+  GeometryKind geometry = GeometryKind.hyperbolic,
+}) {
   const maxR = 0.90;
   final candidates = <HyperbolicPoint>[];
 
@@ -861,12 +1177,87 @@ List<HyperbolicPoint> _sampleCurveCandidates(SceneObject target) {
     const samples = 24;
     for (int i = 0; i < samples; i++) {
       final angle = 2.0 * math.pi * i / samples;
-      final pt = HyperbolicPoint(
-        c.euclideanCenter.x + c.euclideanRadius * math.cos(angle),
-        c.euclideanCenter.y + c.euclideanRadius * math.sin(angle),
+      if (geometry == GeometryKind.hyperbolic) {
+        final pt = HyperbolicPoint(
+          c.euclideanCenter.x + c.euclideanRadius * math.cos(angle),
+          c.euclideanCenter.y + c.euclideanRadius * math.sin(angle),
+        );
+        if (pt.magnitude < maxR) {
+          candidates.add(pt);
+        }
+      } else {
+        candidates.add(_circlePointAtAngle(c, angle, geometry));
+      }
+    }
+    return candidates;
+  }
+
+  if (geometry == GeometryKind.euclidean &&
+      target is LineObject &&
+      target.p1 != null &&
+      target.p2 != null) {
+    final p1 = target.p1!;
+    final p2 = target.p2!;
+    final dx = p2.x - p1.x;
+    final dy = p2.y - p1.y;
+    final len = math.sqrt(dx * dx + dy * dy);
+    if (len < 1e-12) return candidates;
+    final ux = dx / len;
+    final uy = dy / len;
+    const count = 17;
+    if (target.lineStyle == LineStyle.segment) {
+      for (int i = 0; i < count; i++) {
+        final t = 0.15 + (0.85 - 0.15) * i / (count - 1);
+        candidates.add(HyperbolicPoint(p1.x + t * dx, p1.y + t * dy));
+      }
+    } else if (target.lineStyle == LineStyle.ray) {
+      for (int i = 0; i < count; i++) {
+        final s = 0.1 + 0.9 * i / (count - 1);
+        candidates.add(HyperbolicPoint(p1.x + s * ux, p1.y + s * uy));
+      }
+    } else {
+      for (int i = 0; i < count; i++) {
+        final s = -0.8 + 1.6 * i / (count - 1);
+        candidates.add(HyperbolicPoint(p1.x + s * ux, p1.y + s * uy));
+      }
+    }
+    return candidates;
+  }
+
+  if (geometry == GeometryKind.spherical &&
+      target is LineObject &&
+      target.p1 != null &&
+      target.p2 != null) {
+    final s1 = SphericalGeometry.fromDiskCoords(target.p1!.x, target.p1!.y);
+    final s2 = SphericalGeometry.fromDiskCoords(target.p2!.x, target.p2!.y);
+    final n = s1.greatCircleNormal(s2);
+    if (n == null) return candidates;
+    final tan = n.cross(s1);
+    if (tan.norm < 1e-12) return candidates;
+    final u = SpherePoint.normalized(tan.x, tan.y, tan.z);
+    final segLen = s1.arcLength(s2);
+    const count = 19;
+    final double aMin;
+    final double aMax;
+    if (target.lineStyle == LineStyle.segment) {
+      aMin = 0.15 * segLen;
+      aMax = 0.85 * segLen;
+    } else if (target.lineStyle == LineStyle.ray) {
+      aMin = 0.12 * math.pi;
+      aMax = 0.88 * math.pi;
+    } else {
+      aMin = -0.88 * math.pi;
+      aMax = 0.88 * math.pi;
+    }
+    for (int i = 0; i < count; i++) {
+      final a = aMin + (aMax - aMin) * i / (count - 1);
+      final sp = SpherePoint.normalized(
+        math.cos(a) * s1.x + math.sin(a) * u.x,
+        math.cos(a) * s1.y + math.sin(a) * u.y,
+        math.cos(a) * s1.z + math.sin(a) * u.z,
       );
-      if (pt.magnitude < maxR) {
-        candidates.add(pt);
+      if (sp.z > 0.1) {
+        candidates.add(SphericalGeometry.toDiskCoords(sp));
       }
     }
     return candidates;
@@ -937,35 +1328,74 @@ List<HyperbolicPoint> _sampleCurveCandidates(SceneObject target) {
   return candidates;
 }
 
-double _euclideanDistanceToObject(HyperbolicPoint q, SceneObject other) {
+double _euclideanDistanceToObject(
+  HyperbolicPoint q,
+  SceneObject other, {
+  GeometryKind geometry = GeometryKind.hyperbolic,
+}) {
   if (other is PointObject) {
     return q.euclideanDistance(other.point);
   }
   if (other is CircleObject && other.circle != null) {
     final c = other.circle!;
+    if (geometry == GeometryKind.euclidean) {
+      return (q.euclideanDistance(c.hyperbolicCenter) -
+              c.hyperbolicRadius / 2.0)
+          .abs();
+    }
+    if (geometry == GeometryKind.spherical) {
+      final sc = SphericalGeometry.fromDiskCoords(
+        c.hyperbolicCenter.x,
+        c.hyperbolicCenter.y,
+      );
+      final sq = SphericalGeometry.fromDiskCoords(q.x, q.y);
+      return (sc.arcLength(sq) - c.hyperbolicRadius).abs();
+    }
     return (q.euclideanDistance(c.euclideanCenter) - c.euclideanRadius).abs();
   }
-  if (other is LineObject && other.line != null) {
-    final proj = other.line!.projectPoint(q);
-    return q.euclideanDistance(proj);
+  if (other is LineObject) {
+    if (geometry == GeometryKind.euclidean &&
+        other.p1 != null &&
+        other.p2 != null) {
+      final dx = other.p2!.x - other.p1!.x;
+      final dy = other.p2!.y - other.p1!.y;
+      final len = math.sqrt(dx * dx + dy * dy);
+      if (len < 1e-12) return double.infinity;
+      return ((q.x - other.p1!.x) * dy - (q.y - other.p1!.y) * dx).abs() / len;
+    }
+    if (geometry == GeometryKind.spherical &&
+        other.p1 != null &&
+        other.p2 != null) {
+      final s1 = SphericalGeometry.fromDiskCoords(other.p1!.x, other.p1!.y);
+      final s2 = SphericalGeometry.fromDiskCoords(other.p2!.x, other.p2!.y);
+      final n = s1.greatCircleNormal(s2);
+      if (n == null) return double.infinity;
+      final sq = SphericalGeometry.fromDiskCoords(q.x, q.y);
+      return sq.dot(n).abs();
+    }
+    if (other.line != null) {
+      final proj = other.line!.projectPoint(q);
+      return q.euclideanDistance(proj);
+    }
   }
   return double.infinity;
 }
 
 /// Picks a clear point along [target] (a line, segment, ray, or circle) for
-/// the tutorial hint hand, maximizing Euclidean clearance from all other
-/// visible curves and points so the hand does not hover over intersections.
+/// the tutorial hint hand, maximizing clearance from all other visible curves
+/// and points so the hand does not hover over intersections.
 HyperbolicPoint? pickClearCurveTapPoint(SceneView scene, SceneObject target) {
-  final candidates = _sampleCurveCandidates(target);
+  final geometry = scene.data.geometry;
+  final candidates = _sampleCurveCandidates(target, geometry: geometry);
   if (candidates.isEmpty) {
     if (target is LineObject) {
       if (target.p1 != null && target.p2 != null) {
-        return HyperbolicSegment(target.p1!, target.p2!).midpoint;
+        return _segmentMidpoint(target.p1!, target.p2!, geometry);
       }
       return target.line?.projectPoint(const HyperbolicPoint.origin());
     }
     if (target is CircleObject && target.circle != null) {
-      return target.circle!.pointAtAngle(0.0);
+      return _circlePointAtAngle(target.circle!, 0.0, geometry);
     }
     return null;
   }
@@ -985,7 +1415,7 @@ HyperbolicPoint? pickClearCurveTapPoint(SceneView scene, SceneObject target) {
   for (final q in candidates) {
     double minClearance = 1.0;
     for (final other in others) {
-      final d = _euclideanDistanceToObject(q, other);
+      final d = _euclideanDistanceToObject(q, other, geometry: geometry);
       if (d < minClearance) {
         minClearance = d;
       }
@@ -1284,7 +1714,7 @@ class AddLineDirective extends TutorialDirective {
       final p2s = _findPoints(scene, p2Name!);
       if (p1s.isNotEmpty && p2s.isNotEmpty) {
         final p1 = p1s.first;
-        final p2 = _pickClosestPoint(p2s, p1.point)!;
+        final p2 = _pickClosestPoint(scene, p2s, p1.point)!;
         final target = (scene.creationFirstObjId == p1.id)
             ? p2.point
             : p1.point;
@@ -1395,7 +1825,7 @@ class AddLineDirective extends TutorialDirective {
       final p2s = _findPoints(scene, p2Name!);
       if (p1s.isNotEmpty && p2s.isNotEmpty) {
         final p1 = p1s.first;
-        final p2 = _pickClosestPoint(p2s, p1.point)!;
+        final p2 = _pickClosestPoint(scene, p2s, p1.point)!;
         scene.createLine(p1.id, p2.id, style: targetStyle);
         return;
       }
@@ -1539,11 +1969,12 @@ class AddCircleDirective extends TutorialDirective {
     for (final c in circles) {
       final geomCircle = c.circle;
       if (geomCircle == null) continue;
-      if (geomCircle.hyperbolicCenter.hyperbolicDistance(center.point) > 0.05) {
+      if (_tutorialDistance(scene, geomCircle.hyperbolicCenter, center.point) >
+          0.05) {
         continue;
       }
       if (pt != null) {
-        final expectedR = center.point.hyperbolicDistance(pt.point);
+        final expectedR = _tutorialDistance(scene, center.point, pt.point);
         if ((geomCircle.hyperbolicRadius - expectedR).abs() > 0.05) continue;
       }
       if (radNum != null) {
@@ -1604,10 +2035,13 @@ class AddCircleDirective extends TutorialDirective {
           scene.createCircle(center.id, edgePt.id);
           return;
         }
-        final other =
-            pts.where((p) => p.id != center.id).firstOrNull ??
-            scene.createFreePoint(const HyperbolicPoint(0.35, 0.0));
-        scene.createCircle(center.id, other.id);
+        final edgePt = scene.createFreePoint(
+          HyperbolicPoint(
+            (center.point.x + 0.3).clamp(-0.8, 0.8),
+            center.point.y,
+          ),
+        );
+        scene.createCircle(center.id, edgePt.id);
         return;
       }
     }
@@ -2171,11 +2605,11 @@ class ConstructDirective extends TutorialDirective {
           final p1 = _findPoint(scene, p1Name!);
           final p2 = _findPoint(scene, p2Name!);
           if (p1 == null || p2 == null) return false;
-          final dAB = p1.point.hyperbolicDistance(p2.point);
+          final dAB = _tutorialDistance(scene, p1.point, p2.point);
           for (final m in scene.data.objects.whereType<PointObject>()) {
             if (m.id == p1.id || m.id == p2.id) continue;
-            final dAM = p1.point.hyperbolicDistance(m.point);
-            final dMB = m.point.hyperbolicDistance(p2.point);
+            final dAM = _tutorialDistance(scene, p1.point, m.point);
+            final dMB = _tutorialDistance(scene, m.point, p2.point);
             if ((dAM - dMB).abs() < 0.05 && (dAM + dMB - dAB).abs() < 0.05) {
               return true;
             }
@@ -2187,21 +2621,61 @@ class ConstructDirective extends TutorialDirective {
             .isNotEmpty;
       case ConstructKind.perpendicularBisector:
         if (p1Name != null && p2Name != null) {
-          final p1 = _findPoint(scene, p1Name!);
-          final p2 = _findPoint(scene, p2Name!);
-          if (p1 == null || p2 == null) return false;
-          final baseLine = HyperbolicLine.fromPoints(p1.point, p2.point);
-          final mid = HyperbolicSegment(p1.point, p2.point).midpoint;
-          for (final ln in scene.data.objects.whereType<LineObject>()) {
-            final geomLine = ln.line;
-            if (geomLine == null || !geomLine.containsPoint(mid, eps: 0.05)) {
-              continue;
+          final p1Candidates = _findPoints(scene, p1Name!);
+          final p2Candidates = _findPoints(scene, p2Name!);
+          if (p1Candidates.isEmpty || p2Candidates.isEmpty) return false;
+          for (final p1 in p1Candidates) {
+            for (final p2 in p2Candidates) {
+              if (p1.id == p2.id) continue;
+              if (p1.point.euclideanDistance(p2.point) < 1e-6) continue;
+              if (scene.data.geometry != GeometryKind.hyperbolic) {
+                final HyperbolicPoint? mid;
+                if (scene.data.geometry == GeometryKind.euclidean) {
+                  mid = EuclideanGeometry.midpoint(p1.point, p2.point);
+                } else {
+                  final sm =
+                      SphericalGeometry.fromDiskCoords(
+                        p1.point.x,
+                        p1.point.y,
+                      ).midpoint(
+                        SphericalGeometry.fromDiskCoords(
+                          p2.point.x,
+                          p2.point.y,
+                        ),
+                      );
+                  mid = sm != null ? SphericalGeometry.toDiskCoords(sm) : null;
+                }
+                if (mid == null) continue;
+                for (final ln in scene.data.objects.whereType<LineObject>()) {
+                  if (ln.p1 == null || ln.p2 == null) continue;
+                  if (!_lineContainsPoint(scene, ln, mid, eps: 0.05)) continue;
+                  if (_linesArePerpendicular(
+                    scene,
+                    ln.p1!,
+                    ln.p2!,
+                    p1.point,
+                    p2.point,
+                  )) {
+                    return true;
+                  }
+                }
+                continue;
+              }
+              final baseLine = HyperbolicLine.fromPoints(p1.point, p2.point);
+              final mid = HyperbolicSegment(p1.point, p2.point).midpoint;
+              for (final ln in scene.data.objects.whereType<LineObject>()) {
+                final geomLine = ln.line;
+                if (geomLine == null ||
+                    !geomLine.containsPoint(mid, eps: 0.05)) {
+                  continue;
+                }
+                final dot = geomLine
+                    .tangentAt(mid)
+                    .dot(baseLine.tangentAt(mid))
+                    .abs();
+                if (dot < 0.08) return true;
+              }
             }
-            final dot = geomLine
-                .tangentAt(mid)
-                .dot(baseLine.tangentAt(mid))
-                .abs();
-            if (dot < 0.08) return true;
           }
           return false;
         }
@@ -2211,9 +2685,29 @@ class ConstructDirective extends TutorialDirective {
       case ConstructKind.perpendicular:
         if (lineName != null && p1Name != null) {
           final base = _findLine(scene, lineName!);
-          final baseGeom = base?.line;
           final pt = _findPoint(scene, p1Name!);
-          if (base == null || baseGeom == null || pt == null) return false;
+          if (base == null || pt == null) return false;
+          if (scene.data.geometry != GeometryKind.hyperbolic) {
+            if (base.p1 == null || base.p2 == null) return false;
+            for (final ln in scene.data.objects.whereType<LineObject>()) {
+              if (ln.id == base.id || ln.p1 == null || ln.p2 == null) continue;
+              if (!_lineContainsPoint(scene, ln, pt.point, eps: 0.05)) {
+                continue;
+              }
+              if (_linesArePerpendicular(
+                scene,
+                ln.p1!,
+                ln.p2!,
+                base.p1!,
+                base.p2!,
+              )) {
+                return true;
+              }
+            }
+            return false;
+          }
+          final baseGeom = base.line;
+          if (baseGeom == null) return false;
           final foot = baseGeom.projectPoint(pt.point);
           for (final ln in scene.data.objects.whereType<LineObject>()) {
             if (ln.id == base.id) continue;
@@ -2238,6 +2732,53 @@ class ConstructDirective extends TutorialDirective {
           final v = _findPoint(scene, vertexName!);
           final p2 = _findPoint(scene, p2Name!);
           if (p1 == null || v == null || p2 == null) return false;
+          if (scene.data.geometry != GeometryKind.hyperbolic) {
+            for (final ln in scene.data.objects.whereType<LineObject>()) {
+              if (ln.p1 == null || ln.p2 == null) continue;
+              if (!_lineContainsPoint(scene, ln, v.point, eps: 0.05)) continue;
+              if (scene.data.geometry == GeometryKind.euclidean) {
+                final vx = v.point.x;
+                final vy = v.point.y;
+                final d1x = p1.point.x - vx;
+                final d1y = p1.point.y - vy;
+                final d2x = p2.point.x - vx;
+                final d2y = p2.point.y - vy;
+                final lx = ln.p2!.x - ln.p1!.x;
+                final ly = ln.p2!.y - ln.p1!.y;
+                final m1 = math.sqrt(d1x * d1x + d1y * d1y);
+                final m2 = math.sqrt(d2x * d2x + d2y * d2y);
+                final ml = math.sqrt(lx * lx + ly * ly);
+                if (m1 < 1e-12 || m2 < 1e-12 || ml < 1e-12) continue;
+                final dot1 = ((d1x * lx + d1y * ly) / (m1 * ml)).abs();
+                final dot2 = ((d2x * lx + d2y * ly) / (m2 * ml)).abs();
+                if ((dot1 - dot2).abs() < 0.08 && dot1 < 0.999) return true;
+              } else {
+                final sv = SphericalGeometry.fromDiskCoords(
+                  v.point.x,
+                  v.point.y,
+                );
+                final s1 = SphericalGeometry.fromDiskCoords(
+                  p1.point.x,
+                  p1.point.y,
+                );
+                final s2 = SphericalGeometry.fromDiskCoords(
+                  p2.point.x,
+                  p2.point.y,
+                );
+                final n1 = sv.greatCircleNormal(s1);
+                final n2 = sv.greatCircleNormal(s2);
+                final nl = SphericalGeometry.fromDiskCoords(ln.p1!.x, ln.p1!.y)
+                    .greatCircleNormal(
+                      SphericalGeometry.fromDiskCoords(ln.p2!.x, ln.p2!.y),
+                    );
+                if (n1 == null || n2 == null || nl == null) continue;
+                final dot1 = nl.dot(n1).abs();
+                final dot2 = nl.dot(n2).abs();
+                if ((dot1 - dot2).abs() < 0.08 && dot1 < 0.999) return true;
+              }
+            }
+            return false;
+          }
           final l1 = HyperbolicLine.fromPoints(v.point, p1.point);
           final l2 = HyperbolicLine.fromPoints(v.point, p2.point);
           for (final ln in scene.data.objects.whereType<LineObject>()) {
@@ -2269,11 +2810,11 @@ class ConstructDirective extends TutorialDirective {
           if (eqConstraints.isNotEmpty) {
             return eqConstraints.any((c) => c.p1Id == p1.id && c.p2Id == p2.id);
           }
-          final dAB = p1.point.hyperbolicDistance(p2.point);
+          final dAB = _tutorialDistance(scene, p1.point, p2.point);
           for (final c in scene.data.objects.whereType<PointObject>()) {
             if (c.id == p1.id || c.id == p2.id) continue;
-            final dAC = p1.point.hyperbolicDistance(c.point);
-            final dBC = p2.point.hyperbolicDistance(c.point);
+            final dAC = _tutorialDistance(scene, p1.point, c.point);
+            final dBC = _tutorialDistance(scene, p2.point, c.point);
             if ((dAC - dAB).abs() < 0.05 && (dBC - dAB).abs() < 0.05) {
               return true;
             }
@@ -2328,7 +2869,7 @@ class ConstructDirective extends TutorialDirective {
           final inter2 = inters2.first;
           final dot1 = g.tangentAt(inter1).dot(g1.tangentAt(inter1)).abs();
           final dot2 = g.tangentAt(inter2).dot(g2.tangentAt(inter2)).abs();
-          if (dot1 < 0.08 && dot2 < 0.08) return true;
+          if (dot1 < 0.005 && dot2 < 0.005) return true;
         }
         return false;
     }
@@ -2388,10 +2929,10 @@ class ConstructDirective extends TutorialDirective {
         break;
       case ConstructKind.perpendicularBisector:
         final p1 = p1Name != null
-            ? _findPoint(scene, p1Name!)
+            ? _findPoints(scene, p1Name!).firstOrNull
             : (pts.isNotEmpty ? pts[0] : null);
         final p2 = p2Name != null
-            ? _findPoint(scene, p2Name!)
+            ? _findPoints(scene, p2Name!).firstOrNull
             : (pts.length > 1 ? pts[1] : null);
         if (p1 != null && p2 != null) {
           scene.createPerpendicularBisector(p1.id, p2.id);
@@ -2624,9 +3165,14 @@ class TutorialStep {
   bool get canDoItForMe =>
       directives.any((d) => !d.isSetupAction && d.canDoItForMe);
 
+  bool hasPendingOptionalAction(SceneView scene) =>
+      directives.any((d) => d.hasPendingOptionalAction(scene));
+
   void doItForMe(SceneView scene) {
     for (final d in directives) {
-      if (!d.isSetupAction && d.canDoItForMe && !d.isSatisfied(scene)) {
+      if (!d.isSetupAction &&
+          d.canDoItForMe &&
+          (!d.isSatisfied(scene) || d.hasPendingOptionalAction(scene))) {
         d.applyDoItForMe(scene);
       }
     }

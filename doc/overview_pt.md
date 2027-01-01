@@ -1,112 +1,56 @@
 ---
-title: Visão Geral da Geometria Hiperbólica
+title: Visão Geral
 ---
 
-A Ferramenta de Desenho Hiperbólicoéuma tela interativa para construir e
-explorar a geometria hiperbólica no **modelo do Disco de Poincaré**
-($\mathbb{D} = \{z \in \mathbb{C} : |z| < 1\}$).
+Este aplicativo é uma ferramenta interativa para **construções clássicas com
+régua e compasso** em três geometrias: **Euclidiana**, **Esférica** e
+**Hiperbólica**.
 
-No disco de Poincaré, todos os postulados neutros de Euclides são válidos,
-exceto o postulado das paralelas: dada uma reta $L$ e um ponto externo $P
-\notin L$, existem infinitas retas distintas passando por $P$ que nunca se
-cruzam com $L$.
+Usando uma régua não graduada (para traçar retas, semirretas e segmentos entre
+dois pontos) e um compasso (para traçar círculos a partir de um centro e um
+raio), você pode construir pontos médios, perpendiculares, bissetrizes,
+triângulos equiláteros e muito mais — e comparar como exatamente a mesma
+construção se comporta quando o postulado das paralelas é mantido, removido ou
+substituído.
 
-## 1. O Modelo do Disco de Poincaré
+## Uma Breve História de Euclides e da Geometria Não Euclidiana
 
-* **Pontos**: Todos os pontos no espaço hiperbólico correspondem a pontos
-  dentro do disco unitário aberto $|z| < 1$. Pontos no círculo limite unitário
-  $|z| = 1$ são pontos no infinito (fronteira ideal $\partial \mathbb{D}$).
+Por volta de 300 a.C., o matemático grego
+[Euclides](https://en.wikipedia.org/wiki/Euclid) organizou a geometria de sua
+época em treze livros conhecidos como
+[Os Elementos](https://en.wikipedia.org/wiki/Euclid%27s_Elements). Por mais de
+dois milênios, *Os Elementos* serviram como o livro-texto padrão da
+matemática, construindo teoremas rigorosamente a partir de cinco postulados
+simples usando apenas [construções com régua e
+compasso](https://en.wikipedia.org/wiki/Straightedge_and_compass_construction).
 
-* **Retas (Geodésicas)**: As retas hiperbólicas são representadas por arcos de
-  circunferência euclidianos que interceptam o círculo unitário emângulos
-  retos ($90^\circ$), além dos diâmetros euclidianos que passam pela origem.
+Os quatro primeiros postulados — traçar uma reta entre dois pontos, estender
+uma reta, traçar um círculo e afirmar que todos os ângulos retos são iguais —
+eram universalmente aceitos como autoevidentes. O quinto postulado (o
+**postulado das paralelas**) era muito mais complicado, e gerações de
+matemáticos tentaram prová-lo a partir dos outros quatro.
 
-* **Ângulos Conformes**: O disco de Poincarééconforme: oângulo entre duas
-  retas hiperbólicaséigual aoângulo euclidiano entre seus vetores tangentes no
-  ponto de interseção.
+No século XIX, os matemáticos descobriram que o quinto postulado é
+independente dos quatro primeiros. Substituí-lo produz geometrias igualmente
+consistentes: a **geometria hiperbólica** (infinitas paralelas por um ponto
+fora de uma reta) e a **geometria esférica** (nenhuma reta paralela, pois
+todo par de círculos máximos distintos se intersecta).
 
-## 2. Distância e Métrica Hiperbólica
+## Explorando as Três Geometrias
 
-Àmedida que os pontos se aproximam da fronteira ($|z| \to 1$), as distâncias
-hiperbólicas crescem exponencialmente atéo infinito.
+* **Geometria Euclidiana**: O plano plano de *Os Elementos* de Euclides, onde
+  todos os cinco postulados são válidos e os triângulos sempre somam
+  $180^\circ$.
 
-Para quaisquer dois pontos $u, v \in \mathbb{D}$ (números complexos $x + iy$),
-a **distância hiperbólica** $d(u, v)$é:
+* **Geometria Esférica**: A superfície de uma esfera unitária, onde as retas
+  são círculos máximos, não existem paralelas e os triângulos somam mais de
+  $180^\circ$.
 
-$$d(u, v) = \operatorname{arcosh}\left(1 + \frac{2|u - v|^2}{(1 - |u|^2)(1 - |v|^2)}\right) = 2 \operatorname{artanh}\left|\frac{u - v}{1 - \bar{u}v}\right|$$
+* **Geometria Hiperbólica**: O modelo do disco de Poincaré, onde infinitas
+  paralelas passam por um ponto externo e os triângulos somam menos de
+  $180^\circ$.
 
-Geralmenteéconveniente utilizar a distância pseudohiperbólica $t = \tanh(d(u,
-v) / 2) \in [0, 1)$:
-
-$$t = \left|\frac{u - v}{1 - \bar{u}v}\right|$$
-
-Para um ponto a um raio euclidiano $r = |z|$ da origem:
-
-$$\rho = \ln\left(\frac{1+r}{1-r}\right) = 2\operatorname{artanh}(r) \iff r = \tanh(\rho / 2)$$
-
-Como a métrica se expande próximoàborda, a fronteira estáinfinitamente
-distante.
-
-## 3. Círculos Hiperbólicos
-
-Um **círculo hiperbólico** (lugar geométrico de todos os pontos $Q \in
-\mathbb{D}$ a uma distância hiperbólica $\rho$ de um centro $P \in
-\mathbb{D}$)é**um círculo euclidiano comum** totalmente contido no disco
-unitário!
-
-No entanto, a menos que $P$ esteja na origem, o **centro euclidiano** $C_E$ do
-círculoédeslocado em direçãoàorigem em relação ao verdadeiro **centro
-hiperbólico** $P$.
-
-Dado o centro hiperbólico $P$ ($p = |P|$) e o raio $\rho$ ($t = \tanh(\rho /
-2)$):
-
-* **Centro euclidiano**:
-
-  $$C_E = \frac{1 - t^2}{1 - p^2 t^2} P$$
-
-* **Raio euclidiano**:
-
-  $$R_E = \frac{(1 - p^2) t}{1 - p^2 t^2}$$
-
-## 4. Construções com Régua e Compasso
-
-Construções clássicas adaptam-se naturalmente ao plano hiperbólico:
-
-### Compasso Hiperbólico
-
-* **Centro + Ponto no Círculo**: Com o centro $P$ e o ponto $Q$, calcula-se $t
-  = \left|\frac{P - Q}{1 - \bar{P}Q}\right|$ e traça-se o círculo euclidiano
-  com centro $C_E$ e raio $R_E$.
-
-* **Centro + Raio**: Com o centro $P$ e raio numérico $\rho$ (ou dois pontos
-  de referência $A, B$), constrói-se o círculo hiperbólico centrado em $P$ com
-  esse raio exato.
-
-### Reta Hiperbólica (Régua)
-
-Por quaisquer dois pontos distintos $P, Q \in \mathbb{D}$, passa umaúnica
-geodésica:
-
-* Se $P, Q$ e a origem forem colineares, a retaéo diâmetro euclidiano.
-
-* Caso contrário, reflete-se $P$ através do círculo unitário por inversão: $P'
-  = P / |P|^2$. O círculo euclidianoúnico por $P, Q, P'$ intercepta o círculo
-  unitário ortogonalmente. O arco interior forma a reta hiperbólica.
-
-## 5. Isometrias e Transformações de Möbius
-
-O espaço hiperbólicoéhomogêneo: cada ponto possui geometria local idêntica.
-Translações e rotações são representadas por automorfismos do disco:
-
-$$z \mapsto e^{i\theta} \frac{z - a}{1 - \bar{a} z}, \quad |a| < 1, \; \theta \in \mathbb{R}$$
-
-Essas transformações preservam distâncias hiperbólicas, círculos eângulos.
-
-## 6. Referências e Leituras Adicionais
-
-* [Wikipédia: Modelo do disco de Poincaré](https://pt.wikipedia.org/wiki/Disco_de_Poincar%C3%A9)
-  —Fórmulas analíticas de distância, retas e círculos.
-
-* [NonEuclid: Informações Interativas](https://www.cs.unm.edu/~joel/NonEuclid/)
-  —Referência clássica interativa para construções com régua e compasso.
+Alterne as geometrias a qualquer momento em **Menu -> Geometria** ou inicie
+diretamente com `?geometry=euclidean`, `?geometry=spherical` ou
+`?geometry=hyperbolic` (ou pelos subdomínios `euclid.gchouse.org`,
+`sphere.gchouse.org` e `hyperbolic.gchouse.org`).

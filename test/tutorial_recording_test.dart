@@ -124,8 +124,11 @@ void _expectScenesMatch(
         'Expected: ${expLines.map((l) => l.name).toList()}, '
         'Actual: ${actLines.map((l) => l.name).toList()}',
   );
+  final unmatchedActLines = List<LineObject>.from(actLines);
   for (final el in expLines) {
-    final matches = actLines.where((al) => al.name == el.name).toList();
+    final matches = unmatchedActLines
+        .where((al) => al.name == el.name)
+        .toList();
     expect(
       matches,
       isNotEmpty,
@@ -133,7 +136,14 @@ void _expectScenesMatch(
           '[$label] Missing line "${el.name}". '
           'Actual lines: ${actLines.map((l) => l.name).toList()}',
     );
-    final al = matches.first;
+    final al = matches.firstWhere(
+      (candidate) =>
+          candidate.lineStyle == el.lineStyle &&
+          candidate.visible == el.visible &&
+          candidate.color == el.color,
+      orElse: () => matches.first,
+    );
+    unmatchedActLines.remove(al);
     expect(
       al.lineStyle,
       el.lineStyle,

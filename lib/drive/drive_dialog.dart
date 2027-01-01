@@ -100,10 +100,7 @@ class DriveState extends State<DriveTab> {
       files.clear();
     });
     final List<String> effectiveMimeTypes =
-        widget.mimeTypes ??
-        (widget.load
-            ? MyDriveAccess.allMimeTypes
-            : const [MyDriveAccess.sceneMimeType]);
+        widget.mimeTypes ?? const [MyDriveAccess.sceneMimeType];
     try {
       await for (List<File> result in access.listFiles(
         specialQuery: driveQuery,

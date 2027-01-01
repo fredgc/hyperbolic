@@ -82,8 +82,8 @@ void main() {
       expect(recorder.phase, RecorderPhase.recording);
 
       // Step 1: Draw two circles.
-      final c1 = scene.createCircle(ptA.id, ptB.id)..name = 'c1';
-      final c2 = scene.createCircle(ptB.id, ptA.id)..name = 'c2';
+      final c1 = scene.createCircle(ptA.id, ptB.id);
+      final c2 = scene.createCircle(ptB.id, ptA.id);
       scene.requestRepaintScene();
       expect(recorder.currentStep!.actions.length, 2);
 
@@ -97,8 +97,7 @@ void main() {
           .toList();
       expect(interPts.length, 2);
 
-      final bisector = scene.createLine(interPts[0].id, interPts[1].id)
-        ..name = 'l1';
+      final bisector = scene.createLine(interPts[0].id, interPts[1].id);
       scene.requestRepaintScene();
 
       // Next Step -> Step 3: Rename, recolor, and hide intermediates.
@@ -141,16 +140,16 @@ void main() {
       expect(md, contains('> input \$A: point'));
       expect(md, contains('> input \$B: point'));
       // Check tutorial-only rename, color, and hide directives.
-      expect(md, contains('> rename = l1 -> bisector'));
+      expect(md, contains('> rename = L1 -> bisector'));
       expect(md, contains('> color = bisector -> purple'));
-      expect(md, contains('> hide_intermediates(c1, c2)'));
-      expect(md, contains('> output \$l1'));
+      expect(md, contains('> hide_intermediates(C1, C2)'));
+      expect(md, contains('> output \$L1'));
 
       // Verify it parses cleanly as a MacroDefinition (ignoring colors/renames/hides).
       final macro = MacroDefinition.fromMarkdown(md);
       expect(macro.validate(), isEmpty);
       expect(macro.inputs.map((i) => i.varName).toList(), ['A', 'B']);
-      expect(macro.outputs, contains('l1'));
+      expect(macro.outputs, contains('L1'));
 
       // Run the recorded macro on a fresh scene with two new points.
       final freshScene = makeScene();
@@ -256,9 +255,9 @@ void main() {
 
         recorder.beginRecordingSteps();
 
-        // Step 1: Circles c1, c2.
-        final c1 = recScene.createCircle(ptA.id, ptB.id)..name = 'c1';
-        final c2 = recScene.createCircle(ptB.id, ptA.id)..name = 'c2';
+        // Step 1: Circles C1, C2.
+        final c1 = recScene.createCircle(ptA.id, ptB.id);
+        final c2 = recScene.createCircle(ptB.id, ptA.id);
         recScene.requestRepaintScene();
 
         // Step 2: Intersect circles.
@@ -273,8 +272,7 @@ void main() {
 
         // Step 3: Draw bisector, rename, recolor, and hide circles.
         recorder.nextStep();
-        final bisector = recScene.createLine(interPts[0].id, interPts[1].id)
-          ..name = 'l1';
+        final bisector = recScene.createLine(interPts[0].id, interPts[1].id);
         recScene.requestRepaintScene();
         recScene.renameObject(bisector, 'bisector');
         bisector.color = 1; // purple

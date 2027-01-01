@@ -1,4 +1,6 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show BrowserContextMenu;
 
 import '../edit.dart';
 import '../l10n/l10n_extension.dart';
@@ -381,231 +383,243 @@ class _NumberPanelState extends State<NumberPanel> {
           width: (isSelected || isPickedForSum) ? 1.5 : 1.0,
         ),
       ),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(8.0),
-        onTap: () {
-          widget.scene.selectObject(numObj);
+      child: MouseRegion(
+        onEnter: (_) {
+          if (kIsWeb) BrowserContextMenu.disableContextMenu();
         },
-        onSecondaryTap: () =>
-            showNumberLimitsDialog(context, widget.scene, numObj),
-        onLongPress: () =>
-            showNumberLimitsDialog(context, widget.scene, numObj),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 10.0, vertical: 8.0),
-          child: Row(
-            children: [
-              if (showDragHandle && index != null)
-                ReorderableDragStartListener(
-                  index: index,
-                  child: Padding(
-                    padding: const EdgeInsets.only(right: 6.0),
-                    child: Icon(
-                      Icons.drag_handle,
-                      key: ValueKey('number_drag_handle_${numObj.id}'),
-                      size: 18.0,
-                      color: Theme.of(context).colorScheme.primary,
-                    ),
-                  ),
-                ),
-              // Selection check or Color dot
-              if (isPickedForSum)
-                Icon(
-                  Icons.check_circle,
-                  size: 16.0,
-                  color: Theme.of(context).colorScheme.primary,
-                )
-              else
-                Container(
-                  width: 10.0,
-                  height: 10.0,
-                  decoration: BoxDecoration(
-                    color: SceneView.colorForIndex(numObj.color),
-                    shape: BoxShape.circle,
-                  ),
-                ),
-              const SizedBox(width: 8.0),
-
-              // Name
-              Expanded(
-                child: Text(
-                  numObj.name,
-                  style: TextStyle(
-                    fontWeight: FontWeight.bold,
-                    color: Theme.of(context).colorScheme.onSurface,
-                  ),
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-
-              // Value display (with clickable rad/deg toggle for angles)
-              if (numObj.isAngle)
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      numObj.unit == NumberUnit.angleDegrees
-                          ? numObj.displayValue.toStringAsFixed(2)
-                          : numObj.displayValue.toStringAsFixed(3),
-                      style: TextStyle(
-                        fontFamily: 'monospace',
-                        fontSize: 13.0,
-                        color: isSelected
-                            ? Theme.of(context).colorScheme.primary
-                            : Theme.of(context).colorScheme.onSurface,
+        onExit: (_) {
+          if (kIsWeb) BrowserContextMenu.enableContextMenu();
+        },
+        child: InkWell(
+          borderRadius: BorderRadius.circular(8.0),
+          onTap: () {
+            widget.scene.selectObject(numObj);
+          },
+          onSecondaryTap: () =>
+              showNumberLimitsDialog(context, widget.scene, numObj),
+          onLongPress: () =>
+              showNumberLimitsDialog(context, widget.scene, numObj),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: 10.0,
+              vertical: 8.0,
+            ),
+            child: Row(
+              children: [
+                if (showDragHandle && index != null)
+                  ReorderableDragStartListener(
+                    index: index,
+                    child: Padding(
+                      padding: const EdgeInsets.only(right: 6.0),
+                      child: Icon(
+                        Icons.drag_handle,
+                        key: ValueKey('number_drag_handle_${numObj.id}'),
+                        size: 18.0,
+                        color: Theme.of(context).colorScheme.primary,
                       ),
                     ),
-                    const SizedBox(width: 3.0),
-                    ValueListenableBuilder<TutorialController?>(
-                      valueListenable: widget.scene.fileManager.activeTutorial,
-                      builder: (context, controller, _) {
-                        final unitBtn = Tooltip(
-                          message: numObj.unit == NumberUnit.angleDegrees
-                              ? context.l10n.switchToRadiansTooltip
-                              : context.l10n.switchToDegreesTooltip,
-                          child: InkWell(
-                            key: ValueKey('number_unit_${numObj.id}'),
-                            borderRadius: BorderRadius.circular(4.0),
-                            onTap: () => widget.scene.setNumberUnit(
-                              numObj,
-                              numObj.unit == NumberUnit.angleDegrees
-                                  ? NumberUnit.angleRadians
-                                  : NumberUnit.angleDegrees,
-                            ),
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 4.0,
-                                vertical: 1.0,
+                  ),
+                // Selection check or Color dot
+                if (isPickedForSum)
+                  Icon(
+                    Icons.check_circle,
+                    size: 16.0,
+                    color: Theme.of(context).colorScheme.primary,
+                  )
+                else
+                  Container(
+                    width: 10.0,
+                    height: 10.0,
+                    decoration: BoxDecoration(
+                      color: SceneView.colorForIndex(numObj.color),
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                const SizedBox(width: 8.0),
+
+                // Name
+                Expanded(
+                  child: Text(
+                    numObj.name,
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      color: Theme.of(context).colorScheme.onSurface,
+                    ),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+
+                // Value display (with clickable rad/deg toggle for angles)
+                if (numObj.isAngle)
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        numObj.unit == NumberUnit.angleDegrees
+                            ? numObj.displayValue.toStringAsFixed(2)
+                            : numObj.displayValue.toStringAsFixed(3),
+                        style: TextStyle(
+                          fontFamily: 'monospace',
+                          fontSize: 13.0,
+                          color: isSelected
+                              ? Theme.of(context).colorScheme.primary
+                              : Theme.of(context).colorScheme.onSurface,
+                        ),
+                      ),
+                      const SizedBox(width: 3.0),
+                      ValueListenableBuilder<TutorialController?>(
+                        valueListenable:
+                            widget.scene.fileManager.activeTutorial,
+                        builder: (context, controller, _) {
+                          final unitBtn = Tooltip(
+                            message: numObj.unit == NumberUnit.angleDegrees
+                                ? context.l10n.switchToRadiansTooltip
+                                : context.l10n.switchToDegreesTooltip,
+                            child: InkWell(
+                              key: ValueKey('number_unit_${numObj.id}'),
+                              borderRadius: BorderRadius.circular(4.0),
+                              onTap: () => widget.scene.setNumberUnit(
+                                numObj,
+                                numObj.unit == NumberUnit.angleDegrees
+                                    ? NumberUnit.angleRadians
+                                    : NumberUnit.angleDegrees,
                               ),
-                              decoration: BoxDecoration(
-                                color: Theme.of(
-                                  context,
-                                ).colorScheme.secondaryContainer,
-                                borderRadius: BorderRadius.circular(4.0),
-                              ),
-                              child: Text(
-                                _shortUnit(numObj.unit),
-                                style: TextStyle(
-                                  fontFamily: 'monospace',
-                                  fontSize: 11.0,
-                                  fontWeight: FontWeight.bold,
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 4.0,
+                                  vertical: 1.0,
+                                ),
+                                decoration: BoxDecoration(
                                   color: Theme.of(
                                     context,
-                                  ).colorScheme.onSecondaryContainer,
+                                  ).colorScheme.secondaryContainer,
+                                  borderRadius: BorderRadius.circular(4.0),
+                                ),
+                                child: Text(
+                                  _shortUnit(numObj.unit),
+                                  style: TextStyle(
+                                    fontFamily: 'monospace',
+                                    fontSize: 11.0,
+                                    fontWeight: FontWeight.bold,
+                                    color: Theme.of(
+                                      context,
+                                    ).colorScheme.onSecondaryContainer,
+                                  ),
                                 ),
                               ),
                             ),
-                          ),
-                        );
-                        if (controller == null) return unitBtn;
-                        return ListenableBuilder(
-                          listenable: controller,
-                          builder: (context, _) => TutorialHighlight(
-                            highlightId: 'unit.${numObj.name}',
-                            activeHighlightId: controller.currentHighlightId,
-                            child: unitBtn,
-                          ),
-                        );
-                      },
+                          );
+                          if (controller == null) return unitBtn;
+                          return ListenableBuilder(
+                            listenable: controller,
+                            builder: (context, _) => TutorialHighlight(
+                              highlightId: 'unit.${numObj.name}',
+                              activeHighlightId: controller.currentHighlightId,
+                              child: unitBtn,
+                            ),
+                          );
+                        },
+                      ),
+                    ],
+                  )
+                else
+                  Text(
+                    _shortUnit(numObj.unit).isNotEmpty
+                        ? '${numObj.displayValue.toStringAsFixed(3)} ${_shortUnit(numObj.unit)}'
+                        : numObj.displayValue.toStringAsFixed(3),
+                    style: TextStyle(
+                      fontFamily: 'monospace',
+                      fontSize: 13.0,
+                      color: isSelected
+                          ? Theme.of(context).colorScheme.primary
+                          : Theme.of(context).colorScheme.onSurface,
                     ),
-                  ],
-                )
-              else
-                Text(
-                  _shortUnit(numObj.unit).isNotEmpty
-                      ? '${numObj.displayValue.toStringAsFixed(3)} ${_shortUnit(numObj.unit)}'
-                      : numObj.displayValue.toStringAsFixed(3),
-                  style: TextStyle(
-                    fontFamily: 'monospace',
-                    fontSize: 13.0,
-                    color: isSelected
-                        ? Theme.of(context).colorScheme.primary
-                        : Theme.of(context).colorScheme.onSurface,
                   ),
-                ),
-              const SizedBox(width: 8.0),
+                const SizedBox(width: 8.0),
 
-              // Lock button
-              Tooltip(
-                message: numObj.locked
-                    ? context.l10n.unlockTooltip
-                    : context.l10n.lockTooltip,
-                child: InkWell(
-                  onTap: () {
-                    final prev = numObj.locked;
-                    widget.scene.undoManager.add(
-                      UndoCallback(
-                        '${!prev ? "Lock" : "Unlock"} ${numObj.name}',
-                        undoCallback: () {
-                          numObj.locked = prev;
-                          widget.scene.requestRepaintScene();
-                        },
-                        redoCallback: () {
-                          numObj.locked = !prev;
-                          widget.scene.requestRepaintScene();
-                        },
-                      ),
-                    );
-                    widget.scene.fileManager.maybeChange();
-                    widget.scene.requestRepaintScene();
-                  },
-                  child: Icon(
-                    numObj.locked ? Icons.lock : Icons.lock_open,
-                    size: 16.0,
-                    color: numObj.locked
-                        ? Theme.of(context).colorScheme.error
-                        : Theme.of(context).colorScheme.onSurfaceVariant,
+                // Lock button
+                Tooltip(
+                  message: numObj.locked
+                      ? context.l10n.unlockTooltip
+                      : context.l10n.lockTooltip,
+                  child: InkWell(
+                    onTap: () {
+                      final prev = numObj.locked;
+                      widget.scene.undoManager.add(
+                        UndoCallback(
+                          '${!prev ? "Lock" : "Unlock"} ${numObj.name}',
+                          undoCallback: () {
+                            numObj.locked = prev;
+                            widget.scene.requestRepaintScene();
+                          },
+                          redoCallback: () {
+                            numObj.locked = !prev;
+                            widget.scene.requestRepaintScene();
+                          },
+                        ),
+                      );
+                      widget.scene.fileManager.maybeChange();
+                      widget.scene.requestRepaintScene();
+                    },
+                    child: Icon(
+                      numObj.locked ? Icons.lock : Icons.lock_open,
+                      size: 16.0,
+                      color: numObj.locked
+                          ? Theme.of(context).colorScheme.error
+                          : Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
                   ),
                 ),
-              ),
-              const SizedBox(width: 6.0),
+                const SizedBox(width: 6.0),
 
-              // Delete button
-              Tooltip(
-                message: context.l10n.deleteParameterTooltip,
-                child: InkWell(
-                  onTap: () {
-                    final removedConstraints = widget
-                        .scene
-                        .data
-                        .graph
-                        .constraints
-                        .where(
-                          (c) =>
-                              c.inputIds.contains(numObj.id) ||
-                              c.outputIds.contains(numObj.id),
-                        )
-                        .toList();
-                    if (widget.scene.selected == numObj) {
-                      widget.scene.selected = null;
-                    }
-                    widget.scene.undoManager.add(
-                      UndoCallback(
-                        'Delete ${numObj.name}',
-                        undoCallback: () {
-                          widget.scene.data.graph.addObject(numObj);
-                          for (final c in removedConstraints) {
-                            widget.scene.data.graph.addConstraint(c);
-                          }
-                          widget.scene.data.graph.evaluateAll();
-                          widget.scene.requestRepaintScene();
-                        },
-                        redoCallback: () {
-                          widget.scene.data.graph.removeObject(numObj.id);
-                          widget.scene.requestRepaintScene();
-                        },
-                      ),
-                    );
-                    widget.scene.fileManager.maybeChange();
-                    widget.scene.requestRepaintScene();
-                  },
-                  child: Icon(
-                    Icons.close,
-                    size: 16.0,
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                // Delete button
+                Tooltip(
+                  message: context.l10n.deleteParameterTooltip,
+                  child: InkWell(
+                    onTap: () {
+                      final removedConstraints = widget
+                          .scene
+                          .data
+                          .graph
+                          .constraints
+                          .where(
+                            (c) =>
+                                c.inputIds.contains(numObj.id) ||
+                                c.outputIds.contains(numObj.id),
+                          )
+                          .toList();
+                      if (widget.scene.selected == numObj) {
+                        widget.scene.selected = null;
+                      }
+                      widget.scene.undoManager.add(
+                        UndoCallback(
+                          'Delete ${numObj.name}',
+                          undoCallback: () {
+                            widget.scene.data.graph.addObject(numObj);
+                            for (final c in removedConstraints) {
+                              widget.scene.data.graph.addConstraint(c);
+                            }
+                            widget.scene.data.graph.evaluateAll();
+                            widget.scene.requestRepaintScene();
+                          },
+                          redoCallback: () {
+                            widget.scene.data.graph.removeObject(numObj.id);
+                            widget.scene.requestRepaintScene();
+                          },
+                        ),
+                      );
+                      widget.scene.fileManager.maybeChange();
+                      widget.scene.requestRepaintScene();
+                    },
+                    child: Icon(
+                      Icons.close,
+                      size: 16.0,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

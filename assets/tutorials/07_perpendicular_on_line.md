@@ -30,10 +30,11 @@ create two points (`x1` and `x2`) equidistant from `P`.
 
 Select the **Perp. Bisector** tool and click the two new intersection points
 (`x1` and `x2`) to construct the perpendicular bisector — which passes through
-`P` orthogonal to `L`.
+`P` at a right angle to `L`.
 
 > tool = perpendicular_bisector
 > construct = perpendicular_bisector(p1="x1", p2="x2")
+> output
 
 ## 5. Tutorial Complete
 

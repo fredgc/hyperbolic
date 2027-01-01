@@ -1,7 +1,9 @@
+import '../geometry.dart';
 import '../objects/objects.dart';
 
 /// Lookup interface allowing constraints to read inputs and write outputs.
 abstract class ConstraintLookup {
+  GeometryKind get geometry => GeometryKind.hyperbolic;
   SceneObject? getObject(String id);
   PointObject? getPoint(String id) => getObject(id) as PointObject?;
   LineObject? getLine(String id) => getObject(id) as LineObject?;

@@ -2,6 +2,8 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:json_annotation/json_annotation.dart';
 
+import 'geometry.dart';
+
 part 'transform.g.dart';
 
 /// A point in the Poincaré Disk model of hyperbolic geometry.
@@ -1228,13 +1230,40 @@ class CoordinateTransform {
   Offset pan;
   double zoom;
   MobiusTransform mobius;
+  double sphereYaw;
+  double spherePitch;
 
   CoordinateTransform({
     this.size = const Size(800.0, 600.0),
     this.pan = Offset.zero,
     this.zoom = 1.0,
     this.mobius = const MobiusTransform.identity(),
+    this.sphereYaw = 0.0,
+    this.spherePitch = 0.0,
   });
+
+  /// Applies the current 3D sphere rotation (yaw around Y, then pitch around X).
+  SpherePoint rotateSphere(SpherePoint p) {
+    return p.rotateY(sphereYaw).rotateX(spherePitch);
+  }
+
+  /// Applies the inverse 3D sphere rotation (for hit-testing and viewer vector).
+  SpherePoint unrotateSphere(SpherePoint p) {
+    return p.rotateX(-spherePitch).rotateY(-sphereYaw);
+  }
+
+  /// The point on the unit sphere currently facing the camera.
+  SpherePoint get sphereViewer => unrotateSphere(const SpherePoint(0, 0, 1));
+
+  /// Updates 3D sphere rotation from a screen drag delta in pixels.
+  void rotateSphereBy(Offset delta) {
+    final radius = math.max(50.0, screenRadius);
+    sphereYaw += delta.dx / radius;
+    spherePitch = (spherePitch + delta.dy / radius).clamp(
+      -math.pi / 2 + 1e-4,
+      math.pi / 2 - 1e-4,
+    );
+  }
 
   /// Center of the Poincaré disk in screen pixel coordinates.
   Offset get screenCenter =>
@@ -1315,12 +1344,16 @@ class CoordinateTransform {
   void resetAll() {
     resetView();
     mobius = const MobiusTransform.identity();
+    sphereYaw = 0.0;
+    spherePitch = 0.0;
   }
 
   Map<String, dynamic> toJson() => {
     'pan': {'dx': pan.dx, 'dy': pan.dy},
     'zoom': zoom,
     'mobius': mobius.toJson(),
+    if (sphereYaw != 0.0) 'sphereYaw': sphereYaw,
+    if (spherePitch != 0.0) 'spherePitch': spherePitch,
   };
 
   void loadFromJson(Map<String, dynamic> json) {
@@ -1337,6 +1370,8 @@ class CoordinateTransform {
     if (json.containsKey('mobius')) {
       mobius = MobiusTransform.fromJson(json['mobius'] as Map<String, dynamic>);
     }
+    sphereYaw = (json['sphereYaw'] as num?)?.toDouble() ?? 0.0;
+    spherePitch = (json['spherePitch'] as num?)?.toDouble() ?? 0.0;
   }
 
   @override

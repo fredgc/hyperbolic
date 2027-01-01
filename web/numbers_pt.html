@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Números e Controles Deslizantes</title>
+  <style>
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <link rel="stylesheet" href="css/doc_style.css" />
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">Números e Controles Deslizantes</h1>
+</header>
+<p>Números representam parâmetros livres, distâncias medidas, ângulos,
+coordenadas e somas. Eles aparecem no painel <strong>Parâmetros /
+Números</strong> ao lado ou abaixo da tela.</p>
+<h2 id="criando-números">Criando Números</h2>
+<ul>
+<li><p><strong>Número Livre</strong>: Selecione a ferramenta
+<strong>Número Livre</strong> no menu Medir e clique no botão
+<strong>+</strong> na parte inferior do painel Parâmetros para adicionar
+um parâmetro escalar editável.</p></li>
+<li><p><strong>Distância</strong>: Selecione a ferramenta
+<strong>Distância</strong> e clique em dois pontos.</p></li>
+<li><p><strong>Ângulo</strong>: Selecione a ferramenta
+<strong>Ângulo</strong> e clique em três pontos (primeiro ponto,
+vértice, segundo ponto).</p></li>
+<li><p><strong>Coordenadas (X / Y)</strong>: Selecione <strong>Coord
+X</strong> ou <strong>Coord Y</strong> e clique em um ponto. Na
+geometria esférica, estes exibem longitude e latitude.</p></li>
+<li><p><strong>Somar Números</strong>: Selecione <strong>Somar
+Números</strong>, escolha dois ou mais números no painel Parâmetros e
+clique em <strong>Concluir</strong>.</p></li>
+</ul>
+<h2 id="editando-nomes-valores-e-unidades">Editando Nomes, Valores e
+Unidades</h2>
+<ul>
+<li><p><strong>Renomear</strong>: Selecione um número e edite seu nome
+no campo de nome da barra de ferramentas (por exemplo, renomeando
+<code>d1</code> para <code>R</code>).</p></li>
+<li><p><strong>Alternar Unidades (Ângulos)</strong>: Clique no emblema
+de unidade <code>rad</code> / <code>°</code> ao lado de um número de
+ângulo (ou soma de ângulos) para alternar entre radianos e
+graus.</p></li>
+<li><p><strong>Bloquear / Desbloquear</strong>: Clique no ícone de
+cadeado para bloquear uma distância ou ângulo medido. Quando bloqueado,
+arrastar pontos conectados ajusta ancestrais desbloqueados para
+preservar o valor bloqueado.</p></li>
+</ul>
+<h2 id="usando-o-controle-deslizante-e-limites">Usando o Controle
+Deslizante e Limites</h2>
+<p>Clique em qualquer número no painel Parâmetros para vinculá-lo ao
+controle deslizante interativo abaixo da tela.</p>
+<ul>
+<li><p><strong>Ajustar</strong>: Arraste a alça do controle deslizante
+para alterar parâmetros livres ou resolver distâncias e ângulos
+derivados em tempo real.</p></li>
+<li><p><strong>Animação</strong>: Use os botões de reproduzir/velocidade
+no controle deslizante para animar suavemente um número entre seus
+limites. A animação para automaticamente na extremidade ou se o
+solucionador atingir um limite geométrico (como a distância
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>π</mi><annotation encoding="application/x-tex">\pi</annotation></semantics></math>
+em uma esfera).</p></li>
+<li><p><strong>Alterar Limites Mín / Máx</strong>: Clique com o botão
+direito ou dê um toque duplo em qualquer extremidade do controle
+deslizante (ou clique com o botão direito no número no painel
+Parâmetros) para abrir a caixa de diálogo Limites e definir valores
+personalizados de <strong>Mín</strong> e <strong>Máx</strong>.</p></li>
+</ul>
+<h2 id="reordenando-números">Reordenando Números</h2>
+<p>Selecione <strong>Reordenar Números</strong> no menu Medir para
+mostrar alças de arrasto no painel Parâmetros e reordenar a lista.</p>
+</body>
+</html>
