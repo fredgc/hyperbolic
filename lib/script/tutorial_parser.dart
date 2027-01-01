@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import '../geometry.dart';
 import '../objects/objects.dart';
 import '../scene/scene_view.dart';
 import '../transform.dart';
@@ -33,8 +34,38 @@ class Tutorial {
     return missing;
   }
 
-  factory Tutorial.fromMarkdown(String markdown) {
-    final lines = markdown.split('\n');
+  /// Filters `:::hyperbolic` / `:::euclidean` / `:::spherical` fenced blocks
+  /// to keep only content matching [geometry] (untagged lines stay shared).
+  static String _filterGeometryBlocks(String markdown, GeometryKind geometry) {
+    final out = <String>[];
+    GeometryKind? activeBlock;
+    final openRe = RegExp(
+      r'^:::\s*(hyperbolic|euclidean|euclid|spherical|sphere)\s*$',
+      caseSensitive: false,
+    );
+    for (final line in markdown.split('\n')) {
+      final trimmed = line.trim();
+      if (activeBlock != null) {
+        if (trimmed == ':::') {
+          activeBlock = null;
+        } else if (activeBlock == geometry) {
+          out.add(line);
+        }
+        continue;
+      }
+      final m = openRe.firstMatch(trimmed);
+      if (m != null) {
+        activeBlock = GeometryKind.fromString(m.group(1));
+        continue;
+      }
+      out.add(line);
+    }
+    return out.join('\n');
+  }
+
+  factory Tutorial.fromMarkdown(String markdown, {GeometryKind? geometry}) {
+    final activeGeometry = geometry ?? GeometryKind.hyperbolic;
+    final lines = _filterGeometryBlocks(markdown, activeGeometry).split('\n');
     String title = 'Hyperbolic Tutorial';
     final descLines = <String>[];
     final steps = <TutorialStep>[];
@@ -167,6 +198,22 @@ class Tutorial {
                 return tutorialVarRenames[v] ?? v;
               },
             );
+            if (cmd == 'distance' && lhsVars.length == 1) {
+              final p1m = RegExp(
+                r'\bp1\s*=\s*([A-Za-z0-9_]+)',
+              ).firstMatch(argsClean);
+              final p2m = RegExp(
+                r'\bp2\s*=\s*([A-Za-z0-9_]+)',
+              ).firstMatch(argsClean);
+              if (p1m != null && p2m != null) {
+                final p1n = p1m.group(1)!;
+                final p2n = p2m.group(1)!;
+                final lhs = lhsVars.first;
+                if (lhs == '${p1n}_$p2n') {
+                  tutorialVarRenames[lhs] = '$p1n-$p2n';
+                }
+              }
+            }
             if (cmd == 'intersection' ||
                 cmd == 'midpoint' ||
                 cmd == 'perpendicular' ||
@@ -187,9 +234,9 @@ class Tutorial {
         final trackRename = RegExp(
           r'^rename\s*=\s*(?:"([^"]+)"|'
           r"'([^']+)'"
-          r'|([a-zA-Z0-9_]+))\s*->\s*(?:"([^"]+)"|'
+          r'|([a-zA-Z0-9_]+(?:-[a-zA-Z0-9_]+)*))\s*->\s*(?:"([^"]+)"|'
           r"'([^']+)'"
-          r'|([a-zA-Z0-9_]+))',
+          r'|([a-zA-Z0-9_]+(?:-[a-zA-Z0-9_]+)*))',
           caseSensitive: false,
         ).firstMatch(trimmed);
         if (trackRename != null) {
@@ -227,14 +274,26 @@ class Tutorial {
           currentStepDirectives.add(AcknowledgeDirective());
         }
 
-        steps.add(
-          TutorialStep(
-            stepNumber: stepCount,
-            title: currentStepTitle!,
-            body: currentStepBody.join('\n').trim(),
-            directives: List.from(currentStepDirectives),
-          ),
-        );
+        final isMobiusOnlyStep =
+            !activeGeometry.hasMobiusMove &&
+            currentStepDirectives.any(
+              (d) =>
+                  d is MoveDiskDirective ||
+                  (d is ToolDirective &&
+                      d.targetTool == HyperbolicTool.moveDisk),
+            ) &&
+            !currentStepDirectives.any((d) => d.isSetupAction);
+
+        if (!isMobiusOnlyStep) {
+          steps.add(
+            TutorialStep(
+              stepNumber: steps.length + 1,
+              title: currentStepTitle!,
+              body: currentStepBody.join('\n').trim(),
+              directives: List.from(currentStepDirectives),
+            ),
+          );
+        }
       }
       currentStepBody.clear();
       currentStepDirectives.clear();
@@ -379,18 +438,28 @@ class Tutorial {
         continue;
       }
 
+      // Optional hide named objects directive: optional_hide = C1, other_side(x3|x4, L2, B)
+      const hideItem = r'(?:[A-Za-z_][A-Za-z0-9_]*\s*\([^)]*\)|[A-Za-z0-9_]+)';
+      final optHideMatch = RegExp(
+        '^optional_hide\\s*=\\s*($hideItem(?:\\s*,\\s*$hideItem)*)',
+        caseSensitive: false,
+      ).firstMatch(rem);
+      if (optHideMatch != null) {
+        final names = _splitTopLevelList(optHideMatch.group(1)!);
+        if (names.isNotEmpty) {
+          results.add(OptionalHideDirective(names));
+        }
+        pos += optHideMatch.end;
+        continue;
+      }
+
       // Hide named objects directive: hide = A or hide = A, B
       final hideObjMatch = RegExp(
-        r'^hide\s*=\s*([A-Za-z0-9_]+(?:\s*,\s*[A-Za-z0-9_]+)*)',
+        '^hide\\s*=\\s*($hideItem(?:\\s*,\\s*$hideItem)*)',
         caseSensitive: false,
       ).firstMatch(rem);
       if (hideObjMatch != null) {
-        final names = hideObjMatch
-            .group(1)!
-            .split(',')
-            .map((s) => s.trim())
-            .where((s) => s.isNotEmpty)
-            .toList();
+        final names = _splitTopLevelList(hideObjMatch.group(1)!);
         if (names.isNotEmpty) {
           results.add(HideObjectDirective(names));
         }
@@ -406,6 +475,25 @@ class Tutorial {
       if (resetMatch != null) {
         results.add(ResetDirective());
         pos += resetMatch.end;
+        continue;
+      }
+
+      // Output marker (matches macro syntax: `> output` or `> output $a, $b`)
+      final outputMatch = RegExp(
+        r'^output\b(?:\s+([^;\n]+))?',
+        caseSensitive: false,
+      ).firstMatch(rem);
+      if (outputMatch != null) {
+        final rawNames = outputMatch.group(1)?.trim() ?? '';
+        final names = rawNames.isEmpty
+            ? const <String>[]
+            : rawNames
+                  .split(',')
+                  .map((s) => s.trim().replaceFirst(RegExp(r'^\$'), ''))
+                  .where((s) => s.isNotEmpty)
+                  .toList();
+        results.add(OutputDirective(targetNames: names));
+        pos += outputMatch.end;
         continue;
       }
 
@@ -716,9 +804,9 @@ class Tutorial {
       final renameMatch = RegExp(
         r'^rename\s*=\s*(?:"([^"]+)"|'
         r"'([^']+)'"
-        r'|([a-zA-Z0-9_]+))\s*->\s*(?:"([^"]+)"|'
+        r'|([a-zA-Z0-9_]+(?:-[a-zA-Z0-9_]+)*))\s*->\s*(?:"([^"]+)"|'
         r"'([^']+)'"
-        r'|([a-zA-Z0-9_]+))',
+        r'|([a-zA-Z0-9_]+(?:-[a-zA-Z0-9_]+)*))',
         caseSensitive: false,
       ).firstMatch(rem);
       if (renameMatch != null) {
@@ -1168,5 +1256,31 @@ class Tutorial {
 
     onParsed(args);
     return pos;
+  }
+
+  /// Splits [raw] on commas that are not nested inside parentheses.
+  static List<String> _splitTopLevelList(String raw) {
+    final results = <String>[];
+    final buf = StringBuffer();
+    int depth = 0;
+    for (int i = 0; i < raw.length; i++) {
+      final ch = raw[i];
+      if (ch == '(') {
+        depth++;
+        buf.write(ch);
+      } else if (ch == ')') {
+        if (depth > 0) depth--;
+        buf.write(ch);
+      } else if (ch == ',' && depth == 0) {
+        final item = buf.toString().trim();
+        if (item.isNotEmpty) results.add(item);
+        buf.clear();
+      } else {
+        buf.write(ch);
+      }
+    }
+    final last = buf.toString().trim();
+    if (last.isNotEmpty) results.add(last);
+    return results;
   }
 }

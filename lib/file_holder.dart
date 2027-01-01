@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 
 import 'file_manager.dart';
+import 'geometry.dart';
 import 'l10n/l10n_extension.dart';
 import 'navigation.dart';
 import 'printer.dart';
@@ -132,7 +133,10 @@ class JsonHolder extends FileHolder {
     Log.files.log("Json save $this -> updating URL and clipboard.");
     manager.recent.remove(this);
     id = data;
-    final uri = ClipboardHolder.buildSceneUrl(data);
+    final uri = ClipboardHolder.buildSceneUrl(
+      data,
+      geometry: manager.current.scene?.data.geometry,
+    );
     await Clipboard.setData(ClipboardData(text: uri.toString()));
     if (manager.context != null && manager.context!.mounted) {
       fixAddressBar(manager.context!, path);
@@ -214,16 +218,20 @@ class ClipboardHolder extends FileHolder {
     return "$title (clipboard)";
   }
 
-  static Uri _effectiveBaseUri([Uri? baseUri]) {
+  static Uri _effectiveBaseUri([Uri? baseUri, GeometryKind? geometry]) {
     final base = baseUri ?? Uri.base;
     final useBase =
         (base.scheme == 'http' || base.scheme == 'https') &&
         base.host.isNotEmpty;
-    return useBase ? base : defaultBaseUri;
+    return useBase ? base : (geometry?.defaultBaseUri ?? defaultBaseUri);
   }
 
-  static Uri buildSceneUrl(String data, {Uri? baseUri}) {
-    final effectiveBase = _effectiveBaseUri(baseUri);
+  static Uri buildSceneUrl(
+    String data, {
+    Uri? baseUri,
+    GeometryKind? geometry,
+  }) {
+    final effectiveBase = _effectiveBaseUri(baseUri, geometry);
     return Uri(
       scheme: effectiveBase.scheme,
       host: effectiveBase.host,
@@ -325,16 +333,54 @@ class ClipboardHolder extends FileHolder {
 
 class AssetHolder extends FileHolder {
   final String assetPath;
+  final String description;
   final Map<String, String> localizedTitles;
 
   AssetHolder(
     this.assetPath, {
     String? title,
+    this.description = '',
     this.localizedTitles = const {},
     super.kind = FileKind.tutorial,
   }) : super(assetPath) {
     this.title = title ?? assetPath.split('/').last.replaceAll('.md', '');
     tag = "asset-${assetPath.split('/').last}";
+  }
+
+  /// Returns [description] filtered for [geometry] with single-space wrapping
+  /// suitable for hover tooltips.
+  String descriptionForGeometry(GeometryKind geometry) {
+    if (description.isEmpty) return '';
+    final out = <String>[];
+    GeometryKind? activeBlock;
+    final openRe = RegExp(
+      r'^:::\s*(hyperbolic|euclidean|euclid|spherical|sphere)\s*$',
+      caseSensitive: false,
+    );
+    final normalized = description.replaceAll(r'\n', '\n');
+    for (final line in normalized.split('\n')) {
+      final trimmed = line.trim();
+      if (activeBlock != null) {
+        if (trimmed == ':::') {
+          activeBlock = null;
+        } else if (activeBlock == geometry) {
+          out.add(trimmed);
+        }
+        continue;
+      }
+      final m = openRe.firstMatch(trimmed);
+      if (m != null) {
+        activeBlock = GeometryKind.fromString(m.group(1));
+        continue;
+      }
+      out.add(trimmed);
+    }
+    return out
+        .where((s) => s.isNotEmpty)
+        .join(' ')
+        .replaceAll('**', '')
+        .replaceAll('`', '')
+        .trim();
   }
 
   String titleForLocale([String? localeKey]) {

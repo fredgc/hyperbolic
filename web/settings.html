@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Settings</title>
+  <style>
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <link rel="stylesheet" href="css/doc_style.css" />
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">Settings</h1>
+</header>
+<p>Open <strong>Settings</strong> from the left-hand drawer to customize
+appearance, interaction, and developer options. Settings persist
+automatically across sessions.</p>
+<h2 id="appearance-colors">Appearance &amp; Colors</h2>
+<ul>
+<li><p><strong>Theme / Light &amp; Dark Mode</strong>: Switch between
+light and dark color schemes.</p></li>
+<li><p><strong>Background Color</strong>: Choose the canvas background
+color.</p></li>
+<li><p><strong>Grid Color &amp; Show Grid</strong>: Toggle the
+background coordinate grid on or off and pick its color. The grid adapts
+to the active geometry:</p>
+<ul>
+<li><strong>Euclidean</strong>: Cartesian
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math>
+grid.</li>
+<li><strong>Spherical</strong>: Latitude and longitude lines every
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>15</mn><mo>∘</mo></msup><annotation encoding="application/x-tex">15^\circ</annotation></semantics></math>.</li>
+<li><strong>Hyperbolic</strong>: Polar geodesic grid centered at the
+origin.</li>
+</ul></li>
+<li><p><strong>Object Color Palette</strong>: Customize the 9 palette
+colors used by geometric objects (Default, Purple, Blue, Teal, Cyan,
+Green, Orange, Red, Brown).</p></li>
+</ul>
+<blockquote>
+<p><strong>Important Note on Shared Drawings &amp; Colors:</strong>
+Saved and shared drawings do <strong>not</strong> store actual RGB/hex
+color values. Each object stores only its integer <strong>color
+index</strong> (<code>0</code>–<code>8</code>) into the palette. When
+another user opens your drawing, objects render using <em>their</em>
+chosen palette and light/dark theme.</p>
+</blockquote>
+<h2 id="interaction">Interaction</h2>
+<ul>
+<li><p><strong>Hit Distance</strong>: Controls how close a tap or click
+must be to select a point, line, or circle.</p></li>
+<li><p><strong>Show All Tools</strong>: Unlocks every construction tool
+immediately without requiring completion of the guided
+tutorials.</p></li>
+</ul>
+<h2 id="language-geometry">Language &amp; Geometry</h2>
+<ul>
+<li><p><strong>Language</strong>: Choose a language from the left-hand
+drawer (English, German, Spanish, French, Japanese, Lithuanian,
+Portuguese, or Chinese).</p></li>
+<li><p><strong>Geometry</strong>: Switch between
+<strong>Euclidean</strong>, <strong>Spherical</strong>, and
+<strong>Hyperbolic</strong> from <strong>Menu -&gt; Geometry</strong> in
+the drawer.</p></li>
+</ul>
+</body>
+</html>

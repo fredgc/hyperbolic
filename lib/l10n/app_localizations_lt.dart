@@ -966,4 +966,25 @@ class AppLocalizationsLt extends AppLocalizations {
     );
     return '$_temp0, $_temp1, $_temp2';
   }
+
+  @override
+  String get geometryMenu => 'Geometrija';
+
+  @override
+  String get geometryEuclidean => 'Euklidinė';
+
+  @override
+  String get geometrySpherical => 'Sferinė';
+
+  @override
+  String get geometryHyperbolic => 'Hiperbolinė';
+
+  @override
+  String geometryActiveLabel(String name) {
+    return '$name (aktyvi)';
+  }
+
+  @override
+  String get undefinedIntersectionTooltip =>
+      'Neapibrėžta: objektai nesikerta dabartinėje geometrijoje.';
 }

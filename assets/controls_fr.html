@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="generator" content="pandoc" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
-  <title>Guide des commandes et de la navigation</title>
+  <title>Guide de la barre d’outils</title>
   <style>
     code{white-space: pre-wrap;}
     span.smallcaps{font-variant: small-caps;}
@@ -25,70 +25,118 @@
 </head>
 <body>
 <header id="title-block-header">
-<h1 class="title">Guide des commandes et de la navigation</h1>
+<h1 class="title">Guide de la barre d’outils</h1>
 </header>
-<p>L’application fournit des outils intuitifs dans la barre d’outils,
-des gestes interactifs sur le canevas et un curseur dédiépour manipuler
-les diagrammes hyperboliques :</p>
-<h2 id="navigation-dans-la-vue">1. Navigation dans la vue</h2>
+<p>La barre d’outils est organisée en six groupes d’outils disposés de
+gauche à droite. Cliquez sur un bouton pour activer un outil, ou cliquez
+sur la petite flèche déroulante à côté du groupe actif pour changer
+d’outil dans ce groupe.</p>
+<p>Pour plus de détails sur les paramètres numériques et les curseurs,
+voir <strong>Nombres et curseurs</strong>. Pour les propriétés des
+objets et le masquage/verrouillage, voir <strong>Objets et liste des
+objets</strong>.</p>
+<h2 id="naviguer-sélection-et-vue">1. Naviguer (Sélection et vue)</h2>
 <ul>
-<li><p><strong>Translation de Möbius (Déplacer le disque)</strong> :
-Sélectionnez l’outil <strong>Déplacer le disque</strong> et faites
-glisser le pointeur sur le canevas. Le plan hyperbolique est translatéde
-manière fluide par des automorphismes du disque (isométries), déplaçant
-le point sous le pointeur tout en préservant toutes les longueurs,
-angles et cercles hyperboliques.</p></li>
-<li><p><strong>Déplacement et zoom euclidiens</strong> :</p>
+<li><p><strong>Sélectionner (<code>Esc</code>)</strong> : cliquez sur
+des objets pour les sélectionner, faites glisser des points libres ou
+contraints, ou faites glisser des objets dérivés à l’aide du solveur de
+contraintes. Cliquer plusieurs fois au même endroit permet de parcourir
+les objets superposés.</p></li>
+<li><p><strong>Déplacement de Möbius</strong> <em>(Hyperbolique
+uniquement)</em> : faites glisser n’importe où sur le disque pour
+appliquer une translation hyperbolique (isométrie) qui amène une autre
+région au centre tout en préservant toutes les distances et tous les
+angles hyperboliques.</p></li>
+<li><p><strong>Panoramique et zoom / Rotation 3D et zoom
+(<code>Z</code>)</strong> :</p>
 <ul>
-<li><p><strong>Molette / Pavétactile</strong> : Faites défiler ou pincez
-pour zoomer ou dézoomer en douceur.</p></li>
-<li><p><strong>Outil Pan/Zoom</strong> : Sélectionnez l’outil
-<strong>Pan/Zoom</strong> et faites glisser pour déplacer la vue
-euclidienne.</p></li>
-<li><p><strong>Réinitialiser la vue</strong> : Cliquez sur le bouton
-<strong>Réinitialiser la vue</strong> dans la barre d’outils ou le menu
-Affichage pour rétablir l’origine et le zoom par défaut.</p></li>
+<li><p>En <strong>euclidienne</strong> et <strong>hyperbolique</strong>,
+faites glisser pour déplacer la vue et utilisez la molette ou le
+pincement pour zoomer.</p></li>
+<li><p>En <strong>sphérique</strong>, faites glisser pour faire tourner
+le globe 3D et utilisez la molette ou le pincement pour zoomer.</p></li>
 </ul></li>
+<li><p><strong>Réinitialiser la vue (<code>Home</code>)</strong> :
+disponible dans le menu <strong>Naviguer</strong> pour revenir au centre
+et au zoom par défaut.</p></li>
 </ul>
-<h2 id="sélection-et-modification-dobjets">2. Sélection et modification
-d’objets</h2>
+<h2 id="points">2. Points</h2>
 <ul>
-<li><p><strong>Sélection d’objets</strong> : Sélectionnez l’outil
-<strong>Sélectionner</strong> et cliquez sur un point, une géodésique,
-un cercle ou un nombre.</p></li>
-<li><p><strong>Barre des propriétés</strong> : Lorsqu’un objet est
-sélectionné, un bandeau apparaît au-dessus du canevas, affichant :</p>
-<ul>
-<li><p>Un indicateur du type d’objet.</p></li>
-<li><p>Un champ de <strong>Nom</strong> modifiable (permettant la
-modification avec Annuler/Rétablir).</p></li>
-<li><p>Un sélecteur de couleur interactif pour choisir une couleur
-personnalisée.</p></li>
-<li><p>Un bouton <strong>Verrouiller / Déverrouiller</strong> et un
-bouton <strong>Supprimer</strong>.</p></li>
-</ul></li>
+<li><p><strong>Point (<code>P</code>)</strong> : place un point libre
+sur le canevas.</p></li>
+<li><p><strong>Point sur un objet</strong> : place un point contraint à
+glisser le long d’une droite, d’une demi-droite, d’un segment ou d’un
+cercle existant.</p></li>
+<li><p><strong>Milieu</strong> : construit le milieu entre deux points
+<em>(débloqué par le tutoriel 4)</em>.</p></li>
+<li><p><strong>Intersection (<code>I</code>)</strong> : cliquez sur deux
+droites ou cercles pour marquer leur(s) point(s)
+d’intersection.</p></li>
 </ul>
-<h2 id="curseur-interactif-dédié">3. Curseur interactif dédié</h2>
+<h2 id="droites">3. Droites</h2>
 <ul>
-<li><p>Situédirectement sous le canevas du disque de Poincaré.</p></li>
-<li><p><strong>État inactif</strong> : Lorsqu’aucun nombre n’est
-sélectionné, le curseur est désactivéavec uneétiquette vide.</p></li>
-<li><p><strong>État actif</strong> : En cliquant sur un paramètre
-numérique dans le panneau des nombres, le curseur se lieàce nombre en
-mettantàjour le nom, la plage et la valeur actuelle.</p></li>
-<li><p>Faites glisser le curseur ou utilisez les boutons fléchés pour
-ajuster le paramètre de manière fluide et observer la miseàjour des
-objets géométriques dépendants en temps réel.</p></li>
+<li><p><strong>Droite (<code>L</code>)</strong> : trace une droite
+complète (géodésique / grand cercle) passant par deux points.</p></li>
+<li><p><strong>Segment</strong> : trace un segment fini entre deux
+points.</p></li>
+<li><p><strong>Demi-droite</strong> : trace une demi-droite partant du
+premier point et passant par le second.</p></li>
+<li><p><strong>Prolonger la droite</strong> : prolonge un segment ou une
+demi-droite existant en une droite complète.</p></li>
 </ul>
-<h2 id="paramètres-et-aide">4. Paramètres et aide</h2>
+<h2 id="cercles">4. Cercles</h2>
 <ul>
-<li><p><strong>Bouton Paramètres</strong> : Cliquez sur l’icône
-d’engrenage dans la barre supérieure pour configurer les thèmes, les
-couleurs et les préférences. Les paramètres sont conservés d’une
-sessionàl’autre.</p></li>
-<li><p><strong>Menu d’aide</strong> : Cliquez sur l’icône d’aide (?)
-dans la barre supérieure pour consulter la pageÀpropos, les guides de
-construction et la documentation de développement.</p></li>
+<li><p><strong>Cercle (<code>C</code>)</strong> : cliquez sur un point
+centre, puis sur un second point du cercle.</p></li>
+<li><p><strong>Cercle (Rayon)</strong> : cliquez sur un point centre,
+puis sélectionnez un nombre existant dans le panneau Paramètres comme
+rayon.</p></li>
 </ul>
+<h2 id="construire">5. Construire</h2>
+<p>Les outils de construction avancés se débloquent au fur et à mesure
+des tutoriels correspondants (ou tous immédiatement via
+<strong>Paramètres -&gt; Afficher tous les outils</strong>) :</p>
+<ul>
+<li><p><strong>Triangle équilatéral</strong> : construit un triangle
+équilatéral à partir d’une paire de points de base <em>(tutoriel
+9)</em>.</p></li>
+<li><p><strong>Médiatrice</strong> : construit la médiatrice de deux
+points <em>(tutoriel 4)</em>.</p></li>
+<li><p><strong>Bissectrice</strong> : construit la bissectrice de
+l’angle formé par trois points <em>(tutoriel 6)</em>.</p></li>
+<li><p><strong>Perpendiculaire</strong> : construit une droite
+perpendiculaire à une droite donnée passant par un point <em>(tutoriels
+7 et 8)</em>.</p></li>
+<li><p><strong>Compas</strong> : reporte la distance entre deux points
+vers un nouveau centre <em>(tutoriel 10)</em>.</p></li>
+</ul>
+<h2 id="mesurer">6. Mesurer</h2>
+<p>Le menu <strong>Mesurer</strong> se trouve dans le panneau Paramètres
+/ Nombres :</p>
+<ul>
+<li><p><strong>Nombre libre</strong> : affiche le bouton
+<strong>+</strong> pour ajouter un paramètre libre.</p></li>
+<li><p><strong>Distance</strong> : mesure la distance entre deux
+points.</p></li>
+<li><p><strong>Angle</strong> : mesure l’angle formé par trois points
+(premier, sommet, second).</p></li>
+<li><p><strong>Coord X / Coord Y</strong> : mesure les coordonnées
+(longitude/latitude sur la sphère).</p></li>
+<li><p><strong>Sommer les nombres</strong> : crée un nombre égal à la
+somme de deux nombres sélectionnés ou plus.</p></li>
+<li><p><strong>Réorganiser les nombres</strong> : affiche des poignées
+de glisser-déposer pour réorganiser les nombres dans le
+panneau.</p></li>
+</ul>
+<h2 id="barre-dobjet-sélectionné-et-raccourcis">Barre d’objet
+sélectionné et raccourcis</h2>
+<p>Lorsqu’un objet est sélectionné, la barre d’outils affiche son nom
+(cliquer pour renommer), le sélecteur de <strong>couleur</strong>,
+<strong>Masquer/Afficher</strong>,
+<strong>Verrouiller/Déverrouiller</strong> et
+<strong>Supprimer</strong>. Les raccourcis standard (<code>Ctrl+Z</code>
+Annuler, <code>Ctrl+Y</code> Rétablir,
+<code>Ctrl+C</code>/<code>V</code>/<code>X</code>, <code>Ctrl+N</code>,
+<code>Ctrl+O</code>) sont pris en charge sur ordinateur/web.</p>
 </body>
 </html>

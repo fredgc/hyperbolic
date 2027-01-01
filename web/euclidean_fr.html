@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Géométrie euclidienne</title>
+  <style>
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <link rel="stylesheet" href="css/doc_style.css" />
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">Géométrie euclidienne</h1>
+</header>
+<p>En <strong>géométrie euclidienne</strong>, vous travaillez dans le
+plan plat habituel où les cinq postulats d’Euclide sont vérifiés.</p>
+<h2 id="modèle-et-propriétés">Modèle et propriétés</h2>
+<ul>
+<li><p><strong>Points</strong> : points ordinaires
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(x, y)</annotation></semantics></math>
+dans le plan infini. Il n’y a pas de bord : vous pouvez vous déplacer et
+dézoomer aussi loin que la précision en virgule flottante le
+permet.</p></li>
+<li><p><strong>Droites, demi-droites et segments</strong> : droites
+s’étendant à l’infini dans les deux directions, demi-droites partant
+d’un point et segments droits finis.</p></li>
+<li><p><strong>Postulat des parallèles</strong> : étant donné une droite
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math>
+et un point
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>P</mi><annotation encoding="application/x-tex">P</annotation></semantics></math>
+extérieur à
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math>,
+il existe <strong>exactement une</strong> droite passant par
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>P</mi><annotation encoding="application/x-tex">P</annotation></semantics></math>
+parallèle à
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math>.</p></li>
+<li><p><strong>Angles et triangles</strong> : la somme des angles
+intérieurs de tout triangle vaut exactement
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>π</mi><annotation encoding="application/x-tex">\pi</annotation></semantics></math>
+radians
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>180</mn><mo>∘</mo></msup><annotation encoding="application/x-tex">180^\circ</annotation></semantics></math>).
+Six triangles équilatéraux pavent exactement autour d’un sommet
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>6</mn><mo>×</mo><msup><mn>60</mn><mo>∘</mo></msup><mo>=</mo><msup><mn>360</mn><mo>∘</mo></msup></mrow><annotation encoding="application/x-tex">6 \times 60^\circ = 360^\circ</annotation></semantics></math>).</p></li>
+<li><p><strong>Rectangles et quadrilatères</strong> : les angles au
+sommet d’un quadrilatère de Saccheri et le quatrième angle d’un
+quadrilatère de Lambert valent tous exactement
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>90</mn><mo>∘</mo></msup><annotation encoding="application/x-tex">90^\circ</annotation></semantics></math>.</p></li>
+</ul>
+<h2 id="échelle-et-conversion">Échelle et conversion</h2>
+<p>Pour correspondre à l’échelle locale du plan tangent des modèles
+hyperbolique et sphérique près de l’origine, les distances euclidiennes
+mesurées sont mises à l’échelle afin que les petits dessins se
+convertissent facilement entre les trois géométries :</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo stretchy="false" form="prefix">(</mo><mi>A</mi><mo>,</mo><mi>B</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>2</mn><msqrt><mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>B</mi><mi>x</mi></msub><mo>−</mo><msub><mi>A</mi><mi>x</mi></msub><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mo>+</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>B</mi><mi>y</mi></msub><mo>−</mo><msub><mi>A</mi><mi>y</mi></msub><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mrow></msqrt></mrow><annotation encoding="application/x-tex">d(A, B) = 2 \sqrt{(B_x - A_x)^2 + (B_y - A_y)^2}</annotation></semantics></math></p>
+<h2 id="navigation">Navigation</h2>
+<p>Utilisez <strong>Panoramique et zoom</strong> (<code>Z</code>) pour
+vous déplacer dans le plan et zoomer ou dézoomer. Utilisez
+<strong>Naviguer -&gt; Réinitialiser la vue</strong> (ou la touche
+<strong>Home</strong>) pour revenir à l’origine.</p>
+<h2 id="pour-aller-plus-loin">Pour aller plus loin</h2>
+<ul>
+<li><p><a
+href="https://fr.wikipedia.org/wiki/G%C3%A9om%C3%A9trie_euclidienne">Wikipedia
+: Géométrie euclidienne</a></p></li>
+<li><p><a
+href="https://fr.wikipedia.org/wiki/Axiome_des_parall%C3%A8les">Wikipedia
+: Axiome des parallèles</a></p></li>
+</ul>
+</body>
+</html>

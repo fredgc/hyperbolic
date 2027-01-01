@@ -914,4 +914,24 @@ class AppLocalizationsJa extends AppLocalizations {
   String poincareCanvasValue(int points, int lines, int circles) {
     return '点 $points 個、直線 $lines 本、円 $circles 個';
   }
+
+  @override
+  String get geometryMenu => '幾何学';
+
+  @override
+  String get geometryEuclidean => 'ユークリッド';
+
+  @override
+  String get geometrySpherical => '球面';
+
+  @override
+  String get geometryHyperbolic => '双曲';
+
+  @override
+  String geometryActiveLabel(String name) {
+    return '$name（使用中）';
+  }
+
+  @override
+  String get undefinedIntersectionTooltip => '未定義: 現在の幾何学ではオブジェクトが交差しません。';
 }

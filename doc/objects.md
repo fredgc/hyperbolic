@@ -1,52 +1,49 @@
 ---
-title: Geometric Objects Guide
+title: Objects & Object List
 ---
 
-The Hyperbolic Drawing Tool models geometric entities and numeric parameters
-within the Poincaré disk model $\mathbb{D} = \{z \in \mathbb{C} : |z| < 1\}$.
+Every construction is built from four object types: **points**, **lines**
+(full lines, rays, and segments), **circles**, and **numbers**.
 
-## 1. Points
+## What Objects Mean in Each Geometry
 
-* **Free Points**: Select the **Point** tool and click anywhere inside the
-  unit disk. Free points can be dragged anywhere inside the disk.
+| Object      | Euclidean                  | Spherical                          | Hyperbolic                           |
+| ----------- | -------------------------- | ---------------------------------- | ------------------------------------ |
+| **Point**   | $(x, y)$ in the flat plane | Unit vector $(x, y, z)$ on sphere  | Point inside open unit disk $|z|<1$  |
+| **Line**    | Infinite straight line     | Full great circle                  | Orthogonal arc or diameter in disk   |
+| **Ray**     | Half-line from start point | Half great circle from start point | Arc/diameter to one ideal endpoint   |
+| **Segment** | Finite straight segment    | Shorter great-circle arc           | Finite geodesic arc between points   |
+| **Circle**  | Ordinary Euclidean circle  | Locus at constant arc length       | Euclidean circle with shifted center |
+| **Angle**   | Standard planar angle      | Angle between great-circle tangent | Conformal angle between tangents     |
+| **Distance**| $2\times$ Euclidean length | Great-circle arc length (max $\pi$)| Hyperbolic metric (unbounded)        |
 
-* **Constrained Points**: Points can be created as the intersection of two
-  lines or circles using the **Intersection** tool.
+## The Object List Dialog
 
-* **Editing Points**: Click a point with the **Select** tool to display its
-  properties bar. You can rename the point, change its color using the color
-  picker, or toggle its lock state.
+Open the **Objects** list button in the top-right bar to inspect and edit
+every object in the current drawing. Each row includes:
 
-## 2. Geodesic Lines & Segments
+* **Color Icon (left)**: Click the object's icon to open a popup menu and
+  change its palette color (supports Undo/Redo).
 
-* **Hyperbolic Lines**: Select the **Line** tool, then click two existing
-  points (or click empty locations to create points). The geodesic line is
-  drawn spanning across the disk orthogonally to the boundary circle.
+* **Editable Name**: Click the name to rename the object inline.
 
-* **Segments**: Select the **Segment** tool and click two endpoints to create
-  a finite geodesic segment.
+* **Hover Tooltip**: Hover over a row to see how the object was created (for
+  example, *"Intersection of L1 and L2"*, *"Segment through P and Q"*, or
+  *"Circle centered at A through B"*).
 
-* **Style & Color**: Select any line or segment to rename it or customize its
-  stroke color in the selected object properties bar.
+* **Undefined Indicator (`link_off`)**: Appears next to an intersection point
+  when its defining objects no longer intersect in the current geometry (for
+  example, after switching geometries).
 
-## 3. Hyperbolic Circles
+* **Show / Hide (eye icon)**: Toggle visibility without deleting dependent
+  objects. Hidden intermediate objects remain active constraints.
 
-* **Creating Circles**: Select the **Circle** tool. Click the first point to
-  serve as the hyperbolic center, then click a second point to set the radius.
+* **Lock / Unlock (padlock icon)**: Fix an object's position or value. The
+  constraint solver respects locked objects when dragging other parts of the
+  construction.
 
-* **Properties**: In the Poincaré model, hyperbolic circles render as Euclidean
-  circles whose center is offset toward the disk origin.
+## Selecting & Cycling
 
-## 4. Number Objects & Measurements
-
-* **Distance**: Select the **Distance** tool and click two points. A new
-  number representing the hyperbolic distance is added to the parameter list.
-
-* **Angle**: Select the **Angle** tool and click three points to measure the
-  conformal hyperbolic angle.
-
-* **Free Parameters**: In the Numbers panel, click **+** to add a free scalar
-  parameter.
-
-* **Slider Adjustment**: Click any number in the panel to activate the main
-  interactive slider located beneath the canvas.
+With the **Select** tool (`Esc`), click an object on the canvas to select it.
+If multiple objects overlap at the same spot, clicking repeatedly cycles
+through them from closest to farthest.

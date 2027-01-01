@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="generator" content="pandoc" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
-  <title>Guía de Controles y Navegación</title>
+  <title>Guía de la barra de herramientas</title>
   <style>
     code{white-space: pre-wrap;}
     span.smallcaps{font-variant: small-caps;}
@@ -25,80 +25,116 @@
 </head>
 <body>
 <header id="title-block-header">
-<h1 class="title">Guía de Controles y Navegación</h1>
+<h1 class="title">Guía de la barra de herramientas</h1>
 </header>
-<p>La aplicación proporciona herramientas de barra de herramientas
-intuitivas, gestos interactivos en el lienzo y un control deslizante
-dedicado para manipular diagramas hiperbólicos:</p>
-<hr />
-<h2 id="navegación-del-área-de-visualización">1. Navegación del Área de
-Visualización</h2>
+<p>La barra de herramientas está organizada en seis grupos de
+herramientas que coinciden con el diseño de izquierda a derecha. Haz
+clic en un botón de herramienta para activarlo, o haz clic en la pequeña
+flecha desplegable junto al grupo activo para cambiar de herramienta
+dentro de ese grupo.</p>
+<p>Para detalles sobre parámetros numéricos y deslizadores, consulta
+<strong>Números y deslizadores</strong>. Para propiedades de objetos y
+ocultar/bloquear, consulta <strong>Objetos y lista de
+objetos</strong>.</p>
+<h2 id="navegar-seleccionar-y-ver">1. Navegar (Seleccionar y ver)</h2>
 <ul>
-<li><p><strong>Traslación de Möbius (Mover Disco)</strong>: Seleccione
-la herramienta <strong>Mover Disco</strong> y arrastre en cualquier
-lugar del lienzo. El plano hiperbólico se traslada suavemente mediante
-automorfismos del disco (isometrías), manteniendo el punto bajo su
-puntero moviéndose con el arrastre mientras se preservan todas las
-longitudes,ángulos y círculos hiperbólicos.</p></li>
-<li><p><strong>Desplazamiento y Zoom Euclidiano</strong>:</p>
+<li><p><strong>Seleccionar (<code>Esc</code>)</strong>: Haz clic en los
+objetos para seleccionarlos, arrastra puntos libres o restringidos, o
+arrastra objetos derivados usando el solucionador de restricciones.
+Hacer clic repetidamente en el mismo punto alterna entre los objetos
+superpuestos.</p></li>
+<li><p><strong>Mover Möbius</strong> <em>(solo hiperbólica)</em>:
+Arrastra en cualquier parte del disco para aplicar una traslación
+hiperbólica (isometría) que lleva otra región al centro mientras
+conserva todas las distancias y ángulos hiperbólicos.</p></li>
+<li><p><strong>Desplazar y Zoom / Rotar 3D y Zoom
+(<code>Z</code>)</strong>:</p>
 <ul>
-<li><p><strong>Rueda del Ratón / Panel Táctil</strong>: Desplácese o
-pellizque para acercar o alejar suavemente.</p></li>
-<li><p><strong>Herramienta Desplazar/Zoom</strong>: Seleccione la
-herramienta <strong>Desplazar/Zoom</strong> y arrastre para desplazar
-elárea de visualización euclidiana.</p></li>
-<li><p><strong>Restablecer Vista</strong>: Haga clic en el botón
-<strong>Restablecer Vista</strong> en la barra de herramientas o en el
-menúVer para volver al origen y zoom predeterminados.</p></li>
+<li><p>En <strong>euclidiana</strong> e <strong>hiperbólica</strong>,
+arrastra para desplazar y haz scroll/pellizca para hacer zoom.</p></li>
+<li><p>En <strong>esférica</strong>, arrastra para rotar el globo 3D y
+haz scroll/pellizca para hacer zoom.</p></li>
 </ul></li>
+<li><p><strong>Restablecer vista (<code>Home</code>)</strong>:
+Disponible en el menú <strong>Navegar</strong> para volver al centro y
+zoom predeterminados.</p></li>
 </ul>
-<hr />
-<h2 id="selección-y-edición-de-objetos">2. Selección y Edición de
-Objetos</h2>
+<h2 id="puntos">2. Puntos</h2>
 <ul>
-<li><p><strong>Selección de Objetos</strong>: Seleccione la herramienta
-<strong>Seleccionar</strong> y haga clic en cualquier punto, geodésica,
-círculo o número.</p></li>
-<li><p><strong>Barra de Propiedades</strong>: Cuando se selecciona un
-objeto, aparece un banner sobre el lienzo que muestra:</p>
-<ul>
-<li><p>Chip indicador del tipo de objeto.</p></li>
-<li><p>Campo de <strong>Nombre</strong> editable en línea (admite pulsar
-para editar con Deshacer/Rehacer).</p></li>
-<li><p>Muestra interactiva del <strong>Selector de Color</strong> para
-elegir cualquier color personalizado.</p></li>
-<li><p>Interruptor de <strong>Bloquear / Desbloquear</strong> y botón
-<strong>Eliminar</strong>.</p></li>
-</ul></li>
+<li><p><strong>Punto (<code>P</code>)</strong>: Coloca un punto libre en
+el lienzo.</p></li>
+<li><p><strong>Punto en objeto</strong>: Coloca un punto restringido a
+deslizarse a lo largo de una recta, rayo, segmento o circunferencia
+existente.</p></li>
+<li><p><strong>Punto medio</strong>: Construye el punto medio entre dos
+puntos <em>(desbloqueado por el Tutorial 4)</em>.</p></li>
+<li><p><strong>Intersección (<code>I</code>)</strong>: Haz clic en dos
+rectas o circunferencias para marcar su(s) punto(s) de
+intersección.</p></li>
 </ul>
-<hr />
-<h2 id="control-deslizante-interactivo-dedicado">3. Control Deslizante
-Interactivo Dedicado</h2>
+<h2 id="rectas">3. Rectas</h2>
 <ul>
-<li><p>Ubicado directamente debajo del lienzo del disco de
-Poincaré.</p></li>
-<li><p><strong>Estado Inactivo</strong>: Cuando no hay ningún número
-seleccionado, el control deslizante estádeshabilitado con una etiqueta
-vacía.</p></li>
-<li><p><strong>Estado Activo</strong>: Al hacer clic en cualquier
-parámetro numérico en el panel de Números, el control deslizante se
-vincula a ese número, actualizando el nombre, rango y valor
-actual.</p></li>
-<li><p>Arrastre el control o use los botones de flecha para ajustar
-suavemente el parámetro y observar cómo se actualizan los objetos
-geométricos dependientes en tiempo real.</p></li>
+<li><p><strong>Recta (<code>L</code>)</strong>: Traza una recta completa
+(geodésica / círculo máximo) que pasa por dos puntos.</p></li>
+<li><p><strong>Segmento</strong>: Traza un segmento finito entre dos
+puntos.</p></li>
+<li><p><strong>Rayo</strong>: Traza un rayo que comienza en el primer
+punto y se extiende por el segundo.</p></li>
+<li><p><strong>Extender recta</strong>: Extiende un segmento o rayo
+existente a una recta completa.</p></li>
 </ul>
-<hr />
-<h2 id="configuración-y-ayuda">4. Configuración y Ayuda</h2>
+<h2 id="circunferencias">4. Circunferencias</h2>
 <ul>
-<li><p><strong>Botón de Configuración</strong>: Haga clic en el icono de
-engranaje en la barra de aplicaciones superior para configurar temas
-visuales, colores y preferencias. Las configuraciones persisten entre
-sesiones.</p></li>
-<li><p><strong>Menúde Ayuda</strong>: Haga clic en el icono de ayuda (?)
-en la barra de aplicaciones superior para acceder a guías interactivas,
-tutoriales y documentación sobre la geometría del disco de
-Poincaré.</p></li>
+<li><p><strong>Circunferencia (<code>C</code>)</strong>: Haz clic en un
+punto central y luego en un segundo punto sobre la
+circunferencia.</p></li>
+<li><p><strong>Circunferencia (Radio)</strong>: Haz clic en un punto
+central y luego selecciona un objeto numérico existente en el panel
+Parámetros como radio.</p></li>
 </ul>
+<h2 id="construir">5. Construir</h2>
+<p>Las herramientas de construcción de mayor nivel se desbloquean al
+completar los tutoriales correspondientes (o todas de inmediato mediante
+<strong>Configuración -&gt; Mostrar todas las
+herramientas</strong>):</p>
+<ul>
+<li><p><strong>Triángulo equilátero</strong>: Construye un triángulo
+equilátero sobre un par base de puntos <em>(Tutorial 9)</em>.</p></li>
+<li><p><strong>Mediatriz</strong>: Construye la mediatriz de dos puntos
+<em>(Tutorial 4)</em>.</p></li>
+<li><p><strong>Bisectriz</strong>: Biseca el ángulo formado por tres
+puntos <em>(Tutorial 6)</em>.</p></li>
+<li><p><strong>Perpendicular</strong>: Construye una recta perpendicular
+a una recta dada que pasa por un punto <em>(Tutoriales 7 y
+8)</em>.</p></li>
+<li><p><strong>Compás</strong>: Traslada una distancia entre dos puntos
+a un nuevo centro <em>(Tutorial 10)</em>.</p></li>
+</ul>
+<h2 id="medir">6. Medir</h2>
+<p>El menú <strong>Medir</strong> se encuentra en el panel Parámetros /
+Números:</p>
+<ul>
+<li><p><strong>Número libre</strong>: Muestra el botón
+<strong>+</strong> para añadir un parámetro libre.</p></li>
+<li><p><strong>Distancia</strong>: Mide la distancia entre dos
+puntos.</p></li>
+<li><p><strong>Ángulo</strong>: Mide el ángulo formado por tres puntos
+(primero, vértice, segundo).</p></li>
+<li><p><strong>Coord X / Coord Y</strong>: Mide coordenadas
+(longitud/latitud en la esfera).</p></li>
+<li><p><strong>Sumar números</strong>: Crea un número igual a la suma de
+dos o más números seleccionados.</p></li>
+<li><p><strong>Reordenar números</strong>: Muestra asas de arrastre para
+reordenar los números en el panel.</p></li>
+</ul>
+<h2 id="barra-de-objeto-seleccionado-y-atajos">Barra de objeto
+seleccionado y atajos</h2>
+<p>Cuando se selecciona un objeto, la barra de herramientas muestra su
+nombre (haz clic para renombrar), selector de <strong>Color</strong>,
+<strong>Ocultar/Mostrar</strong>, <strong>Bloquear/Desbloquear</strong>
+y <strong>Eliminar</strong>. En escritorio/web se admiten los atajos
+estándar (<code>Ctrl+Z</code> Deshacer, <code>Ctrl+Y</code> Rehacer,
+<code>Ctrl+C</code>/<code>V</code>/<code>X</code>, <code>Ctrl+N</code>,
+<code>Ctrl+O</code>).</p>
 </body>
 </html>

@@ -58,6 +58,9 @@ class NameGuess {
   ) {
     final existingSet = existingNames.map((s) => s.trim()).toSet();
     final trimmed = desiredName.trim();
+    if (trimmed.isEmpty) {
+      return '';
+    }
     if (!existingSet.contains(trimmed)) {
       return desiredName;
     }

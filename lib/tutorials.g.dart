@@ -7,81 +7,257 @@ import 'settings.dart';
 final List<AssetHolder> kBuiltInTutorials = [
   AssetHolder(
     "assets/tutorials/01_introduction.md",
-    title: "1. Introduction: Using the Hyperbolic Geometry Tool",
+    title: "1. Introduction: Using the Geometry Tool",
+    description:
+        ":::hyperbolic\nLearn how to construct points, geodesic lines, and circles in the Poincaré\ndisk, and how to navigate hyperbolic space using Möbius translations.\n:::\n:::euclidean\nLearn how to construct points, straight lines, and circles in the Euclidean\nplane, and how to drag and inspect constructions.\n:::\n:::spherical\nLearn how to construct points, great-circle lines, and circles on the unit\nsphere, and how to rotate the globe to inspect constructions.\n:::\n\n:::hyperbolic",
     localizedTitles: const {
-      "de": "1. Einführung: Verwendung des hyperbolischen Zeichenwerkzeugs",
-      "es": "1. Introducción: Uso de la Herramienta de Geometría Hiperbólica",
-      "fr":
-          "1. Introduction : Utilisation de l'outil de géométrie hyperbolique",
-      "ja": "1. 入門: 双曲幾何ツールの使い方",
-      "lt": "1. Įvadas: Hiperbolinės geometrijos įrankio naudojimas",
-      "pt": "1. Introdução: Uso da Ferramenta de Geometria Hiperbólica",
-      "zh": "1. 入门：使用双曲几何工具",
+      "de": "1. Einführung: Verwendung des Geometriewerkzeugs",
+      "es": "1. Introducción: Uso de la herramienta de geometría",
+      "fr": "1. Introduction : Utiliser l'outil de géométrie",
+      "ja": "1. 入門: 幾何ツールの使い方",
+      "lt": "1. Įvadas: geometrijos įrankio naudojimas",
+      "pt": "1. Introdução: Usando a Ferramenta de Geometria",
+      "zh": "1. 简介：使用几何工具",
     },
   ),
   AssetHolder(
     "assets/tutorials/02_distance_and_boundary.md",
     title: "2. Distance & The Edge of the Universe",
+    description: "Explore how distance works in this geometry.",
+    localizedTitles: const {
+      "de": "2. Abstand & der Rand des Universums",
+      "es": "2. Distancia y el borde del universo",
+      "fr": "2. Distance et bord de l'univers",
+      "ja": "2. 距離と宇宙の果て",
+      "lt": "2. Atstumas ir visatos kraštas",
+      "pt": "2. Distância e o Limite do Universo",
+      "zh": "2. 距离与宇宙边缘",
+    },
   ),
   AssetHolder(
     "assets/tutorials/03_mobius_and_zoom.md",
-    title: "3. Möbius Translations vs. Pan & Zoom",
+    title: "3. Transformations, Pan & Zoom",
+    description:
+        ":::hyperbolic\nCompare hyperbolic Möbius translations (isometries that preserve lengths and\nangles) with Euclidean pan and zoom.\n:::\n:::euclidean\nExplore pan and zoom in the Euclidean plane and compare angle measurements\nacross geometries.\n:::\n:::spherical\nCompare 3D sphere rotations (isometries that preserve lengths and angles) with\nzooming in on the unit sphere.\n:::",
+    localizedTitles: const {
+      "de": "3. Transformationen, Schwenken & Zoomen",
+      "es": "3. Transformaciones, desplazamiento y zoom",
+      "fr": "3. Transformations, panoramique et zoom",
+      "ja": "3. 変換・パン・ズーム",
+      "lt": "3. Transformacijos, slinkimas ir mastelis",
+      "pt": "3. Transformações, Panorâmica e Zoom",
+      "zh": "3. 变换、平移与缩放",
+    },
   ),
   AssetHolder(
     "assets/tutorials/04_midpoint.md",
     title: "4. Perpendicular Bisector and Midpoint",
+    description:
+        "Construct the perpendicular bisector and midpoint of segment `AB` using\nstraightedge and compass. Completing this tutorial unlocks both the\n**Midpoint** and **Perp. Bisector** tools.",
+    localizedTitles: const {
+      "de": "4. Mittelsenkrechte und Mittelpunkt",
+      "es": "4. Mediatriz y punto medio",
+      "fr": "4. Médiatrice et milieu",
+      "ja": "4. 垂直二等分線と中点",
+      "lt": "4. Vidurio statmuo ir vidurio taškas",
+      "pt": "4. Mediatriz e Ponto Médio",
+      "zh": "4. 垂直平分线与中点",
+    },
   ),
   AssetHolder(
     "assets/tutorials/05_point_on_line_and_hide.md",
-    title: "5. Point on Line & Hiding Intermediate Objects",
+    title: "5. Point on Line",
+    description:
+        "Construct a point constrained to lie on an existing line by intersecting it\nwith a second line.",
+    localizedTitles: const {
+      "de": "5. Punkt auf Gerade",
+      "es": "5. Punto en recta",
+      "fr": "5. Point sur une droite",
+      "ja": "5. 直線上の点",
+      "lt": "5. Taškas tiesėje",
+      "pt": "5. Ponto na Reta",
+      "zh": "5. 直线上的点",
+    },
   ),
   AssetHolder(
     "assets/tutorials/06_angle_bisector.md",
     title: "6. Angle Bisector",
+    description:
+        "Bisect an angle using straightedge and compass. Completing this tutorial\nunlocks the **Angle Bisector** tool.",
+    localizedTitles: const {
+      "de": "6. Winkelhalbierende",
+      "es": "6. Bisectriz de un ángulo",
+      "fr": "6. Bissectrice d'un angle",
+      "ja": "6. 角の二等分線",
+      "lt": "6. Kampo pusiaukampinė",
+      "pt": "6. Bissetriz de Ângulo",
+      "zh": "6. 角平分线",
+    },
   ),
   AssetHolder(
     "assets/tutorials/07_perpendicular_on_line.md",
     title: "7. Perpendicular Through a Point on a Line",
+    description:
+        "Construct a geodesic perpendicular to line `L` passing through a point `P` on\n`L`. Completing this tutorial unlocks the **Perpendicular** tool.",
+    localizedTitles: const {
+      "de": "7. Senkrechte durch einen Punkt auf einer Geraden",
+      "es": "7. Perpendicular por un punto en una recta",
+      "fr": "7. Perpendiculaire passant par un point d'une droite",
+      "ja": "7. 直線上の点を通る垂線",
+      "lt": "7. Statmuo per tašką tiesėje",
+      "pt": "7. Perpendicular por um Ponto na Reta",
+      "zh": "7. 过线上一点的垂线",
+    },
   ),
   AssetHolder(
     "assets/tutorials/08_drop_perpendicular.md",
     title: "8. Drop Perpendicular from External Point",
+    description:
+        "Construct a geodesic perpendicular to line `L` from an external point `P`.\nCompleting this tutorial also unlocks the **Perpendicular** tool.",
+    localizedTitles: const {
+      "de": "8. Lot von einem äußeren Punkt fällen",
+      "es": "8. Perpendicular desde un punto exterior",
+      "fr": "8. Abaisser une perpendiculaire depuis un point extérieur",
+      "ja": "8. 直線外の点から垂線を下ろす",
+      "lt": "8. Statmuo iš išorinio taško",
+      "pt": "8. Baixar Perpendicular de um Ponto Externo",
+      "zh": "8. 从线外一点作垂线",
+    },
   ),
   AssetHolder(
     "assets/tutorials/09_equilateral_triangle.md",
     title: "9. Equilateral Triangle",
+    description:
+        "Construct an equilateral triangle with base `AB`. Completing this tutorial\nunlocks the **Equilateral Triangle** tool.",
+    localizedTitles: const {
+      "de": "9. Gleichseitiges Dreieck",
+      "es": "9. Triángulo equilátero",
+      "fr": "9. Triangle équilatéral",
+      "ja": "9. 正三角形",
+      "lt": "9. Lygiakraštis trikampis",
+      "pt": "9. Triângulo Equilátero",
+      "zh": "9. 等边三角形",
+    },
   ),
   AssetHolder(
     "assets/tutorials/10_compass_transfer.md",
     title: "10. Copy Segment (Compass Transfer)",
+    description:
+        "Transfer a distance `d(A, B)` to a new center point `P`. Completing this\ntutorial unlocks the **Compass** tool.",
+    localizedTitles: const {
+      "de": "10. Strecke übertragen (Zirkelübertrag)",
+      "es": "10. Copiar segmento (traslado con compás)",
+      "fr": "10. Reporter un segment (Report au compas)",
+      "ja": "10. 線分の複製（コンパス移送）",
+      "lt": "10. Atkarpos kopijavimas (skriestuvo perkėlimas)",
+      "pt": "10. Copiar Segmento (Transferência de Compasso)",
+      "zh": "10. 复制线段（圆规转移）",
+    },
   ),
   AssetHolder(
     "assets/tutorials/11_circumcircle_incircle.md",
     title: "11. Circumcircle & Incircle",
+    description:
+        "Construct the circumcircle and incircle of a triangle `ABC`, hiding\nintermediate construction lines as you go to keep the diagram clear.",
+    localizedTitles: const {
+      "de": "11. Umkreis & Inkreis",
+      "es": "11. Circunferencia circunscrita e inscrita",
+      "fr": "11. Cercle circonscrit et cercle inscrit",
+      "ja": "11. 外接円と内接円",
+      "lt": "11. Apibrėžtinis ir įbrėžtinis apskritimai",
+      "pt": "11. Circuncírculo e Incírculo",
+      "zh": "11. 外接圆与内切圆",
+    },
   ),
   AssetHolder(
     "assets/tutorials/12_limiting_parallel.md",
-    title: "12. Limiting Parallels (Euclid's Fifth Postulate)",
+    title: "12. Parallels (Euclid's Fifth Postulate)",
+    description:
+        "Explore Euclid's parallel postulate across all three geometries by dropping a\nperpendicular to a line `L`, erecting a second perpendicular `L2` through `P`,\nand tilting a second line `PQ` through `P`.",
+    localizedTitles: const {
+      "de": "12. Parallelen (Euklids fünftes Postulat)",
+      "es": "12. Paralelas (quinto postulado de Euclides)",
+      "fr": "12. Parallèles (Cinquième postulat d'Euclide)",
+      "ja": "12. 平行線（ユークリッドの第5公準）",
+      "lt": "12. Lygiagretės (Euklido penktasis postulatas)",
+      "pt": "12. Paralelas (Quinto Postulado de Euclides)",
+      "zh": "12. 平行线（欧几里得第五公设）",
+    },
   ),
   AssetHolder(
     "assets/tutorials/13_ultraparallel_perpendicular.md",
     title: "13. Common Perpendicular of Ultraparallels",
+    description:
+        ":::euclidean\nThis tutorial only works in Hyperbolic geometry (Euclidean lines are never\nultraparallel).\n:::\n:::spherical\nThis tutorial only works in Hyperbolic geometry (distinct great circles always\nintersect).\n:::\n:::hyperbolic\nConstruct the unique geodesic orthogonal to two arbitrary (non-symmetric)\nultraparallel hyperbolic lines using Hilbert's general straightedge-and-compass\nconstruction.",
+    localizedTitles: const {
+      "de": "13. Gemeinsame Senkrechte von Überparallelen",
+      "es": "13. Perpendicular común de ultraparalelas",
+      "fr": "13. Perpendiculaire commune de deux ultraparallèles",
+      "ja": "13. 超平行線の共通垂線",
+      "lt": "13. Bendrasis ultralygiagrečių tiesių statmuo",
+      "pt": "13. Perpendicular Comum de Ultraparalelas",
+      "zh": "13. 超平行线的公垂线",
+    },
   ),
   AssetHolder(
     "assets/tutorials/14_saccheri_quadrilateral.md",
     title: "14. Saccheri Quadrilateral",
+    description:
+        "Construct a Saccheri quadrilateral with right base angles and equal legs,\nmeasure both summit angles in degrees, and sum them. The summit angles depend\non which geometry you are using: strictly less than \$90^\\circ\$ (sum\n\$< 180^\\circ\$) in Hyperbolic, equal to \$90^\\circ\$ (sum \$= 180^\\circ\$) in\nEuclidean, and strictly greater than \$90^\\circ\$ (sum \$> 180^\\circ\$) in\nSpherical.",
+    localizedTitles: const {
+      "de": "14. Saccheri-Viereck",
+      "es": "14. Cuadrilátero de Saccheri",
+      "fr": "14. Quadrilatère de Saccheri",
+      "ja": "14. サッケリ四角形",
+      "lt": "14. Sakerio keturkampis",
+      "pt": "14. Quadrilátero de Saccheri",
+      "zh": "14. 萨凯里四边形",
+    },
   ),
   AssetHolder(
     "assets/tutorials/15_lambert_quadrilateral.md",
     title: "15. Lambert Quadrilateral",
+    description:
+        "Construct a Lambert quadrilateral (a quadrilateral with three right angles)\nand measure its fourth angle in degrees. The fourth angle depends on the\ngeometry: strictly acute (\$< 90^\\circ\$) in Hyperbolic, exactly \$90^\\circ\$ in\nEuclidean, and strictly obtuse (\$> 90^\\circ\$) in Spherical.",
+    localizedTitles: const {
+      "de": "15. Lambert-Viereck",
+      "es": "15. Cuadrilátero de Lambert",
+      "fr": "15. Quadrilatère de Lambert",
+      "ja": "15. ランベルト四角形",
+      "lt": "15. Lamberto keturkampis",
+      "pt": "15. Quadrilátero de Lambert",
+      "zh": "15. 兰伯特四边形",
+    },
   ),
   AssetHolder(
     "assets/tutorials/16_triangle_angle_sum.md",
-    title: "16. Hyperbolic Triangle Angle Sum",
+    title: "16. Triangle Angle Sum",
+    description:
+        "Explore how the sum of the interior angles of a triangle behaves in Hyperbolic\n(\$< \\pi\$), Euclidean (\$= \\pi\$), and Spherical (\$> \\pi\$) geometry, and how it\nchanges with triangle size.",
+    localizedTitles: const {
+      "de": "16. Winkelsumme im Dreieck",
+      "es": "16. Suma de los ángulos de un triángulo",
+      "fr": "16. Somme des angles d'un triangle",
+      "ja": "16. 三角形の内角の和",
+      "lt": "16. Trikampio kampų suma",
+      "pt": "16. Soma dos Ângulos de um Triângulo",
+      "zh": "16. 三角形内角和",
+    },
   ),
   AssetHolder(
     "assets/tutorials/17_triangles_dont_tile.md",
-    title: "17. Triangles Don't Tile",
+    title: "17. Do Triangles Tile?",
+    description:
+        "Construct a ring of six equilateral triangles around a shared vertex to see\nwhether they close a full \$360^\\circ\$ in each geometry—and what happens when\nyou shrink them.",
+    localizedTitles: const {
+      "de": "17. Parkettieren Dreiecke die Ebene?",
+      "es": "17. ¿Los triángulos cubren el plano?",
+      "fr": "17. Les triangles pavent-ils le plan ?",
+      "ja": "17. 三角形で平面を敷き詰められるか？",
+      "lt": "17. Ar trikampiai iškloja plokštumą?",
+      "pt": "17. Os Triângulos Cobrem o Plano?",
+      "zh": "17. 三角形能密铺吗？",
+    },
   ),
 ];
 
@@ -89,6 +265,8 @@ final List<AssetHolder> kDevTutorials = [
   AssetHolder(
     "assets/dev/tutorials/debug_test.md",
     title: "Debug Tutorial Feature Test",
+    description:
+        "A test tutorial placed in assets/dev/tutorials to verify debug tutorial\ndiscovery, inline object loading, and interactive tool/canvas directives.",
   ),
 ];
 

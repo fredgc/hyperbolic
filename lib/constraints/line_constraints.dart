@@ -1,7 +1,11 @@
 import 'dart:math' as math;
+import '../geometry.dart';
+import '../geometry_engine.dart';
 import '../objects/objects.dart';
 import '../transform.dart';
 import 'constraint.dart';
+
+SpherePoint _normSphere(SpherePoint p) => SpherePoint.normalized(p.x, p.y, p.z);
 
 /// A hyperbolic geodesic, segment, or ray through two distinct points.
 class LineThroughPointsConstraint extends Constraint {
@@ -31,9 +35,20 @@ class LineThroughPointsConstraint extends Constraint {
       return;
     }
 
-    lineObj.line = HyperbolicLine.fromPoints(p1Obj.point, p2Obj.point);
     lineObj.p1 = p1Obj.point;
     lineObj.p2 = p2Obj.point;
+    if (lookup.geometry == GeometryKind.hyperbolic) {
+      lineObj.line = HyperbolicLine.fromPoints(p1Obj.point, p2Obj.point);
+    } else {
+      lineObj.line ??= HyperbolicLine.fromPoints(
+        p1Obj.point.magnitudeSquared < 0.99
+            ? p1Obj.point
+            : const HyperbolicPoint.origin(),
+        p2Obj.point.magnitudeSquared < 0.99
+            ? p2Obj.point
+            : const HyperbolicPoint(0.5, 0.0),
+      );
+    }
   }
 
   factory LineThroughPointsConstraint.fromJson(Map<String, dynamic> json) {
@@ -86,8 +101,62 @@ class AngleLineConstraint extends Constraint {
     if (baseLineObj == null ||
         ptObj == null ||
         angleNum == null ||
-        lineObj == null)
+        lineObj == null) {
       return;
+    }
+
+    if (lookup.geometry == GeometryKind.euclidean) {
+      final a = baseLineObj.p1;
+      final b = baseLineObj.p2;
+      if (a == null || b == null) return;
+      final baseAngle = math.atan2(b.y - a.y, b.x - a.x);
+      final targetAngle = baseAngle + angleNum.value;
+      lineObj.p1 = ptObj.point;
+      lineObj.p2 = HyperbolicPoint(
+        ptObj.point.x + math.cos(targetAngle),
+        ptObj.point.y + math.sin(targetAngle),
+      );
+      return;
+    }
+
+    if (lookup.geometry == GeometryKind.spherical) {
+      final a = baseLineObj.p1;
+      final b = baseLineObj.p2;
+      if (a == null || b == null) return;
+      final sa = SphericalGeometry.fromDiskCoords(a.x, a.y);
+      final sb = SphericalGeometry.fromDiskCoords(b.x, b.y);
+      final n = sa.greatCircleNormal(sb);
+      if (n == null) return;
+      final sp = SphericalGeometry.fromDiskCoords(ptObj.point.x, ptObj.point.y);
+      final proj = n.dot(sp);
+      final footRaw = SpherePoint(
+        sp.x - proj * n.x,
+        sp.y - proj * n.y,
+        sp.z - proj * n.z,
+      );
+      if (footRaw.norm < 1e-12) return;
+      final foot = _normSphere(footRaw);
+      final baseTan = _normSphere(n.cross(foot));
+      final crossTan = _normSphere(foot.cross(baseTan));
+      final c = math.cos(angleNum.value);
+      final s = math.sin(angleNum.value);
+      final dir = SpherePoint.normalized(
+        c * baseTan.x + s * crossTan.x,
+        c * baseTan.y + s * crossTan.y,
+        c * baseTan.z + s * crossTan.z,
+      );
+      final other = dir.dot(sp).abs() < 0.999999
+          ? SpherePoint.normalized(
+              dir.x - dir.dot(sp) * sp.x,
+              dir.y - dir.dot(sp) * sp.y,
+              dir.z - dir.dot(sp) * sp.z,
+            )
+          : n;
+      lineObj.p1 = ptObj.point;
+      lineObj.p2 = SphericalGeometry.toDiskCoords(other);
+      return;
+    }
+
     if (baseLineObj.line == null) return;
 
     final baseLine = baseLineObj.line!;
@@ -145,6 +214,45 @@ class PerpendicularLineConstraint extends Constraint {
     final ptObj = lookup.getPoint(pointId);
     final lineObj = lookup.getLine(lineId);
     if (baseLineObj == null || ptObj == null || lineObj == null) return;
+
+    if (lookup.geometry == GeometryKind.euclidean) {
+      final a = baseLineObj.p1;
+      final b = baseLineObj.p2;
+      if (a == null || b == null) return;
+      final dx = b.x - a.x;
+      final dy = b.y - a.y;
+      if (dx * dx + dy * dy < 1e-18) return;
+      final p = ptObj.point;
+      lineObj.p1 = p;
+      lineObj.p2 = HyperbolicPoint(p.x - dy, p.y + dx);
+      return;
+    }
+
+    if (lookup.geometry == GeometryKind.spherical) {
+      final a = baseLineObj.p1;
+      final b = baseLineObj.p2;
+      if (a == null || b == null) return;
+      final sa = SphericalGeometry.fromDiskCoords(a.x, a.y);
+      final sb = SphericalGeometry.fromDiskCoords(b.x, b.y);
+      final n = sa.greatCircleNormal(sb);
+      if (n == null) return;
+      final sp = SphericalGeometry.fromDiskCoords(ptObj.point.x, ptObj.point.y);
+      // If sp is a pole of the base great circle, any meridian through sp is
+      // perpendicular to the base.
+      final SpherePoint second;
+      if (sp.cross(n).norm < 1e-9) {
+        final axis = n.x.abs() < 0.9
+            ? const SpherePoint(1, 0, 0)
+            : const SpherePoint(0, 1, 0);
+        second = _normSphere(n.cross(axis));
+      } else {
+        second = n;
+      }
+      lineObj.p1 = ptObj.point;
+      lineObj.p2 = SphericalGeometry.toDiskCoords(second);
+      return;
+    }
+
     if (baseLineObj.line == null) return;
 
     lineObj.line = baseLineObj.line!.perpendicularAt(ptObj.point);
@@ -193,6 +301,29 @@ class PerpendicularBisectorConstraint extends Constraint {
     final lineObj = lookup.getLine(lineId);
     if (p1Obj == null || p2Obj == null || lineObj == null) return;
     if (p1Obj.point == p2Obj.point) return;
+
+    if (lookup.geometry == GeometryKind.euclidean) {
+      final p1 = p1Obj.point;
+      final p2 = p2Obj.point;
+      final dx = p2.x - p1.x;
+      final dy = p2.y - p1.y;
+      if (dx * dx + dy * dy < 1e-18) return;
+      final mid = HyperbolicPoint((p1.x + p2.x) / 2.0, (p1.y + p2.y) / 2.0);
+      lineObj.p1 = mid;
+      lineObj.p2 = HyperbolicPoint(mid.x - dy, mid.y + dx);
+      return;
+    }
+
+    if (lookup.geometry == GeometryKind.spherical) {
+      final s1 = SphericalGeometry.fromDiskCoords(p1Obj.point.x, p1Obj.point.y);
+      final s2 = SphericalGeometry.fromDiskCoords(p2Obj.point.x, p2Obj.point.y);
+      final n = s1.greatCircleNormal(s2);
+      final mid = s1.midpoint(s2);
+      if (n == null || mid == null) return;
+      lineObj.p1 = SphericalGeometry.toDiskCoords(mid);
+      lineObj.p2 = SphericalGeometry.toDiskCoords(n);
+      return;
+    }
 
     final segment = HyperbolicSegment(p1Obj.point, p2Obj.point);
     final mid = segment.midpoint;
@@ -247,6 +378,62 @@ class AngleBisectorConstraint extends Constraint {
       return;
     }
     if (p1Obj.point == vObj.point || p2Obj.point == vObj.point) return;
+
+    if (lookup.geometry == GeometryKind.euclidean) {
+      final v = vObj.point;
+      final dx1 = p1Obj.point.x - v.x;
+      final dy1 = p1Obj.point.y - v.y;
+      final dx2 = p2Obj.point.x - v.x;
+      final dy2 = p2Obj.point.y - v.y;
+      final m1 = math.sqrt(dx1 * dx1 + dy1 * dy1);
+      final m2 = math.sqrt(dx2 * dx2 + dy2 * dy2);
+      if (m1 < 1e-12 || m2 < 1e-12) return;
+      final u1x = dx1 / m1;
+      final u1y = dy1 / m1;
+      final u2x = dx2 / m2;
+      final u2y = dy2 / m2;
+      var bx = u1x + u2x;
+      var by = u1y + u2y;
+      final bm = math.sqrt(bx * bx + by * by);
+      if (bm < 1e-12) {
+        bx = -u1y;
+        by = u1x;
+      } else {
+        bx /= bm;
+        by /= bm;
+      }
+      lineObj.p1 = v;
+      lineObj.p2 = HyperbolicPoint(v.x + bx, v.y + by);
+      return;
+    }
+
+    if (lookup.geometry == GeometryKind.spherical) {
+      final sv = SphericalGeometry.fromDiskCoords(vObj.point.x, vObj.point.y);
+      final s1 = SphericalGeometry.fromDiskCoords(p1Obj.point.x, p1Obj.point.y);
+      final s2 = SphericalGeometry.fromDiskCoords(p2Obj.point.x, p2Obj.point.y);
+      final d1 = s1.dot(sv);
+      final d2 = s2.dot(sv);
+      final t1Raw = SpherePoint(
+        s1.x - d1 * sv.x,
+        s1.y - d1 * sv.y,
+        s1.z - d1 * sv.z,
+      );
+      final t2Raw = SpherePoint(
+        s2.x - d2 * sv.x,
+        s2.y - d2 * sv.y,
+        s2.z - d2 * sv.z,
+      );
+      if (t1Raw.norm < 1e-12 || t2Raw.norm < 1e-12) return;
+      final t1 = _normSphere(t1Raw);
+      final t2 = _normSphere(t2Raw);
+      final sum = SpherePoint(t1.x + t2.x, t1.y + t2.y, t1.z + t2.z);
+      final bisTan = sum.norm < 1e-12
+          ? _normSphere(sv.cross(t1))
+          : _normSphere(sum);
+      lineObj.p1 = vObj.point;
+      lineObj.p2 = SphericalGeometry.toDiskCoords(bisTan);
+      return;
+    }
 
     final v = vObj.point;
     final m = MobiusTransform.translationOnly(v);

@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="generator" content="pandoc" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
-  <title>Geometrinių objektų gidas</title>
+  <title>Objektai ir objektų sąrašas</title>
   <style>
     code{white-space: pre-wrap;}
     span.smallcaps{font-variant: small-caps;}
@@ -25,63 +25,110 @@
 </head>
 <body>
 <header id="title-block-header">
-<h1 class="title">Geometrinių objektų gidas</h1>
+<h1 class="title">Objektai ir objektų sąrašas</h1>
 </header>
-<p>Hiperbolinės geometrijos braižymoįrankis modeliuoja geometrinius
-darinius ir skaitinius parametrus Poincarédisko modelyje
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝔻</mi><mo>=</mo><mo stretchy="false" form="prefix">{</mo><mi>z</mi><mo>∈</mo><mi>ℂ</mi><mo>:</mo><mrow><mo stretchy="true" form="prefix">|</mo><mi>z</mi><mo stretchy="true" form="postfix">|</mo></mrow><mo>&lt;</mo><mn>1</mn><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">\mathbb{D} = \{z \in \mathbb{C} : |z| &lt; 1\}</annotation></semantics></math>.</p>
-<h2 id="taškai">1. Taškai</h2>
+<p>Kiekviena konstrukcija sudaroma iš keturių tipų objektų:
+<strong>taškų</strong>, <strong>tiesių</strong> (pilnų tiesių, spindulių
+ir atkarpų), <strong>apskritimų</strong> ir
+<strong>skaičių</strong>.</p>
+<h2 id="ką-objektai-reiškia-kiekvienoje-geometrijoje">Ką objektai
+reiškia kiekvienoje geometrijoje</h2>
+<table>
+<colgroup>
+<col style="width: 10%" />
+<col style="width: 27%" />
+<col style="width: 31%" />
+<col style="width: 30%" />
+</colgroup>
+<thead>
+<tr>
+<th>Objektas</th>
+<th>Euklido</th>
+<th>Sferinė</th>
+<th>Hiperbolinė</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Taškas</strong></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(x, y)</annotation></semantics></math>
+plokštumoje</td>
+<td>Vienetinis vektorius
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>,</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(x, y, z)</annotation></semantics></math></td>
+<td>Taškas atvirame diske
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">|</mo><mi>z</mi><mo stretchy="false" form="prefix">|</mo><mo>&lt;</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">|z|&lt;1</annotation></semantics></math></td>
+</tr>
+<tr>
+<td><strong>Tiesė</strong></td>
+<td>Begalinė tiesė</td>
+<td>Pilnas didysis apskritimas</td>
+<td>Statmenas lankas arba skersmuo diske</td>
+</tr>
+<tr>
+<td><strong>Spindulys</strong></td>
+<td>Pustiesė nuo pradžios taško</td>
+<td>Pusė didžiojo apskritimo</td>
+<td>Lankas/skersmuo iki idealaus galo</td>
+</tr>
+<tr>
+<td><strong>Atkarpa</strong></td>
+<td>Baigtinė tiesi atkarpa</td>
+<td>Trumpesnis didžiojo apskritimo lankas</td>
+<td>Baigtinis geodezinės lankas</td>
+</tr>
+<tr>
+<td><strong>Apskrit.</strong></td>
+<td>Įprastas Euklido apskritimas</td>
+<td>Vienodo lanko ilgio taškų aibė</td>
+<td>Euklido apskritimas su paslinktu c.</td>
+</tr>
+<tr>
+<td><strong>Kampas</strong></td>
+<td>Standartinis plokštumos kampas</td>
+<td>Kampas tarp didžiojo apskr. liestinių</td>
+<td>Konforminis kampas tarp liestinių</td>
+</tr>
+<tr>
+<td><strong>Atstumas</strong></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">2\times</annotation></semantics></math>
+Euklido ilgis</td>
+<td>Didžiojo apskritimo lankas (maks
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>π</mi><annotation encoding="application/x-tex">\pi</annotation></semantics></math>)</td>
+<td>Hiperbolinė metrika (neribota)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="objektų-sąrašo-dialogas">Objektų sąrašo dialogas</h2>
+<p>Atverkite mygtuką <strong>Objektai</strong> viršutinėje dešinėje
+juostoje, kad peržiūrėtumėte ir redaguotumėte kiekvieną dabartinio
+brėžinio objektą. Kiekvienoje eilutėje yra:</p>
 <ul>
-<li><p><strong>Laisvieji taškai</strong>:
-pasirinkiteįrankį<strong>Taškas</strong> ir spustelėkite bet kur
-vienetinio disko viduje. Laisvuosius taškus galima laisvai vilkti disko
-ribose.</p></li>
-<li><p><strong>Sąlyginiai taškai</strong>: taškus galima sukurti kaip
-dviejųtiesiųar apskritimų
-sankirtąnaudojantįrankį<strong>Sankirta</strong>.</p></li>
-<li><p><strong>Taškųredagavimas</strong>: spustelėkite taškąsuįrankiu
-<strong>Pasirinkti</strong>, kad atvertumėte savybiųjuostą. Galite
-pervardyti tašką, pakeisti jo spalvąarba užrakinti.</p></li>
+<li><p><strong>Spalvos piktograma (kairėje)</strong>: spustelėkite
+objekto piktogramą, kad atvertumėte iškylantįjį meniu ir pakeistumėte
+paletės spalvą (palaiko atšaukimą ir pakartojimą).</p></li>
+<li><p><strong>Redaguojamas pavadinimas</strong>: spustelėkite
+pavadinimą, kad pervadintumėte objektą tiesiogiai sąraše.</p></li>
+<li><p><strong>Užvedimo patarimas</strong>: užveskite pelę ant eilutės,
+kad pamatytumėte, kaip objektas buvo sukurtas (pavyzdžiui, <em>„L1 ir L2
+sankirta“</em>, <em>„Atkarpa per P ir Q“</em> arba <em>„Apskritimas su
+centru A per B“</em>).</p></li>
+<li><p><strong>Neapibrėžtumo indikatorius
+(<code>link_off</code>)</strong>: atsiranda šalia sankirtos taško, kai
+jo apibrėžiantys objektai dabartinėje geometrijoje nebesusikerta
+(pavyzdžiui, perjungus geometriją).</p></li>
+<li><p><strong>Rodyti / slėpti (akies piktograma)</strong>: perjunkite
+matomumą neištrindami priklausomų objektų. Paslėpti tarpiniai objektai
+lieka aktyvūs apribojimai.</p></li>
+<li><p><strong>Užrakinti / atrakinti (spynos piktograma)</strong>:
+užfiksuokite objekto padėtį arba reikšmę. Apribojimų sprendiklis
+atsižvelgia į užrakintus objektus tempiant kitas konstrukcijos
+dalis.</p></li>
 </ul>
-<h2 id="geodezinės-tiesės-ir-atkarpos">2. Geodezinės tiesės ir
-atkarpos</h2>
-<ul>
-<li><p><strong>Hiperbolinės tiesės</strong>:
-pasirinkiteįrankį<strong>Tiesė</strong> ir spustelėkite du taškus (arba
-tuščiąvietąnaujiems taškams sukurti). Geodezinėtiesėbrėžiama statmenai
-ribiniam apskritimui.</p></li>
-<li><p><strong>Atkarpos</strong>:
-pasirinkiteįrankį<strong>Atkarpa</strong> ir spustelėkite du galinius
-taškus, kad sukurtumėte baigtinęgeodezinęatkarpą.</p></li>
-<li><p><strong>Stilius ir spalva</strong>: pasirinkite tiesęarba
-atkarpąsavybiųjuostoje, kad pakeistumėte jos pavadinimąar brūkšnio
-spalvą.</p></li>
-</ul>
-<h2 id="hiperboliniai-apskritimai">3. Hiperboliniai apskritimai</h2>
-<ul>
-<li><p><strong>Apskritimųkūrimas</strong>:
-pasirinkiteįrankį<strong>Apskritimas</strong>. Spustelėkite
-pirmąjįtaškąkaip hiperbolinįcentrą, o antrąjį–spinduliui
-nustatyti.</p></li>
-<li><p><strong>Savybės</strong>: Poincarémodelyje hiperboliniai
-apskritimai atvaizduojami kaip Euklido apskritimai, kuriųcentras
-pasislinkęs disko centro link.</p></li>
-</ul>
-<h2 id="skaičiai-ir-matavimai">4. Skaičiai ir matavimai</h2>
-<ul>
-<li><p><strong>Atstumas</strong>:
-pasirinkiteįrankį<strong>Atstumas</strong> ir spustelėkite du taškus.
-Hiperbolinįatstumąreiškiantis skaičius pridedamas prie
-parametrųsąrašo.</p></li>
-<li><p><strong>Kampas</strong>: pasirinkiteįrankį<strong>Kampas</strong>
-ir spustelėkite tris taškus, kad išmatuotumėte
-konforminįhiperbolinįkampą.</p></li>
-<li><p><strong>Laisvieji parametrai</strong>: skaičiųskydelyje
-spustelėkite <strong>+</strong>, kad pridėtumėte
-laisvąskaliarinįparametrą.</p></li>
-<li><p><strong>Derinimasšliaužikliu</strong>: spustelėkite
-skaičiųskydelyje, kad suaktyvintumėte pagrindinįšliaužiklįpo
-drobe.</p></li>
-</ul>
+<h2 id="žymėjimas-ir-perėjimas-per-objektus">Žymėjimas ir perėjimas per
+objektus</h2>
+<p>Su įrankiu <strong>Žymėti</strong> (<code>Esc</code>) spustelėkite
+objektą drobėje, kad jį pažymėtumėte. Jei toje pačioje vietoje
+persidengia keli objektai, pakartotiniai paspaudimai pereina per juos
+nuo artimiausio iki tolimiausio.</p>
 </body>
 </html>

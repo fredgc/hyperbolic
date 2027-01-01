@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Zahlen &amp; Schieberegler</title>
+  <style>
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <link rel="stylesheet" href="css/doc_style.css" />
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">Zahlen &amp; Schieberegler</h1>
+</header>
+<p>Zahlen repräsentieren freie Parameter, gemessene Abstände, Winkel,
+Koordinaten und Summen. Sie erscheinen im Bereich <strong>Parameter /
+Zahlen</strong> neben oder unter der Zeichenfläche.</p>
+<h2 id="zahlen-erstellen">Zahlen erstellen</h2>
+<ul>
+<li><p><strong>Freie Zahl</strong>: Wähle das Werkzeug <strong>Freie
+Zahl</strong> aus dem Menü Messen und klicke dann unten im Bereich
+Parameter auf <strong>+</strong>, um einen bearbeitbaren Skalarparameter
+hinzuzufügen.</p></li>
+<li><p><strong>Abstand</strong>: Wähle das Werkzeug
+<strong>Abstand</strong> und klicke zwei Punkte an.</p></li>
+<li><p><strong>Winkel</strong>: Wähle das Werkzeug
+<strong>Winkel</strong> und klicke drei Punkte an (erster Punkt,
+Scheitelpunkt, zweiter Punkt).</p></li>
+<li><p><strong>Koordinaten (X / Y)</strong>: Wähle <strong>Koord.
+X</strong> oder <strong>Koord. Y</strong> und klicke einen Punkt an. In
+der sphärischen Geometrie geben diese Längen- und Breitengrad
+an.</p></li>
+<li><p><strong>Zahlen summieren</strong>: Wähle <strong>Zahlen
+summieren</strong>, wähle zwei oder mehr Zahlen im Bereich Parameter aus
+und klicke auf <strong>Fertig</strong>.</p></li>
+</ul>
+<h2 id="namen-werte-einheiten-bearbeiten">Namen, Werte &amp; Einheiten
+bearbeiten</h2>
+<ul>
+<li><p><strong>Umbenennen</strong>: Wähle eine Zahl aus und bearbeite
+ihren Namen im Namensfeld der Symbolleiste (z. B. <code>d1</code> in
+<code>R</code> umbenennen).</p></li>
+<li><p><strong>Einheiten umschalten (Winkel)</strong>: Klicke auf die
+Einheit <code>rad</code> / <code>°</code> neben einer Winkelzahl (oder
+einer Winkelsumme), um zwischen Radiant und Grad zu wechseln.</p></li>
+<li><p><strong>Sperren / Entsperren</strong>: Klicke auf das
+Schloss-Symbol, um einen gemessenen Abstand oder Winkel zu sperren. Im
+gesperrten Zustand passt das Ziehen verbundener Punkte ungesperrte
+Vorgängerobjekte an, um den gesperrten Wert beizubehalten.</p></li>
+</ul>
+<h2 id="schieberegler-grenzen-verwenden">Schieberegler &amp; Grenzen
+verwenden</h2>
+<p>Klicke eine beliebige Zahl im Bereich Parameter an, um sie mit dem
+interaktiven Schieberegler unterhalb der Zeichenfläche zu
+verknüpfen.</p>
+<ul>
+<li><p><strong>Anpassen</strong>: Ziehe den Reglerknopf, um freie
+Parameter zu ändern oder abgeleitete Abstände und Winkel in Echtzeit zu
+lösen.</p></li>
+<li><p><strong>Animation</strong>: Nutze die
+Wiedergabe-/Geschwindigkeitsschaltflächen am Schieberegler, um eine Zahl
+flüssig zwischen ihren Grenzen zu animieren. Die Animation stoppt
+automatisch am Endpunkt oder wenn der Solver eine geometrische Grenze
+erreicht (z. B. Abstand
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>π</mi><annotation encoding="application/x-tex">\pi</annotation></semantics></math>
+auf der Kugel).</p></li>
+<li><p><strong>Min-/Max-Grenzen ändern</strong>: Klicke mit der rechten
+Maustaste oder tippe doppelt auf eines der Enden des Schiebereglers
+(oder rechtsklicke die Zahl im Bereich Parameter), um den Grenzen-Dialog
+zu öffnen und eigene <strong>Min</strong>- und
+<strong>Max</strong>-Werte festzulegen.</p></li>
+</ul>
+<h2 id="zahlen-neu-anordnen">Zahlen neu anordnen</h2>
+<p>Wähle <strong>Zahlen neu anordnen</strong> aus dem Menü Messen, um
+Ziehpunkte im Bereich Parameter anzuzeigen und die Liste neu zu
+sortieren.</p>
+</body>
+</html>

@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="generator" content="pandoc" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
-  <title>Guía de Objetos Geométricos</title>
+  <title>Objetos y lista de objetos</title>
   <style>
     code{white-space: pre-wrap;}
     span.smallcaps{font-variant: small-caps;}
@@ -25,65 +25,109 @@
 </head>
 <body>
 <header id="title-block-header">
-<h1 class="title">Guía de Objetos Geométricos</h1>
+<h1 class="title">Objetos y lista de objetos</h1>
 </header>
-<p>La Herramienta de Dibujo Hiperbólico modela entidades geométricas y
-parámetros numéricos dentro del modelo del disco de
-Poincaré<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝔻</mi><mo>=</mo><mo stretchy="false" form="prefix">{</mo><mi>z</mi><mo>∈</mo><mi>ℂ</mi><mo>:</mo><mrow><mo stretchy="true" form="prefix">|</mo><mi>z</mi><mo stretchy="true" form="postfix">|</mo></mrow><mo>&lt;</mo><mn>1</mn><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">\mathbb{D} = \{z \in \mathbb{C} : |z| &lt; 1\}</annotation></semantics></math>.</p>
-<h2 id="puntos">1. Puntos</h2>
+<p>Toda construcción se forma con cuatro tipos de objetos:
+<strong>puntos</strong>, <strong>rectas</strong> (rectas completas,
+rayos y segmentos), <strong>circunferencias</strong> y
+<strong>números</strong>.</p>
+<h2 id="qué-significan-los-objetos-en-cada-geometría">Qué significan los
+objetos en cada geometría</h2>
+<table>
+<colgroup>
+<col style="width: 15%" />
+<col style="width: 23%" />
+<col style="width: 30%" />
+<col style="width: 30%" />
+</colgroup>
+<thead>
+<tr>
+<th>Objeto</th>
+<th>Euclidiana</th>
+<th>Esférica</th>
+<th>Hiperbólica</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Punto</strong></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(x, y)</annotation></semantics></math>
+en el plano</td>
+<td>Vector unitario
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>,</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(x, y, z)</annotation></semantics></math></td>
+<td>Punto en el disco abierto
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">|</mo><mi>z</mi><mo stretchy="false" form="prefix">|</mo><mo>&lt;</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">|z|&lt;1</annotation></semantics></math></td>
+</tr>
+<tr>
+<td><strong>Recta</strong></td>
+<td>Recta infinita</td>
+<td>Círculo máximo completo</td>
+<td>Arco ortogonal o diámetro del disco</td>
+</tr>
+<tr>
+<td><strong>Rayo</strong></td>
+<td>Semirrecta desde el origen</td>
+<td>Medio círculo máximo desde inicio</td>
+<td>Arco/diámetro hacia un punto ideal</td>
+</tr>
+<tr>
+<td><strong>Segmento</strong></td>
+<td>Segmento recto finito</td>
+<td>Arco de círculo máximo más corto</td>
+<td>Arco geodésico finito entre puntos</td>
+</tr>
+<tr>
+<td><strong>Circunferencia</strong></td>
+<td>Circunferencia euclidiana</td>
+<td>Lugar a distancia de arco constante</td>
+<td>Circunferencia con centro movido</td>
+</tr>
+<tr>
+<td><strong>Ángulo</strong></td>
+<td>Ángulo plano estándar</td>
+<td>Ángulo entre tangentes esféricas</td>
+<td>Ángulo conforme entre tangentes</td>
+</tr>
+<tr>
+<td><strong>Distancia</strong></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">2\times</annotation></semantics></math>
+long. euclidiana</td>
+<td>Long. de arco máximo (máx
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>π</mi><annotation encoding="application/x-tex">\pi</annotation></semantics></math>)</td>
+<td>Métrica hiperbólica (sin cota)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="el-diálogo-lista-de-objetos">El diálogo Lista de objetos</h2>
+<p>Abre el botón de lista <strong>Objetos</strong> en la barra superior
+derecha para inspeccionar y editar cada objeto del dibujo actual. Cada
+fila incluye:</p>
 <ul>
-<li><p><strong>Puntos Libres</strong>: Seleccione la herramienta
-<strong>Punto</strong> y haga clic en cualquier lugar dentro del disco
-unitario. Los puntos libres se pueden arrastrar a cualquier lugar dentro
-del disco.</p></li>
-<li><p><strong>Puntos Restringidos</strong>: Se pueden crear puntos como
-la intersección de dos líneas o círculos utilizando la herramienta
-<strong>Intersección</strong>.</p></li>
-<li><p><strong>Edición de Puntos</strong>: Haga clic en un punto con la
-herramienta <strong>Seleccionar</strong> para mostrar su barra de
-propiedades. Puede cambiar el nombre del punto, cambiar su color con el
-selector de color o alternar su estado de bloqueo.</p></li>
+<li><p><strong>Icono de color (izquierda)</strong>: Haz clic en el icono
+del objeto para abrir un menú emergente y cambiar su color de paleta
+(admite Deshacer/Rehacer).</p></li>
+<li><p><strong>Nombre editable</strong>: Haz clic en el nombre para
+renombrar el objeto en línea.</p></li>
+<li><p><strong>Información emergente</strong>: Pasa el cursor sobre una
+fila para ver cómo se creó el objeto (por ejemplo, <em>“Intersección de
+L1 y L2”</em>, <em>“Segmento por P y Q”</em> o <em>“Circunferencia
+centrada en A por B”</em>).</p></li>
+<li><p><strong>Indicador de indefinido (<code>link_off</code>)</strong>:
+Aparece junto a un punto de intersección cuando los objetos que lo
+definen ya no se intersecan en la geometría actual (por ejemplo, después
+de cambiar de geometría).</p></li>
+<li><p><strong>Mostrar / Ocultar (icono de ojo)</strong>: Alterna la
+visibilidad sin eliminar los objetos dependientes. Los objetos
+auxiliares ocultos siguen siendo restricciones activas.</p></li>
+<li><p><strong>Bloquear / Desbloquear (icono de candado)</strong>: Fija
+la posición o el valor de un objeto. El solucionador de restricciones
+respeta los objetos bloqueados al arrastrar otras partes de la
+construcción.</p></li>
 </ul>
-<h2 id="líneas-y-segmentos-geodésicos">2. Líneas y Segmentos
-Geodésicos</h2>
-<ul>
-<li><p><strong>Líneas Hiperbólicas</strong>: Seleccione la herramienta
-<strong>Línea</strong>, luego haga clic en dos puntos existentes (o haga
-clic en ubicaciones vacías para crear puntos). La línea geodésica se
-dibuja cruzando el disco ortogonalmente al círculo límite.</p></li>
-<li><p><strong>Segmentos</strong>: Seleccione la herramienta
-<strong>Segmento</strong> y haga clic en dos extremos para crear un
-segmento geodésico finito.</p></li>
-<li><p><strong>Estilo y Color</strong>: Seleccione cualquier línea o
-segmento para cambiar su nombre o personalizar el color de su trazo en
-la barra de propiedades del objeto seleccionado.</p></li>
-</ul>
-<h2 id="círculos-hiperbólicos">3. Círculos Hiperbólicos</h2>
-<ul>
-<li><p><strong>Creación de Círculos</strong>: Seleccione la herramienta
-<strong>Círculo</strong>. Haga clic en el primer punto para que actúe
-como centro hiperbólico, luego haga clic en un segundo punto para
-establecer el radio.</p></li>
-<li><p><strong>Propiedades</strong>: En el modelo de Poincaré, los
-círculos hiperbólicos se representan como círculos euclidianos cuyo
-centro estádesplazado hacia el origen del disco.</p></li>
-</ul>
-<h2 id="objetos-numéricos-y-mediciones">4. Objetos Numéricos y
-Mediciones</h2>
-<ul>
-<li><p><strong>Distancia</strong>: Seleccione la herramienta
-<strong>Distancia</strong> y haga clic en dos puntos. Se añade un nuevo
-número que representa la distancia hiperbólica a la lista de
-parámetros.</p></li>
-<li><p><strong>Ángulo</strong>: Seleccione la herramienta
-<strong>Ángulo</strong> y haga clic en tres puntos para medir elángulo
-hiperbólico conforme.</p></li>
-<li><p><strong>Parámetros Libres</strong>: En el panel de Números, haga
-clic en <strong>+</strong> para añadir un parámetro escalar
-libre.</p></li>
-<li><p><strong>Ajuste del Control Deslizante</strong>: Haga clic en
-cualquier número en el panel para activar el control deslizante
-interactivo principal ubicado debajo del lienzo.</p></li>
-</ul>
+<h2 id="seleccionar-y-alternar">Seleccionar y alternar</h2>
+<p>Con la herramienta <strong>Seleccionar</strong> (<code>Esc</code>),
+haz clic en un objeto en el lienzo para seleccionarlo. Si varios objetos
+se superponen en el mismo punto, hacer clic repetidamente alterna entre
+ellos desde el más cercano al más lejano.</p>
 </body>
 </html>

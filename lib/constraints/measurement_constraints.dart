@@ -1,3 +1,6 @@
+import 'dart:math' as math;
+import '../geometry.dart';
+import '../geometry_engine.dart';
 import '../objects/objects.dart';
 import '../transform.dart';
 import 'constraint.dart';
@@ -25,7 +28,20 @@ class DistanceMeasurementConstraint extends Constraint {
     final numObj = lookup.getNumber(numberId);
     if (p1 == null || p2 == null || numObj == null) return;
 
-    numObj.value = p1.point.hyperbolicDistance(p2.point);
+    switch (lookup.geometry) {
+      case GeometryKind.euclidean:
+        numObj.value = EuclideanGeometry.distance(p1.point, p2.point);
+        break;
+      case GeometryKind.spherical:
+        numObj.value = SphericalGeometry.distance(
+          p1.effectiveSpherePoint,
+          p2.effectiveSpherePoint,
+        );
+        break;
+      case GeometryKind.hyperbolic:
+        numObj.value = p1.point.hyperbolicDistance(p2.point);
+        break;
+    }
   }
 
   factory DistanceMeasurementConstraint.fromJson(Map<String, dynamic> json) {
@@ -74,7 +90,28 @@ class AngleMeasurementConstraint extends Constraint {
     final numObj = lookup.getNumber(numberId);
     if (p1 == null || v == null || p2 == null || numObj == null) return;
 
-    numObj.value = angleBetween(p1.point, v.point, p2.point);
+    switch (lookup.geometry) {
+      case GeometryKind.euclidean:
+        numObj.value = EuclideanGeometry.angleAtVertex(
+          p1.point,
+          v.point,
+          p2.point,
+        );
+        break;
+      case GeometryKind.spherical:
+        final sv = v.effectiveSpherePoint;
+        final s1 = p1.effectiveSpherePoint;
+        final s2 = p2.effectiveSpherePoint;
+        final n1 = sv.greatCircleNormal(s1);
+        final n2 = sv.greatCircleNormal(s2);
+        if (n1 != null && n2 != null) {
+          numObj.value = math.atan2(n1.cross(n2).norm, n1.dot(n2));
+        }
+        break;
+      case GeometryKind.hyperbolic:
+        numObj.value = angleBetween(p1.point, v.point, p2.point);
+        break;
+    }
   }
 
   factory AngleMeasurementConstraint.fromJson(Map<String, dynamic> json) {
@@ -121,6 +158,19 @@ class CoordinateMeasurementConstraint extends Constraint {
     final pt = lookup.getPoint(pointId);
     final numObj = lookup.getNumber(numberId);
     if (pt == null || numObj == null) return;
+
+    if (lookup.geometry == GeometryKind.spherical) {
+      final sp = pt.effectiveSpherePoint;
+      final (lat, lon) = sp.toLatLon();
+      if (coordinate == 'x') {
+        numObj.value = lat;
+        return;
+      }
+      if (coordinate == 'y') {
+        numObj.value = lon;
+        return;
+      }
+    }
 
     switch (coordinate) {
       case 'x':

@@ -908,4 +908,24 @@ class AppLocalizationsZh extends AppLocalizations {
   String poincareCanvasValue(int points, int lines, int circles) {
     return '$points 个点，$lines 条直线，$circles 个圆';
   }
+
+  @override
+  String get geometryMenu => '几何';
+
+  @override
+  String get geometryEuclidean => '欧几里得';
+
+  @override
+  String get geometrySpherical => '球面';
+
+  @override
+  String get geometryHyperbolic => '双曲';
+
+  @override
+  String geometryActiveLabel(String name) {
+    return '$name（当前）';
+  }
+
+  @override
+  String get undefinedIntersectionTooltip => '未定义：对象在当前几何中不相交。';
 }

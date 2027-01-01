@@ -6,6 +6,19 @@ Esta página destaca atualizações importantes da **Ferramenta de Desenho de
 Geometria Hiperbólica**. Você pode reabrir esta página a qualquer momento pelo
 menu **Ajuda (?)** ou pela barra lateral **Ajuda e Documentação**.
 
+## Versão 2.1
+
+-   **Geometrias euclidiana e esférica:** Adicionado suporte à geometria plana
+    euclidiana e à geometria esférica (esfera unitária com círculos máximos,
+    semirretas de meio círculo máximo, rotação/zoom 3D, hemisfério traseiro
+    esmaecido, distâncias de comprimento de arco e coordenadas de
+    latitude/longitude).
+
+-   **Seleção por URL e arquivo:** Inicie diretamente em outra geometria com
+    `?geometry=euclidean` ou `?geometry=spherical` (ou os subdomínios
+    `euclid.gchouse.org` e `sphere.gchouse.org`). Arquivos salvos lembram qual
+    geometria usam.
+
 ## Versão 2.0 (Primeiro Lançamento Público)
 
 Este é o primeiro lançamento público da **Ferramenta de Desenho de Geometria

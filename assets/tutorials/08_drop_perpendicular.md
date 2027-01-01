@@ -35,6 +35,7 @@ through `P` and meets `L` at a right angle.
 
 > tool = perpendicular_bisector
 > construct = perpendicular_bisector(p1="x1", p2="x2")
+> output
 
 ## 5. Tutorial Complete
 

@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="generator" content="pandoc" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
-  <title>几何对象指南</title>
+  <title>对象与对象列表</title>
   <style>
     code{white-space: pre-wrap;}
     span.smallcaps{font-variant: small-caps;}
@@ -25,32 +25,90 @@
 </head>
 <body>
 <header id="title-block-header">
-<h1 class="title">几何对象指南</h1>
+<h1 class="title">对象与对象列表</h1>
 </header>
-<p>双曲几何作图工具在庞加莱圆盘模型<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝔻</mi><mo>=</mo><mo stretchy="false" form="prefix">{</mo><mi>z</mi><mo>∈</mo><mi>ℂ</mi><mo>:</mo><mrow><mo stretchy="true" form="prefix">|</mo><mi>z</mi><mo stretchy="true" form="postfix">|</mo></mrow><mo>&lt;</mo><mn>1</mn><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">\mathbb{D} = \{z \in \mathbb{C} : |z| &lt; 1\}</annotation></semantics></math>中对几何实体与数值参数进行建模。</p>
-<h2 id="点">1. 点</h2>
+<p>每个作图都由四种对象类型构成：<strong>点</strong>、<strong>直线</strong>（完整直线、射线和线段）、<strong>圆</strong>和<strong>数值</strong>。</p>
+<h2 id="各几何中对象的含义">各几何中对象的含义</h2>
+<table>
+<colgroup>
+<col style="width: 13%" />
+<col style="width: 27%" />
+<col style="width: 27%" />
+<col style="width: 32%" />
+</colgroup>
+<thead>
+<tr>
+<th>对象</th>
+<th>欧几里得</th>
+<th>球面</th>
+<th>双曲</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>点</strong></td>
+<td>平面上的
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(x, y)</annotation></semantics></math></td>
+<td>球面单位向量
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>,</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(x,y,z)</annotation></semantics></math></td>
+<td>开单位圆盘
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">|</mo><mi>z</mi><mo stretchy="false" form="prefix">|</mo><mo>&lt;</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">|z|&lt;1</annotation></semantics></math>
+内的点</td>
+</tr>
+<tr>
+<td><strong>直线</strong></td>
+<td>无限直线</td>
+<td>完整大圆</td>
+<td>圆盘内正交圆弧或直径</td>
+</tr>
+<tr>
+<td><strong>射线</strong></td>
+<td>从起点出发的半直线</td>
+<td>从起点出发的半大圆</td>
+<td>通向一个理想端点的弧/直径</td>
+</tr>
+<tr>
+<td><strong>线段</strong></td>
+<td>有限直线段</td>
+<td>较短的大圆弧</td>
+<td>两点间的有限测地弧</td>
+</tr>
+<tr>
+<td><strong>圆</strong></td>
+<td>普通欧几里得圆</td>
+<td>等弧长点的轨迹</td>
+<td>圆心偏移的欧几里得圆</td>
+</tr>
+<tr>
+<td><strong>角</strong></td>
+<td>标准平面角</td>
+<td>大圆切线间的夹角</td>
+<td>切线间的保角夹角</td>
+</tr>
+<tr>
+<td><strong>距离</strong></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">2\times</annotation></semantics></math>
+欧氏长度</td>
+<td>大圆弧长（最大
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>π</mi><annotation encoding="application/x-tex">\pi</annotation></semantics></math>）</td>
+<td>双曲度量（无界）</td>
+</tr>
+</tbody>
+</table>
+<h2 id="对象列表对话框">对象列表对话框</h2>
+<p>打开右上角栏中的<strong>对象</strong>列表按钮，查看和编辑当前图形中的每个对象。每行包含：</p>
 <ul>
-<li><p><strong>自由点</strong>：选择<strong>点</strong>工具，点击单位圆盘内的任意位置。自由点可在圆盘内部任意拖拽。</p></li>
-<li><p><strong>约束交点</strong>：使用<strong>交点</strong>工具，可通过两条直线或圆的交集创建交点。</p></li>
-<li><p><strong>编辑点</strong>：使用<strong>选择</strong>工具点击某个点以显示其属性栏。您可以重命名该点、使用调色板更改颜色或切换锁定状态。</p></li>
+<li><p><strong>颜色图标（左侧）</strong>：点击对象图标打开弹出菜单并更改其调色板颜色（支持撤销/重做）。</p></li>
+<li><p><strong>可编辑名称</strong>：点击名称即可行内重命名对象。</p></li>
+<li><p><strong>悬停提示</strong>：将鼠标悬停在行上可查看对象的创建方式（例如
+<em>“L1 与 L2 的交点”</em>、<em>“经过 P 和 Q 的线段”</em> 或 <em>“以 A
+为圆心经过 B 的圆”</em>）。</p></li>
+<li><p><strong>未定义指示器
+(<code>link_off</code>)</strong>：当交点的定义对象在当前几何中不再相交时（例如切换几何后），会显示在交点旁边。</p></li>
+<li><p><strong>显示/隐藏（眼睛图标）</strong>：切换可见性而不删除依赖对象。隐藏的辅助对象仍作为有效约束保持活跃。</p></li>
+<li><p><strong>锁定/解锁（挂锁图标）</strong>：固定对象的位置或数值。拖动图形的其他部分时，约束求解器会尊重已锁定的对象。</p></li>
 </ul>
-<h2 id="测地线与线段">2. 测地线与线段</h2>
-<ul>
-<li><p><strong>双曲直线</strong>：选择<strong>直线</strong>工具，然后点击两个已有端点（或点击空白位置新建点）。测地线穿过圆盘，且与边界圆正交。</p></li>
-<li><p><strong>线段</strong>：选择<strong>线段</strong>工具，点击两个端点以创建有限长的测地线段。</p></li>
-<li><p><strong>样式与颜色</strong>：选中任意直线或线段，可在属性栏中重命名或自定义描边颜色。</p></li>
-</ul>
-<h2 id="双曲圆">3. 双曲圆</h2>
-<ul>
-<li><p><strong>创建圆</strong>：选择<strong>圆</strong>工具。点击第一个点作为双曲圆心，点击第二个点设定半径。</p></li>
-<li><p><strong>几何特性</strong>：在庞加莱模型中，双曲圆显示为欧几里得圆，但其欧几里得圆心相对于真实的双曲圆心向圆盘原点发生偏移。</p></li>
-</ul>
-<h2 id="数值对象与测量">4. 数值对象与测量</h2>
-<ul>
-<li><p><strong>距离</strong>：选择<strong>距离</strong>工具并点击两点。表示双曲距离的新数值将添加到参数列表中。</p></li>
-<li><p><strong>角度</strong>：选择<strong>角度</strong>工具并点击三点以测量保角双曲角。</p></li>
-<li><p><strong>自由参数</strong>：在数值面板中点击<strong>+</strong>添加自由标量参数。</p></li>
-<li><p><strong>滑块微调</strong>：点击面板中的任意数值，即可激活画布正下方的交互式主滑块。</p></li>
-</ul>
+<h2 id="选择与循环切换">选择与循环切换</h2>
+<p>使用<strong>选择</strong>工具（<code>Esc</code>）点击画布上的对象以选中它。如果多个对象在同一位置重叠，重复点击会按从近到远的顺序循环切换。</p>
 </body>
 </html>

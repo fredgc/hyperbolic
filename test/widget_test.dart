@@ -14,6 +14,7 @@ import 'package:shared_preferences_platform_interface/shared_preferences_async_p
 
 import 'package:hyperbolic/constraints/constraints.dart';
 import 'package:hyperbolic/file_manager.dart';
+import 'package:hyperbolic/geometry.dart';
 import 'package:hyperbolic/l10n/app_localizations.dart';
 import 'package:hyperbolic/my_app.dart';
 import 'package:hyperbolic/objects/objects.dart';
@@ -327,8 +328,8 @@ void main() {
 
     final l1 = scene.createLine(p1.id, p2.id);
     final l2 = scene.createLine(p2.id, p3.id);
-    expect(l1.name, equals('l1'));
-    expect(l2.name, equals('l2'));
+    expect(l1.name, equals('L1'));
+    expect(l2.name, equals('L2'));
 
     final s1 = scene.createLine(p1.id, p3.id, style: LineStyle.segment);
     expect(s1.name, equals('s1'));
@@ -337,7 +338,7 @@ void main() {
     expect(r1.name, equals('r1'));
 
     final c1 = scene.createCircle(p1.id, p2.id);
-    expect(c1.name, equals('c1'));
+    expect(c1.name, equals('C1'));
 
     final x1 = scene.createIntersection(l1.id, l2.id)!;
     expect(x1.name, equals('x1'));
@@ -346,7 +347,7 @@ void main() {
     expect(m1.name, equals('m1'));
 
     final d1 = scene.createDistanceMeasurement(p1.id, p2.id);
-    expect(d1.name, equals('d1'));
+    expect(d1.name, equals('p1-p2'));
 
     final ang1 = scene.createAngleMeasurement(p1.id, p2.id, p3.id);
     expect(ang1.name, equals('α 1'));
@@ -661,7 +662,7 @@ void main() {
       // Switch to Line, Segment, Circle, Intersection tools and verify pre-filled names
       appState.selectTool(HyperbolicTool.line);
       await tester.pumpAndSettle();
-      expect(scene.currentName.value, equals('l1'));
+      expect(scene.currentName.value, equals('L1'));
 
       appState.selectTool(HyperbolicTool.segment);
       await tester.pumpAndSettle();
@@ -669,7 +670,7 @@ void main() {
 
       appState.selectTool(HyperbolicTool.circle);
       await tester.pumpAndSettle();
-      expect(scene.currentName.value, equals('c1'));
+      expect(scene.currentName.value, equals('C1'));
 
       appState.selectTool(HyperbolicTool.intersection);
       await tester.pumpAndSettle();
@@ -732,7 +733,7 @@ void main() {
   );
 
   testWidgets(
-    'Drawer menu order places Tutorials below File (File, Tutorials, Edit, View)',
+    'Drawer menu order places Tutorials above File (Tutorials, File, Edit, View)',
     (WidgetTester tester) async {
       final app = MyApp.fullApp();
       app.manager.driveAccess.isTesting = true;
@@ -749,8 +750,8 @@ void main() {
       final editY = tester.getTopLeft(find.text('Edit')).dy;
       final viewY = tester.getTopLeft(find.text('View')).dy;
 
-      expect(fileY, lessThan(tutorialsY));
-      expect(tutorialsY, lessThan(editY));
+      expect(tutorialsY, lessThan(fileY));
+      expect(fileY, lessThan(editY));
       expect(editY, lessThan(viewY));
     },
   );
@@ -1370,11 +1371,11 @@ void main() {
     await tester.tap(navChip);
     await tester.pumpAndSettle();
     expect(scene.currentTool.value, equals(HyperbolicTool.select));
-    expect(find.text('Pan & Zoom'), findsNothing);
+    expect(find.text('Pan & Zoom (Z)'), findsNothing);
 
     await tester.tap(navChip);
     await tester.pumpAndSettle();
-    expect(find.text('Pan & Zoom'), findsOneWidget);
+    expect(find.text('Pan & Zoom (Z)'), findsOneWidget);
   });
 
   testWidgets('Touch tap uses wider hit radius for existing points', (
@@ -2198,12 +2199,12 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 200));
 
-      expect(controller.currentHighlightId, equals('object.d1'));
+      expect(controller.currentHighlightId, equals('object.A-B'));
 
-      // Selecting d1 switches highlight to edit.name.
+      // Selecting A-B switches highlight to edit.name.
       final scene = app.manager.current.scene!;
       final d1Obj = scene.data.objects.whereType<NumberObject>().firstWhere(
-        (n) => n.name == 'd1',
+        (n) => n.name == 'A-B',
       );
       scene.selectObject(d1Obj);
       await tester.pump();
@@ -2512,6 +2513,142 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('Color-Chooser-match')));
       await tester.pumpAndSettle();
       expect(scene.currentColorIndex.value, equals(2));
+    },
+  );
+
+  test('Blank names stay blank on same tool and reset on tool change', () {
+    final settings = Settings();
+    final fileManager = FileManager(settings);
+    final scene = SceneView(fileManager, settings, SceneData());
+
+    scene.currentTool.value = HyperbolicTool.point;
+    scene.currentName.value = '';
+    final p1 = scene.createFreePoint(const HyperbolicPoint(0.1, 0.1));
+    final p2 = scene.createFreePoint(const HyperbolicPoint(0.2, 0.2));
+    expect(p1.name, equals(''));
+    expect(p2.name, equals(''));
+    expect(scene.currentName.value, equals(''));
+
+    // Switching tool resets default name prefix.
+    scene.currentTool.value = HyperbolicTool.circle;
+    expect(scene.currentName.value, equals('C1'));
+    final c1 = scene.createCircle(p1.id, p2.id);
+    final c2 = scene.createCircle(p2.id, p1.id);
+    expect(c1.name, equals('C1'));
+    expect(c2.name, equals('C2'));
+
+    // Single-character endpoints auto-name line as AB.
+    scene.currentTool.value = HyperbolicTool.line;
+    final a = scene.createFreePoint(const HyperbolicPoint(-0.2, 0.0));
+    a.name = 'A';
+    final b = scene.createFreePoint(const HyperbolicPoint(0.2, 0.0));
+    b.name = 'B';
+    final ab = scene.createLine(a.id, b.id);
+    expect(ab.name, equals('AB'));
+    expect(scene.currentName.value, equals('L1'));
+  });
+
+  test('labelPos and labelOffset serialize only when non-null', () {
+    final pt = PointObject(id: 'pt_1', name: 'A');
+    final jsonDefault = pt.toJson();
+    expect(jsonDefault.containsKey('labelPos'), isFalse);
+    expect(jsonDefault.containsKey('labelOffset'), isFalse);
+
+    final line = LineObject(
+      id: 'line_1',
+      name: 'AB',
+      labelPos: 0.35,
+      labelOffset: const Offset(12.5, -7.0),
+    );
+    final lineJson = line.toJson();
+    expect(lineJson['labelPos'], equals(0.35));
+    expect(lineJson['labelOffset'], equals({'dx': 12.5, 'dy': -7.0}));
+    final roundTrip = LineObject.fromJson(lineJson);
+    expect(roundTrip.labelPos, equals(0.35));
+    expect(roundTrip.labelOffset, equals(const Offset(12.5, -7.0)));
+  });
+
+  testWidgets(
+    'Line and circle labels render and dragging selected label updates labelOffset with undo/redo',
+    (WidgetTester tester) async {
+      final app = MyApp.fullApp();
+      app.manager.driveAccess.isTesting = true;
+      await app.initialize();
+
+      await tester.pumpWidget(app.build());
+      await tester.pumpAndSettle();
+
+      final appState = tester.state<AppWidgetState>(find.byType(AppWidget));
+      final scene = appState.widget.sceneViewer;
+      final a = scene.createFreePoint(const HyperbolicPoint(-0.3, 0.0));
+      a.name = 'A';
+      final b = scene.createFreePoint(const HyperbolicPoint(0.3, 0.0));
+      b.name = 'B';
+      final line = scene.createLine(a.id, b.id);
+      final circle = scene.createCircle(a.id, b.id);
+      scene.requestRepaintScene();
+      await tester.pumpAndSettle();
+
+      expect(scene.labelRects.containsKey(a.id), isTrue);
+      expect(scene.labelRects.containsKey(line.id), isTrue);
+      expect(scene.labelRects.containsKey(circle.id), isTrue);
+
+      // Select line and drag its label.
+      scene.selected = line;
+      final startCenter = scene.labelRects[line.id]!.center;
+      const dragDelta = Offset(25.0, -15.0);
+      final expectedPos = scene
+          .projectScreenPointToCurve(line, startCenter + dragDelta)!
+          .param;
+      scene.onPointerDown(PointerDownEvent(pointer: 1, position: startCenter));
+      scene.onPointerMove(
+        PointerMoveEvent(
+          pointer: 1,
+          position: startCenter + dragDelta,
+          buttons: kPrimaryButton,
+        ),
+      );
+      scene.onPointerUp(
+        PointerUpEvent(pointer: 1, position: startCenter + dragDelta),
+      );
+      await tester.pumpAndSettle();
+
+      expect(line.labelPos, closeTo(expectedPos, 1e-6));
+      final savedOffset = line.labelOffset;
+      final savedPos = line.labelPos;
+      scene.undoManager.undo();
+      await tester.pumpAndSettle();
+      expect(line.labelOffset, isNull);
+      expect(line.labelPos, isNull);
+      scene.undoManager.redo();
+      await tester.pumpAndSettle();
+      expect(line.labelOffset, equals(savedOffset));
+      expect(line.labelPos, equals(savedPos));
+
+      // Moving Euclidean endpoints keeps line label at the same ratio t.
+      scene.data.geometry = GeometryKind.euclidean;
+      line.labelPos = 0.5;
+      line.labelOffset = Offset.zero;
+      scene.requestRepaintScene();
+      await tester.pumpAndSettle();
+      final s1 = scene.transform.viewToScreen(a.point);
+      final s2 = scene.transform.viewToScreen(b.point);
+      final midBefore = (s1 + s2) / 2.0 + const Offset(6.0, -6.0);
+      expect(
+        (scene.labelRects[line.id]!.topLeft - midBefore).distance,
+        lessThan(1.0),
+      );
+      scene.data.graph.dragPoint(a.id, const HyperbolicPoint(-0.1, 0.2));
+      scene.data.graph.dragPoint(b.id, const HyperbolicPoint(0.2, 0.2));
+      scene.requestRepaintScene();
+      await tester.pumpAndSettle();
+      final s1After = scene.transform.viewToScreen(a.point);
+      final s2After = scene.transform.viewToScreen(b.point);
+      final midAfter = (s1After + s2After) / 2.0 + const Offset(6.0, -6.0);
+      expect(
+        (scene.labelRects[line.id]!.topLeft - midAfter).distance,
+        lessThan(1.0),
+      );
     },
   );
 }

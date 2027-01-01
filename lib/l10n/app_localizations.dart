@@ -84,7 +84,8 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegates.
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -92,7 +93,9 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        ...GlobalMaterialLocalizations.delegates,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -1780,6 +1783,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{points, plural, =0{No points} =1{1 point} other{{points} points}}, {lines, plural, =0{no lines} =1{1 line} other{{lines} lines}}, {circles, plural, =0{no circles} =1{1 circle} other{{circles} circles}}'**
   String poincareCanvasValue(int points, int lines, int circles);
+
+  /// Drawer menu title for switching active geometry
+  ///
+  /// In en, this message translates to:
+  /// **'Geometry'**
+  String get geometryMenu;
+
+  /// Label for Euclidean plane geometry
+  ///
+  /// In en, this message translates to:
+  /// **'Euclidean'**
+  String get geometryEuclidean;
+
+  /// Label for spherical geometry
+  ///
+  /// In en, this message translates to:
+  /// **'Spherical'**
+  String get geometrySpherical;
+
+  /// Label for hyperbolic geometry
+  ///
+  /// In en, this message translates to:
+  /// **'Hyperbolic'**
+  String get geometryHyperbolic;
+
+  /// Menu label indicating the currently active geometry
+  ///
+  /// In en, this message translates to:
+  /// **'{name} (active)'**
+  String geometryActiveLabel(String name);
+
+  /// Tooltip shown next to an intersection point whose defining objects do not intersect
+  ///
+  /// In en, this message translates to:
+  /// **'Undefined: objects do not intersect in the current geometry.'**
+  String get undefinedIntersectionTooltip;
 }
 
 class _AppLocalizationsDelegate

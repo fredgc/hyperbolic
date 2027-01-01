@@ -1,55 +1,51 @@
 ---
-title: Guia de Objetos Geométricos
+title: Objetos e Lista de Objetos
 ---
 
-A Ferramenta de Desenho Hiperbólico modela entidades geométricas e parâmetros
-numéricos no modelo do disco de Poincaré$\mathbb{D} = \{z \in \mathbb{C} : |z|
-< 1\}$.
+Toda construção é feita a partir de quatro tipos de objetos: **pontos**,
+**retas** (retas completas, semirretas e segmentos), **círculos** e
+**números**.
 
-## 1. Pontos
+## O Que os Objetos Significam em Cada Geometria
 
-* **Pontos Livres**: Selecione a ferramenta **Ponto** e clique em qualquer
-  lugar dentro do disco unitário. Pontos livres podem ser arrastados
-  livremente pelo disco.
+| Objeto        | Euclidiana                   | Esférica                                | Hiperbólica                         |
+| ------------- | ---------------------------- | --------------------------------------- | ----------------------------------- |
+| **Ponto**     | $(x, y)$ no plano plano      | Vetor unitário $(x, y, z)$ na esfera    | Ponto no disco aberto $|z|<1$       |
+| **Reta**      | Reta infinita                | Círculo máximo completo                 | Arco ortogonal ou diâmetro no disco |
+| **Semirreta** | Semirreta a partir do início | Meio círculo máximo a partir do início  | Arco/diâmetro até um ponto ideal    |
+| **Segmento**  | Segmento reto finito         | Menor arco de círculo máximo            | Arco geodésico finito entre pontos  |
+| **Círculo**   | Círculo euclidiano comum     | Lugar de comprimento de arco constante  | Círculo euclidiano deslocado        |
+| **Ângulo**    | Ângulo planar padrão         | Ângulo entre tangentes do círculo máx.  | Ângulo conforme entre tangentes     |
+| **Distância** | $2\times$ comprimento eucl.  | Comprimento de arco (máx $\pi$)         | Métrica hiperbólica (ilimitada)     |
 
-* **Pontos Restritos**: Pontos podem ser criados na interseção de duas retas
-  ou círculos usando a ferramenta **Interseção**.
+## A Caixa de Diálogo Lista de Objetos
 
-* **Edição de Pontos**: Clique em um ponto com a ferramenta **Selecionar**
-  para exibir a barra de propriedades.Épossível renomear o ponto, alterar sua
-  cor ou alternar seu bloqueio.
+Abra o botão da lista de **Objetos** na barra superior direita para
+inspecionar e editar todos os objetos do desenho atual. Cada linha inclui:
 
-## 2. Retas e Segmentos Geodésicos
+* **Ícone de Cor (esquerda)**: Clique no ícone do objeto para abrir um menu
+  suspenso e alterar sua cor na paleta (com suporte a Desfazer/Refazer).
 
-* **Retas Hiperbólicas**: Selecione a ferramenta **Reta** e clique em dois
-  pontos existentes (ou em locais vazios para criar pontos). A reta geodésica
-  atravessa o disco ortogonalmente ao círculo limite.
+* **Nome Editável**: Clique no nome para renomear o objeto diretamente.
 
-* **Segmentos**: Selecione a ferramenta **Segmento** e clique em duas
-  extremidades para criar um segmento geodésico finito.
+* **Dica ao Passar o Mouse**: Passe o mouse sobre uma linha para ver como o
+  objeto foi criado (por exemplo, *"Interseção de L1 e L2"*, *"Segmento por P
+  e Q"* ou *"Círculo centrado em A passando por B"*).
 
-* **Estilo e Cor**: Selecione qualquer reta ou segmento para renomeá-lo ou
-  personalizar a cor do traço na barra de propriedades.
+* **Indicador Indefinido (`link_off`)**: Aparece ao lado de um ponto de
+  interseção quando seus objetos definidores não se intersectam mais na
+  geometria atual (por exemplo, após alternar geometrias).
 
-## 3. Círculos Hiperbólicos
+* **Mostrar / Ocultar (ícone de olho)**: Alterna a visibilidade sem excluir
+  objetos dependentes. Objetos intermediários ocultos continuam sendo
+  restrições ativas.
 
-* **Criação de Círculos**: Selecione a ferramenta **Círculo**. Clique no
-  primeiro ponto como centro hiperbólico e no segundo para definir o raio.
+* **Bloquear / Desbloquear (ícone de cadeado)**: Fixa a posição ou o valor de
+  um objeto. O solucionador de restrições respeita objetos bloqueados ao
+  arrastar outras partes da construção.
 
-* **Propriedades**: No modelo de Poincaré, círculos hiperbólicos são
-  representados como círculos euclidianos cujo centroédeslocado em direçãoà
-  origem do disco.
+## Selecionando e Alternando
 
-## 4. Números e Medições
-
-* **Distância**: Selecione a ferramenta **Distância** e clique em dois pontos.
-  Um novo número representando a distância hiperbólica seráadicionadoàlista.
-
-* **Ângulo**: Selecione a ferramenta **Ângulo** e clique em três pontos para
-  medir oângulo conforme hiperbólico.
-
-* **Parâmetros Livres**: No painel Números, clique em **+** para adicionar um
-  parâmetro escalar livre.
-
-* **Ajuste pelo Controle Deslizante**: Clique em qualquer número do painel
-  para ativar o controle interativo principal sob a tela.
+Com a ferramenta **Selecionar** (`Esc`), clique em um objeto na tela para
+selecioná-lo. Se vários objetos se sobrepuserem no mesmo local, clicar
+repetidamente alterna entre eles do mais próximo ao mais distante.

@@ -40,7 +40,7 @@ named-key aliases.</p>
 <col style="width: 43%" />
 </colgroup>
 <thead>
-<tr class="header">
+<tr>
 <th>Function</th>
 <th>Parameters (aliases)</th>
 <th>Returns</th>
@@ -48,21 +48,21 @@ named-key aliases.</p>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td><code>line</code></td>
 <td><code>p1</code> (<code>from</code>), <code>p2</code>
 (<code>to</code>)</td>
 <td>1 line</td>
 <td>Full geodesic line through p1, p2</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>segment</code></td>
 <td><code>p1</code> (<code>from</code>), <code>p2</code>
 (<code>to</code>)</td>
 <td>1 line</td>
 <td>Geodesic segment between p1 and p2</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>ray</code></td>
 <td><code>p1</code> (<code>from</code>), <code>p2</code>
 (<code>to</code>)</td>
@@ -84,7 +84,7 @@ style.</p>
 <col style="width: 35%" />
 </colgroup>
 <thead>
-<tr class="header">
+<tr>
 <th>Function</th>
 <th>Parameters (aliases)</th>
 <th>Returns</th>
@@ -92,7 +92,7 @@ style.</p>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td><code>circle</code></td>
 <td><code>center</code> (<code>c</code>), <code>point</code>
 (<code>p</code>, <code>rim</code>)</td>
@@ -100,14 +100,14 @@ style.</p>
 <td>Circle centered at <code>center</code> through
 <code>point</code></td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>circle_radius</code></td>
 <td><code>center</code> (<code>c</code>), <code>radius</code>
 (<code>r</code>)</td>
 <td>1 circle</td>
 <td>Circle at <code>center</code> with number <code>radius</code></td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>compass</code></td>
 <td><code>center</code> (<code>c</code>), <code>p1</code>,
 <code>p2</code></td>
@@ -126,7 +126,7 @@ Objects</h2>
 <col style="width: 33%" />
 </colgroup>
 <thead>
-<tr class="header">
+<tr>
 <th>Function</th>
 <th>Parameters (aliases)</th>
 <th>Returns</th>
@@ -134,20 +134,20 @@ Objects</h2>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td><code>intersection</code></td>
 <td><code>obj1</code> (<code>curve1</code>, <code>c1</code>),
 <code>obj2</code> (<code>curve2</code>, <code>c2</code>)</td>
 <td>1 or 2 points</td>
 <td>Intersection point(s) of two curves</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>point</code></td>
 <td><code>x</code>, <code>y</code>, optional <code>name</code></td>
 <td>1 point</td>
 <td>Free point at disk coordinates <code>(x, y)</code></td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>number</code></td>
 <td><code>value</code>, optional <code>name</code></td>
 <td>1 number</td>
@@ -176,7 +176,7 @@ call other user macros):</p>
 <col style="width: 34%" />
 </colgroup>
 <thead>
-<tr class="header">
+<tr>
 <th>Function</th>
 <th>Parameters (aliases)</th>
 <th>Returns</th>
@@ -184,13 +184,13 @@ call other user macros):</p>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td><code>midpoint</code></td>
 <td><code>p1</code>, <code>p2</code></td>
 <td>1 point</td>
 <td>Hyperbolic midpoint of <code>p1</code> and <code>p2</code></td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>perpendicular</code></td>
 <td><code>line</code> (<code>base</code>), <code>point</code>
 (<code>p1</code>, <code>p</code>)</td>
@@ -198,26 +198,26 @@ call other user macros):</p>
 <td>Line perpendicular to <code>line</code> through
 <code>point</code></td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>perpendicular_bisector</code></td>
 <td><code>p1</code>, <code>p2</code></td>
 <td>1 line</td>
 <td>Perpendicular bisector of <code>p1</code> and <code>p2</code></td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>angle_bisector</code></td>
 <td><code>p1</code>, <code>vertex</code> (<code>v</code>),
 <code>p2</code></td>
 <td>1 ray</td>
 <td>Ray bisecting angle <code>p1-vertex-p2</code></td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>equilateral_triangle</code></td>
 <td><code>p1</code>, <code>p2</code></td>
 <td>1 point</td>
 <td>Third vertex of equilateral triangle on <code>p1,p2</code></td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>limiting_parallel</code></td>
 <td><code>line</code> (<code>base</code>), <code>point</code>
 (<code>p</code>)</td>
@@ -225,14 +225,14 @@ call other user macros):</p>
 <td>Limiting parallel(s) to <code>line</code> through
 <code>point</code></td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>common_perpendicular</code></td>
 <td><code>line1</code> (<code>l1</code>), <code>line2</code>
 (<code>l2</code>)</td>
 <td>1 line</td>
 <td>Common perpendicular of two ultraparallel lines</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>saccheri_summit</code></td>
 <td><code>p1</code> (<code>a</code>), <code>p2</code> (<code>b</code>),
 <code>height</code> (<code>h</code>)</td>
@@ -260,7 +260,7 @@ of <code>height</code>. Provide two variables
 <col style="width: 48%" />
 </colgroup>
 <thead>
-<tr class="header">
+<tr>
 <th>Function</th>
 <th>Parameters (aliases)</th>
 <th>Returns</th>
@@ -268,20 +268,20 @@ of <code>height</code>. Provide two variables
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td><code>distance</code></td>
 <td><code>p1</code>, <code>p2</code></td>
 <td>1 number</td>
 <td>Hyperbolic distance <code>d(p1, p2)</code></td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>angle</code></td>
 <td><code>p1</code>, <code>vertex</code> (<code>v</code>),
 <code>p2</code></td>
 <td>1 number</td>
 <td>Conformal angle <code>p1-vertex-p2</code> in degrees</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>sum</code></td>
 <td><code>$n1, $n2, ...</code> (positional)</td>
 <td>1 number</td>
@@ -304,7 +304,7 @@ duplicating their construction steps:</p>
 <col style="width: 36%" />
 </colgroup>
 <thead>
-<tr class="header">
+<tr>
 <th>Function</th>
 <th>Parameters</th>
 <th>Returns</th>
@@ -312,7 +312,7 @@ duplicating their construction steps:</p>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td><code>macro</code></td>
 <td><code>"Macro Name"</code>, <code>$arg1</code>, <code>$arg2</code>,
 …</td>

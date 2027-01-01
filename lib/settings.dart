@@ -350,6 +350,13 @@ class Settings {
     tip: "Unlock all construction tools without completing tutorials.",
   );
 
+  final SavableBool showGrid = SavableBool(
+    "show_grid",
+    "Show Grid",
+    true,
+    tip: "Show the background coordinate grid.",
+  );
+
   final SavableDouble hitDistance = SavableDouble(
     "hit_distance",
     "Hit Distance",
@@ -370,12 +377,27 @@ class Settings {
       StreamController<SettingsStatus>.broadcast();
 
   static const String lastSeenVersionKey = 'last_seen_app_version';
+  static const String launchCountKey = 'launch_count';
+
+  /// Number of times the app has been launched (used for onboarding hints).
+  int launchCount = 0;
+
+  /// True for the first 3 launches until the user completes a tutorial.
+  bool get shouldShowTutorialHint =>
+      launchCount <= 3 && completedTutorials.isEmpty;
+
+  Future<void> resetLaunchCount() async {
+    launchCount = 0;
+    final prefs = await getPrefs();
+    await prefs.remove(launchCountKey);
+    notify();
+  }
 
   /// The most recent release version whose Recent Changes page should open
   /// automatically the first time a user launches the app on or after that
   /// version. Bump this constant for releases with important user-facing
   /// changes; leave it unchanged for minor/bugfix releases.
-  static const String latestImportantChangesVersion = '2.0.0';
+  static const String latestImportantChangesVersion = '2.1.0';
 
   String appName = "uninitialized";
   String version = "uninitialized";
@@ -461,6 +483,7 @@ class Settings {
 
   SavableTheme theme = SavableTheme();
   Color get backgroundColor => theme.backgroundColor.value;
+  Color get gridColor => theme.gridColor.value;
 
   Settings();
 
@@ -550,6 +573,8 @@ class Settings {
       }
     }
     lastSeenVersionSetting.setValue(lastSeenVersion ?? '');
+    launchCount = (prefs.getInt(launchCountKey) ?? 0) + 1;
+    await prefs.setInt(launchCountKey, launchCount);
     completedTutorials
       ..clear()
       ..addAll(prefs.getStringList('completed_tutorials') ?? const []);
@@ -839,9 +864,29 @@ class _SettingsScreenState extends State<SettingsScreen> {
       ],
       for (var s in widget.settings.savables)
         if (s.visible && (!s.debugOnly || Settings.debugEnabled))
-          (s.build(context, () {
-            setState(() {});
-          })),
+          if (identical(s, widget.settings.lastSeenVersionSetting))
+            [
+              ...s.build(context, () {
+                setState(() {});
+              }),
+              const SizedBox(width: 8),
+              OutlinedButton.icon(
+                key: const ValueKey('reset_launch_count_btn'),
+                icon: const Icon(Icons.restart_alt, size: 18),
+                label: Text(
+                  'Reset launch count (${widget.settings.launchCount})',
+                ),
+                onPressed: () async {
+                  await widget.settings.resetLaunchCount();
+                  if (mounted) setState(() {});
+                },
+              ),
+              null,
+            ]
+          else
+            s.build(context, () {
+              setState(() {});
+            }),
       [
         null,
         ElevatedButton(

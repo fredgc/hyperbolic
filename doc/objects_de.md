@@ -1,59 +1,52 @@
 ---
-title: Geometrische Objekte
+title: Objekte & Objektliste
 ---
 
-Das hyperbolische Zeichenwerkzeug modelliert geometrische Objekte und
-numerische Parameter im Poincaré-Kreisscheibenmodell $\mathbb{D} = \{z \in
-\mathbb{C} : |z| < 1\}$.
+Jede Konstruktion besteht aus vier Objekttypen: **Punkte**, **Geraden**
+(vollständige Geraden, Strahlen und Strecken), **Kreise** und **Zahlen**.
 
-## 1. Punkte
+## Bedeutung der Objekte in jeder Geometrie
 
-* **Freie Punkte**: Wählen Sie das Werkzeug **Punkt** und klicken Sie auf eine
-  beliebige Stelle innerhalb der Einheitskreisscheibe. Freie Punkte können
-  überall innerhalb der Scheibe verschoben werden.
+| Objekt      | Euklidisch                   | Sphärisch                          | Hyperbolisch                        |
+| ----------- | ---------------------------- | ---------------------------------- | ----------------------------------- |
+| **Punkt**   | $(x, y)$ in der Ebene        | Einheitsvektor $(x, y, z)$         | Punkt in der Scheibe $|z|<1$        |
+| **Gerade**  | Unendliche gerade Linie      | Vollständiger Großkreis            | Orthogonaler Bogen / Durchmesser    |
+| **Strahl**  | Halbgerade ab Startpunkt     | Halber Großkreis ab Startpunkt     | Bogen / Durchmesser zu idealem Ende |
+| **Strecke** | Endliche gerade Strecke      | Kürzerer Großkreisbogen            | Endlicher Geodätenbogen             |
+| **Kreis**   | Euklidischer Kreis           | Ort konstanter Bogenlänge          | Eukl. Kreis, verschobenes Zentrum   |
+| **Winkel**  | Standardwinkel in der Ebene  | Winkel zw. Großkreistangenten      | Konformer Winkel zw. Tangenten      |
+| **Abstand** | $2\times$ euklidische Länge  | Großkreisbogenlänge (max. $\pi$)   | Hyperbolische Metrik (unbeschränkt) |
 
-* **Abhängige Schnittpunkte**: Punkte können als Schnittpunkt zweier Geraden
-  oder Kreise mit dem Werkzeug **Schnittpunkt** erzeugt werden.
+## Der Dialog Objektliste
 
-* **Punkte bearbeiten**: Klicken Sie mit dem Werkzeug **Auswählen** auf einen
-  Punkt, um seine Eigenschaftenleiste anzuzeigen. Sie können den Punkt
-  umbenennen, seine Farbe im Farbwählerändern oder seinen Sperrzustand
-  umschalten.
+Öffne die Schaltfläche **Objekte** oben rechts, um jedes Objekt der aktuellen
+Zeichnung zu prüfen und zu bearbeiten. Jede Zeile enthält:
 
-## 2. Geodätische Geraden & Strecken
+* **Farbsymbol (links)**: Klicke auf das Symbol des Objekts, um ein Popup-Menü
+  zu öffnen und seine Palettenfarbe zu ändern (unterstützt
+  Rückgängig/Wiederholen).
 
-* **Hyperbolische Geraden**: Wählen Sie das Werkzeug **Gerade** und klicken
-  Sie auf zwei vorhandene Punkte (oder an leere Stellen, um Punkte zu
-  erzeugen). Die geodätische Gerade wird orthogonal zum Randkreis durch die
-  Scheibe gezogen.
+* **Bearbeitbarer Name**: Klicke auf den Namen, um das Objekt direkt
+  umzubenennen.
 
-* **Strecken**: Wählen Sie das Werkzeug **Strecke** und klicken Sie auf zwei
-  Endpunkte, um eine endliche geodätische Strecke zu erzeugen.
+* **Kurzinfo beim Überfahren**: Fahre mit dem Mauszeiger über eine Zeile, um zu
+  sehen, wie das Objekt erstellt wurde (z. B. *„Schnittpunkt von L1 und L2“*,
+  *„Strecke durch P und Q“* oder *„Kreis um A durch B“*).
 
-* **Stil & Farbe**: Wählen Sie eine Gerade oder Strecke aus, um sie
-  umzubenennen oder ihre Linienfarbe in der Eigenschaftenleiste anzupassen.
+* **Undefiniert-Anzeige (`link_off`)**: Erscheint neben einem Schnittpunkt,
+  wenn sich seine definierenden Objekte in der aktuellen Geometrie nicht mehr
+  schneiden (z. B. nach einem Geometriewechsel).
 
-## 3. Hyperbolische Kreise
+* **Ein- / Ausblenden (Augensymbol)**: Schalte die Sichtbarkeit um, ohne
+  abhängige Objekte zu löschen. Ausgeblendete Hilfsobjekte bleiben als
+  Constraints aktiv.
 
-* **Kreise erzeugen**: Wählen Sie das Werkzeug **Kreis**. Klicken Sie auf den
-  ersten Punkt als hyperbolischen Mittelpunkt und auf einen zweiten Punkt zur
-  Festlegung des Radius.
+* **Sperren / Entsperren (Schloss-Symbol)**: Fixiere Position oder Wert eines
+  Objekts. Der Constraint-Solver respektiert gesperrte Objekte beim Ziehen
+  anderer Teile der Konstruktion.
 
-* **Eigenschaften**: Im Poincaré-Modell stellen sich hyperbolische Kreise als
-  euklidische Kreise dar, deren Mittelpunkt zum Scheibenursprung hin
-  verschoben ist.
+## Auswählen & Durchschalten
 
-## 4. Zahlenobjekte & Messungen
-
-* **Abstand**: Wählen Sie das Werkzeug **Abstand** und klicken Sie auf zwei
-  Punkte. Ein neuer Zahlenwert für den hyperbolischen Abstand wird der
-  Parameterliste hinzugefügt.
-
-* **Winkel**: Wählen Sie das Werkzeug **Winkel** und klicken Sie auf drei
-  Punkte, um den konformen hyperbolischen Winkel zu messen.
-
-* **Freie Parameter**: Klicken Sie im Zahlenfeld auf **+**, um einen freien
-  skalaren Parameter hinzuzufügen.
-
-* **Anpassung per Schieberegler**: Klicken Sie auf eine Zahl im Bedienfeld, um
-  den interaktiven Hauptschieberegler unter der Zeichenfläche zu aktivieren.
+Klicke mit dem Werkzeug **Auswählen** (`Esc`) auf ein Objekt auf der
+Zeichenfläche, um es auszuwählen. Überlappen sich mehrere Objekte an derselben
+Stelle, schaltet wiederholtes Klicken von vorn nach hinten durch sie hindurch.

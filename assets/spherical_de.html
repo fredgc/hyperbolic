@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Sphärische Geometrie</title>
+  <style>
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <link rel="stylesheet" href="css/doc_style.css" />
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">Sphärische Geometrie</h1>
+</header>
+<p>In der <strong>sphärischen Geometrie</strong> arbeitest du auf der
+Oberfläche einer <strong>Einheitskugel</strong>
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>x</mi><mn>2</mn></msup><mo>+</mo><msup><mi>y</mi><mn>2</mn></msup><mo>+</mo><msup><mi>z</mi><mn>2</mn></msup><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">x^2 + y^2 + z^2 = 1</annotation></semantics></math>).
+Gerade Linien sind <strong>Großkreise</strong> (Kreise auf der Kugel,
+deren Mittelpunkt der Kugelmittelpunkt ist, wie z. B. der Äquator und
+Längengrade).</p>
+<h2 id="modell-eigenschaften">Modell &amp; Eigenschaften</h2>
+<ul>
+<li><p><strong>Punkte</strong>: Einheitsvektoren
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>,</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(x, y, z)</annotation></semantics></math>
+auf der Kugel. Die hintere Halbkugel wird blass gezeichnet, damit du
+beide Seiten der Kugel gleichzeitig sehen kannst.</p></li>
+<li><p><strong>Geraden, Strahlen &amp; Strecken</strong>:</p>
+<ul>
+<li><p><strong>Gerade</strong>: Ein vollständiger Großkreis um die
+gesamte Kugel.</p></li>
+<li><p><strong>Strahl</strong>: Ein halber Großkreis ab dem ersten Punkt
+durch den zweiten.</p></li>
+<li><p><strong>Strecke</strong>: Der kürzere Großkreisbogen zwischen
+zwei Punkten.</p></li>
+</ul></li>
+<li><p><strong>Keine parallelen Geraden</strong>: Je zwei verschiedene
+Großkreise schneiden sich in <strong>zwei Antipodenpunkten</strong>
+(gegenüberliegende Seiten der Kugel).</p></li>
+<li><p><strong>Abstand</strong>: Gemessen als
+<strong>Großkreisbogenlänge</strong> in Radiant. Es gibt keinen Rand,
+aber der maximale Abstand zwischen zwei Punkten auf der Einheitskugel
+beträgt
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>π</mi><annotation encoding="application/x-tex">\pi</annotation></semantics></math>
+(Antipodenpunkte).</p></li>
+<li><p><strong>Koordinaten</strong>: Gemessene <strong>X</strong>- und
+<strong>Y</strong>-Koordinaten geben Längen- und Breitengrad
+an.</p></li>
+<li><p><strong>Winkel &amp; Dreiecke</strong>: Die Innenwinkel jedes
+sphärischen Dreiecks summieren sich auf <strong>mehr als</strong>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>π</mi><annotation encoding="application/x-tex">\pi</annotation></semantics></math>
+Radiant
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>180</mn><mo>∘</mo></msup><annotation encoding="application/x-tex">180^\circ</annotation></semantics></math>).
+Der Winkelüberschuss
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>α</mi><mo>+</mo><mi>β</mi><mo>+</mo><mi>γ</mi><mo stretchy="false" form="postfix">)</mo><mo>−</mo><mi>π</mi></mrow><annotation encoding="application/x-tex">(\alpha + \beta + \gamma) - \pi</annotation></semantics></math>
+entspricht der Fläche des Dreiecks.</p></li>
+<li><p><strong>Gleichseitige Dreiecke</strong>: Kleine Dreiecke haben
+Winkel knapp über
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>60</mn><mo>∘</mo></msup><annotation encoding="application/x-tex">60^\circ</annotation></semantics></math>.
+Bei Seitenlänge
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>90</mn><mo>∘</mo></msup><annotation encoding="application/x-tex">90^\circ</annotation></semantics></math>
+treffen vier um einen Eckpunkt zusammen
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>=</mo><msup><mn>90</mn><mo>∘</mo></msup></mrow><annotation encoding="application/x-tex">\alpha = 90^\circ</annotation></semantics></math>).
+Es gibt kein sphärisches gleichseitiges Dreieck mit Seitenlänge über
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>120</mn><mo>∘</mo></msup><annotation encoding="application/x-tex">120^\circ</annotation></semantics></math>
+(Umfang
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>&gt;</mo><mn>2</mn><mi>π</mi></mrow><annotation encoding="application/x-tex">&gt; 2\pi</annotation></semantics></math>).</p></li>
+</ul>
+<h2 id="kreise">Kreise</h2>
+<p>Ein sphärischer Kreis mit Radius
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ρ</mi><annotation encoding="application/x-tex">\rho</annotation></semantics></math>
+um
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>P</mi><annotation encoding="application/x-tex">P</annotation></semantics></math>
+ist die Menge aller Punkte auf der Kugel mit Großkreisbogenlänge
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ρ</mi><annotation encoding="application/x-tex">\rho</annotation></semantics></math>
+von
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>P</mi><annotation encoding="application/x-tex">P</annotation></semantics></math>.</p>
+<h2 id="navigation">Navigation</h2>
+<p>Verwende <strong>3D-Drehen &amp; Zoomen</strong> (<code>Z</code>), um
+die Kugel zu drehen und die hintere Halbkugel zu betrachten. Das Drehen
+der Kugel ist eine Isometrie — es erhält alle Abstände und Winkel.</p>
+<h2 id="weiterführende-links">Weiterführende Links</h2>
+<ul>
+<li><p><a
+href="https://de.wikipedia.org/wiki/Sph%C3%A4rische_Geometrie">Wikipedia:
+Sphärische Geometrie</a></p></li>
+<li><p><a href="https://de.wikipedia.org/wiki/Gro%C3%9Fkreis">Wikipedia:
+Großkreis</a></p></li>
+</ul>
+</body>
+</html>

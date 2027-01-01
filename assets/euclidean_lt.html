@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Euklido geometrija</title>
+  <style>
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <link rel="stylesheet" href="css/doc_style.css" />
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">Euklido geometrija</h1>
+</header>
+<p><strong>Euklido geometrijoje</strong> dirbate įprastoje plokštumoje,
+kurioje galioja visi penki Euklido postulatai.</p>
+<h2 id="modelis-ir-savybės">Modelis ir savybės</h2>
+<ul>
+<li><p><strong>Taškai</strong>: įprasti taškai
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(x, y)</annotation></semantics></math>
+begalinėje plokštumoje. Ribos nėra — galite stumti vaizdą ir atitolinti
+tiek, kiek leidžia slankiojo kablelio skaičių tikslumas.</p></li>
+<li><p><strong>Tiesės, spinduliai ir atkarpos</strong>: tiesės,
+besitęsiančios be galo į abi puses, pustiesės, prasidedančios taške, ir
+baigtinės tiesios atkarpos.</p></li>
+<li><p><strong>Lygiagrečiųjų postulatas</strong>: duotai tiesei
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math>
+ir taškui
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>P</mi><annotation encoding="application/x-tex">P</annotation></semantics></math>,
+nesančiam tiesėje
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math>,
+egzistuoja <strong>lygiai viena</strong> tiesė per
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>P</mi><annotation encoding="application/x-tex">P</annotation></semantics></math>,
+lygiagreti
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math>.</p></li>
+<li><p><strong>Kampai ir trikampiai</strong>: kiekvieno trikampio
+vidinių kampų suma lygi lygiai
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>π</mi><annotation encoding="application/x-tex">\pi</annotation></semantics></math>
+radianų
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>180</mn><mo>∘</mo></msup><annotation encoding="application/x-tex">180^\circ</annotation></semantics></math>).
+Šeši lygiakraščiai trikampiai tiksliai iškloja vietą aplink vieną
+viršūnę
+(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>6</mn><mo>×</mo><msup><mn>60</mn><mo>∘</mo></msup><mo>=</mo><msup><mn>360</mn><mo>∘</mo></msup></mrow><annotation encoding="application/x-tex">6 \times 60^\circ = 360^\circ</annotation></semantics></math>).</p></li>
+<li><p><strong>Stačiakampiai ir keturkampiai</strong>: Sakerio
+keturkampio viršūnės kampai ir Lamberto keturkampio ketvirtasis kampas
+yra lygiai
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>90</mn><mo>∘</mo></msup><annotation encoding="application/x-tex">90^\circ</annotation></semantics></math>.</p></li>
+</ul>
+<h2 id="mastelis-ir-konvertavimas">Mastelis ir konvertavimas</h2>
+<p>Kad atitiktų vietinį hiperbolinio ir sferinio modelių liestinės
+plokštumos mastelį netoli koordinačių pradžios, išmatuoti Euklido
+atstumai yra perskaičiuojami, kad maži brėžiniai sklandžiai persikeltų
+tarp visų trijų geometrijų:</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo stretchy="false" form="prefix">(</mo><mi>A</mi><mo>,</mo><mi>B</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>2</mn><msqrt><mrow><mo stretchy="false" form="prefix">(</mo><msub><mi>B</mi><mi>x</mi></msub><mo>−</mo><msub><mi>A</mi><mi>x</mi></msub><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mo>+</mo><mo stretchy="false" form="prefix">(</mo><msub><mi>B</mi><mi>y</mi></msub><mo>−</mo><msub><mi>A</mi><mi>y</mi></msub><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup></mrow></msqrt></mrow><annotation encoding="application/x-tex">d(A, B) = 2 \sqrt{(B_x - A_x)^2 + (B_y - A_y)^2}</annotation></semantics></math></p>
+<h2 id="naršymas">Naršymas</h2>
+<p>Naudokite <strong>Stūmimas ir mastelis</strong> (<code>Z</code>), kad
+judėtumėte plokštumoje ir artintumėte arba tolintumėte. Naudokite
+<strong>Naršymas -&gt; Atkurti rodinį</strong> (arba paspauskite
+<strong>Home</strong>), kad grįžtumėte į koordinačių pradžią.</p>
+<h2 id="papildoma-literatūra">Papildoma literatūra</h2>
+<ul>
+<li><p><a
+href="https://en.wikipedia.org/wiki/Euclidean_geometry">Vikipedija:
+Euklido geometrija</a></p></li>
+<li><p><a
+href="https://en.wikipedia.org/wiki/Parallel_postulate">Vikipedija:
+Lygiagrečiųjų postulatas</a></p></li>
+</ul>
+</body>
+</html>

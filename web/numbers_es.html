@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Números y deslizadores</title>
+  <style>
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <link rel="stylesheet" href="css/doc_style.css" />
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">Números y deslizadores</h1>
+</header>
+<p>Los números representan parámetros libres, distancias medidas,
+ángulos, coordenadas y sumas. Aparecen en el panel <strong>Parámetros /
+Números</strong> junto al lienzo o debajo de él.</p>
+<h2 id="crear-números">Crear números</h2>
+<ul>
+<li><p><strong>Número libre</strong>: Selecciona la herramienta
+<strong>Número libre</strong> en el menú Medir y luego haz clic en el
+botón <strong>+</strong> en la parte inferior del panel Parámetros para
+añadir un parámetro escalar editable.</p></li>
+<li><p><strong>Distancia</strong>: Selecciona la herramienta
+<strong>Distancia</strong> y haz clic en dos puntos.</p></li>
+<li><p><strong>Ángulo</strong>: Selecciona la herramienta
+<strong>Ángulo</strong> y haz clic en tres puntos (primer punto,
+vértice, segundo punto).</p></li>
+<li><p><strong>Coordenadas (X / Y)</strong>: Selecciona <strong>Coord
+X</strong> o <strong>Coord Y</strong> y haz clic en un punto. En
+geometría esférica informan longitud y latitud.</p></li>
+<li><p><strong>Sumar números</strong>: Selecciona <strong>Sumar
+números</strong>, elige dos o más números en el panel Parámetros y haz
+clic en <strong>Listo</strong>.</p></li>
+</ul>
+<h2 id="editar-nombres-valores-y-unidades">Editar nombres, valores y
+unidades</h2>
+<ul>
+<li><p><strong>Renombrar</strong>: Selecciona un número y edita su
+nombre en el campo de nombre de la barra de herramientas (por ejemplo,
+renombrando <code>d1</code> a <code>R</code>).</p></li>
+<li><p><strong>Cambiar unidades (ángulos)</strong>: Haz clic en la
+etiqueta de unidad <code>rad</code> / <code>°</code> junto a un ángulo
+(o a una suma de ángulos) para alternar entre radianes y
+grados.</p></li>
+<li><p><strong>Bloquear / Desbloquear</strong>: Haz clic en el icono de
+candado para bloquear una distancia o ángulo medido. Al bloquearlo,
+arrastrar los puntos conectados ajusta los ancestros desbloqueados para
+conservar el valor bloqueado.</p></li>
+</ul>
+<h2 id="usar-el-deslizador-y-los-límites">Usar el deslizador y los
+límites</h2>
+<p>Haz clic en cualquier número en el panel Parámetros para vincularlo
+al deslizador interactivo debajo del lienzo.</p>
+<ul>
+<li><p><strong>Ajustar</strong>: Arrastra el control del deslizador para
+cambiar parámetros libres o resolver distancias y ángulos derivados en
+tiempo real.</p></li>
+<li><p><strong>Animación</strong>: Usa los botones de
+reproducción/velocidad del deslizador para animar suavemente un número
+entre sus límites. La animación se detiene automáticamente en el extremo
+o si el solucionador alcanza un límite geométrico (como la distancia
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>π</mi><annotation encoding="application/x-tex">\pi</annotation></semantics></math>
+en una esfera).</p></li>
+<li><p><strong>Cambiar límites Mín / Máx</strong>: Haz clic derecho o
+doble toque en cualquiera de los extremos del deslizador (o clic derecho
+en el número en el panel Parámetros) para abrir el diálogo Límites y
+fijar valores personalizados de <strong>Mín</strong> y
+<strong>Máx</strong>.</p></li>
+</ul>
+<h2 id="reordenar-números">Reordenar números</h2>
+<p>Selecciona <strong>Reordenar números</strong> en el menú Medir para
+mostrar asas de arrastre en el panel Parámetros y reordenar la
+lista.</p>
+</body>
+</html>

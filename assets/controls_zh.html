@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="generator" content="pandoc" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
-  <title>控制与导航指南</title>
+  <title>工具栏指南</title>
   <style>
     code{white-space: pre-wrap;}
     span.smallcaps{font-variant: small-caps;}
@@ -25,42 +25,80 @@
 </head>
 <body>
 <header id="title-block-header">
-<h1 class="title">控制与导航指南</h1>
+<h1 class="title">工具栏指南</h1>
 </header>
-<p>本应用提供了直观的工具栏工具、交互式画布手势以及专用于操纵双曲几何图形的滑块：</p>
-<h2 id="视口导航">1. 视口导航</h2>
+<p>工具栏按从左到右的布局分为六个工具组。点击工具按钮即可激活，或点击当前工具组旁边的小下拉箭头以切换该组内的工具。</p>
+<p>有关数值参数和滑块的详细信息，请参阅<strong>数值与滑块</strong>。有关对象属性以及隐藏/锁定的信息，请参阅<strong>对象与对象列表</strong>。</p>
+<h2 id="导航选择与视图">1. 导航（选择与视图）</h2>
 <ul>
-<li><p><strong>莫比乌斯平移（移动圆盘）</strong>：选择<strong>移动圆盘</strong>工具并在画布上任意拖拽。双曲平面通过圆盘自同构（等距变换）平滑移动，光标下的点随拖拽平移，同时保持
-所有双曲长度、角度与圆不变。</p></li>
-<li><p><strong>欧几里得平移与缩放</strong>：</p>
+<li><p><strong>选择
+(<code>Esc</code>)</strong>：点击对象以选中，拖动自由点或约束点，或使用约束求解器拖动衍生对象。在同一位置重复点击可在重叠对象之间循环切换。</p></li>
+<li><p><strong>莫比乌斯移动</strong>
+<em>（仅限双曲几何）</em>：在圆盘任意位置拖动以应用双曲平移（等距变换），将另一个区域移动到中心，同时保持所有双曲距离和角度不变。</p></li>
+<li><p><strong>平移与缩放 / 3D 旋转与缩放
+(<code>Z</code>)</strong>：</p>
 <ul>
-<li><p><strong>鼠标滚轮/触控板</strong>：滚动或捏合可平滑放大或缩小。</p></li>
-<li><p><strong>平移/缩放工具</strong>：选择<strong>平移/缩放</strong>工具并拖拽以移动欧几里得视口。</p></li>
-<li><p><strong>重置视图</strong>：点击工具栏或视图菜单中的<strong>重置视图</strong>按钮以恢复默认原点与缩放级别。</p></li>
+<li><p>在<strong>欧几里得</strong>和<strong>双曲</strong>几何中，拖动以平移，滚动/捏合以缩放。</p></li>
+<li><p>在<strong>球面</strong>几何中，拖动以旋转 3D
+球体，滚动/捏合以缩放。</p></li>
 </ul></li>
+<li><p><strong>重置视图
+(<code>Home</code>)</strong>：在<strong>导航</strong>菜单中可用，用于恢复默认中心和缩放级别。</p></li>
 </ul>
-<h2 id="选择与对象编辑">2. 选择与对象编辑</h2>
+<h2 id="点">2. 点</h2>
 <ul>
-<li><p><strong>选择对象</strong>：选择<strong>选择</strong>工具，点击任意点、测地线、圆或数值。</p></li>
-<li><p><strong>属性栏</strong>：选中对象后，画布上方会显示属性栏：</p>
-<ul>
-<li><p>对象类型指示标签。</p></li>
-<li><p>行内可编辑的<strong>名称</strong>字段（支持点击编辑并支持撤销/重做）。</p></li>
-<li><p>交互式颜色选择样本，可选择任意自定义颜色。</p></li>
-<li><p><strong>锁定/解锁</strong>切换开关以及<strong>删除</strong>按钮。</p></li>
-</ul></li>
+<li><p><strong>点
+(<code>P</code>)</strong>：在画布上放置一个自由点。</p></li>
+<li><p><strong>对象上的点</strong>：放置一个被约束在现有直线、射线、线段或圆上滑动的点。</p></li>
+<li><p><strong>中点</strong>：构造两点之间的中点<em>（由教程 4
+解锁）</em>。</p></li>
+<li><p><strong>交点
+(<code>I</code>)</strong>：点击两条直线或圆以标记它们的交点。</p></li>
 </ul>
-<h2 id="专用交互式滑块">3. 专用交互式滑块</h2>
+<h2 id="直线">3. 直线</h2>
 <ul>
-<li><p>位于庞加莱圆盘画布正下方。</p></li>
-<li><p><strong>非活动状态</strong>：未选中任何数值时，滑块禁用且标签为空。</p></li>
-<li><p><strong>活动状态</strong>：点击数值面板中的任意数值参数，滑块将绑定到该数值，并更新名称、范围与当前值。</p></li>
-<li><p>拖动滑块手柄或使用箭头按钮平滑调整参数，并实时观察相关联几何对象的更新。</p></li>
+<li><p><strong>直线
+(<code>L</code>)</strong>：绘制经过两点的完整直线（测地线/大圆）。</p></li>
+<li><p><strong>线段</strong>：绘制两点之间的有限线段。</p></li>
+<li><p><strong>射线</strong>：绘制从第一个点出发并延伸经过第二个点的射线。</p></li>
+<li><p><strong>延伸直线</strong>：将现有线段或射线延伸为完整直线。</p></li>
 </ul>
-<h2 id="设置与帮助">4. 设置与帮助</h2>
+<h2 id="圆">4. 圆</h2>
 <ul>
-<li><p><strong>设置按钮</strong>：点击顶部应用栏中的齿轮图标以配置外观主题、颜色和偏好设置。设置跨会话持久化保存。</p></li>
-<li><p><strong>帮助菜单</strong>：点击顶部应用栏中的帮助图标（?）以查看“关于”页面、作图指南以及开发者文档。</p></li>
+<li><p><strong>圆
+(<code>C</code>)</strong>：点击圆心，再点击圆上的第二个点。</p></li>
+<li><p><strong>圆（半径）</strong>：点击圆心，然后在参数面板中选择一个现有数值对象作为半径。</p></li>
 </ul>
+<h2 id="构造">5. 构造</h2>
+<p>较高级的构造工具会在完成相应教程后解锁（或通过<strong>设置 -&gt;
+显示所有工具</strong>立即解锁全部）：</p>
+<ul>
+<li><p><strong>等边三角形</strong>：在一对基点上构造等边三角形<em>（教程
+9）</em>。</p></li>
+<li><p><strong>垂直平分线</strong>：构造两点的垂直平分线<em>（教程
+4）</em>。</p></li>
+<li><p><strong>角平分线</strong>：平分由三个点组成的角<em>（教程
+6）</em>。</p></li>
+<li><p><strong>垂线</strong>：过一点构造垂直于给定直线的直线<em>（教程 7
+和 8）</em>。</p></li>
+<li><p><strong>圆规</strong>：将两点之间的距离转移到新的圆心<em>（教程
+10）</em>。</p></li>
+</ul>
+<h2 id="测量">6. 测量</h2>
+<p><strong>测量</strong>菜单位于参数/数值面板上：</p>
+<ul>
+<li><p><strong>自由数值</strong>：显示 <strong>+</strong>
+按钮以添加自由参数。</p></li>
+<li><p><strong>距离</strong>：测量两点之间的距离。</p></li>
+<li><p><strong>角度</strong>：测量由三个点组成的角（第一点、顶点、第二点）。</p></li>
+<li><p><strong>坐标 X / 坐标
+Y</strong>：测量坐标（在球面上为经度/纬度）。</p></li>
+<li><p><strong>数值求和</strong>：创建一个等于两个或多个所选数值之和的数值。</p></li>
+<li><p><strong>重新排序数值</strong>：切换拖动手柄以在面板中重新排序数值。</p></li>
+</ul>
+<h2 id="选中对象栏与快捷键">选中对象栏与快捷键</h2>
+<p>选中对象后，工具栏会显示其名称（点击可重命名）、<strong>颜色</strong>选择器、<strong>隐藏/显示</strong>、<strong>锁定/解锁</strong>和<strong>删除</strong>控件。桌面端/网页端支持标准快捷键（<code>Ctrl+Z</code>
+撤销、<code>Ctrl+Y</code>
+重做、<code>Ctrl+C</code>/<code>V</code>/<code>X</code>、<code>Ctrl+N</code>、<code>Ctrl+O</code>）。</p>
 </body>
 </html>

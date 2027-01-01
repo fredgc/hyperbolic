@@ -38,7 +38,7 @@
 <col style="width: 40%" />
 </colgroup>
 <thead>
-<tr class="header">
+<tr>
 <th>関数</th>
 <th>パラメータ (別名)</th>
 <th>戻り値</th>
@@ -46,21 +46,21 @@
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td><code>line</code></td>
 <td><code>p1</code> (<code>from</code>), <code>p2</code>
 (<code>to</code>)</td>
 <td>直線 1</td>
 <td>p1, p2 を通る測地線</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>segment</code></td>
 <td><code>p1</code> (<code>from</code>), <code>p2</code>
 (<code>to</code>)</td>
 <td>直線 1</td>
 <td>p1 と p2 を結ぶ測地線分</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>ray</code></td>
 <td><code>p1</code> (<code>from</code>), <code>p2</code>
 (<code>to</code>)</td>
@@ -78,7 +78,7 @@
 <col style="width: 40%" />
 </colgroup>
 <thead>
-<tr class="header">
+<tr>
 <th>関数</th>
 <th>パラメータ (別名)</th>
 <th>戻り値</th>
@@ -86,21 +86,21 @@
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td><code>circle</code></td>
 <td><code>center</code> (<code>c</code>), <code>point</code>
 (<code>p</code>)</td>
 <td>円 1</td>
 <td>中心 <code>center</code> で <code>point</code> を通る円</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>circle_radius</code></td>
 <td><code>center</code> (<code>c</code>), <code>radius</code>
 (<code>r</code>)</td>
 <td>円 1</td>
 <td>中心 <code>center</code> で半径 <code>radius</code> の円</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>compass</code></td>
 <td><code>center</code> (<code>c</code>), <code>p1</code>,
 <code>p2</code></td>
@@ -118,7 +118,7 @@
 <col style="width: 27%" />
 </colgroup>
 <thead>
-<tr class="header">
+<tr>
 <th>関数</th>
 <th>パラメータ (別名)</th>
 <th>戻り値</th>
@@ -126,20 +126,20 @@
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td><code>intersection</code></td>
 <td><code>obj1</code> (<code>curve1</code>, <code>c1</code>),
 <code>obj2</code> (<code>curve2</code>, <code>c2</code>)</td>
 <td>点 1–2</td>
 <td>2 つの曲線の交点</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>point</code></td>
 <td><code>x</code>, <code>y</code>, 任意 <code>name</code></td>
 <td>点 1</td>
 <td>座標 <code>(x, y)</code> の自由点</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>number</code></td>
 <td><code>value</code>, 任意 <code>name</code></td>
 <td>数値 1</td>
@@ -156,7 +156,7 @@
 <col style="width: 32%" />
 </colgroup>
 <thead>
-<tr class="header">
+<tr>
 <th>関数</th>
 <th>パラメータ (別名)</th>
 <th>戻り値</th>
@@ -164,53 +164,53 @@
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td><code>midpoint</code></td>
 <td><code>p1</code>, <code>p2</code></td>
 <td>点 1</td>
 <td><code>p1</code> と <code>p2</code> の双曲中点</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>perpendicular</code></td>
 <td><code>line</code> (<code>base</code>), <code>point</code>
 (<code>p1</code>, <code>p</code>)</td>
 <td>直線 1</td>
 <td><code>point</code> を通り <code>line</code> に垂直な直線</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>perpendicular_bisector</code></td>
 <td><code>p1</code>, <code>p2</code></td>
 <td>直線 1</td>
 <td><code>p1</code> と <code>p2</code> の垂直二等分線</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>angle_bisector</code></td>
 <td><code>p1</code>, <code>vertex</code> (<code>v</code>),
 <code>p2</code></td>
 <td>半直線 1</td>
 <td>角 <code>p1-vertex-p2</code> の二等分線</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>equilateral_triangle</code></td>
 <td><code>p1</code>, <code>p2</code></td>
 <td>点 1</td>
 <td>正三角形の 3 番目の頂点</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>limiting_parallel</code></td>
 <td><code>line</code> (<code>base</code>), <code>point</code>
 (<code>p</code>)</td>
 <td>直線 1–2</td>
 <td><code>point</code> を通る極限平行線</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>common_perpendicular</code></td>
 <td><code>line1</code> (<code>l1</code>), <code>line2</code>
 (<code>l2</code>)</td>
 <td>直線 1</td>
 <td>超平行線の共通垂線</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>saccheri_summit</code></td>
 <td><code>p1</code> (<code>a</code>), <code>p2</code> (<code>b</code>),
 <code>height</code> (<code>h</code>)</td>
@@ -228,7 +228,7 @@
 <col style="width: 38%" />
 </colgroup>
 <thead>
-<tr class="header">
+<tr>
 <th>関数</th>
 <th>パラメータ (別名)</th>
 <th>戻り値</th>
@@ -236,20 +236,20 @@
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td><code>distance</code></td>
 <td><code>p1</code>, <code>p2</code></td>
 <td>数値 1</td>
 <td>双曲距離 <code>d(p1, p2)</code></td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>angle</code></td>
 <td><code>p1</code>, <code>vertex</code> (<code>v</code>),
 <code>p2</code></td>
 <td>数値 1</td>
 <td>角度（度）</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>sum</code></td>
 <td><code>$n1, $n2, ...</code> (位置引数)</td>
 <td>数値 1</td>
@@ -266,7 +266,7 @@
 <col style="width: 33%" />
 </colgroup>
 <thead>
-<tr class="header">
+<tr>
 <th>関数</th>
 <th>パラメータ</th>
 <th>戻り値</th>
@@ -274,7 +274,7 @@
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td><code>macro</code></td>
 <td><code>"Macro Name"</code>, <code>$arg1</code>, <code>$arg2</code>,
 …</td>

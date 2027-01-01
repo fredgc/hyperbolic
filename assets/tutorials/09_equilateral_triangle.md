@@ -1,7 +1,7 @@
 # 9. Equilateral Triangle
 
-Construct a hyperbolic equilateral triangle with base `AB`. Completing this
-tutorial unlocks the **Equilateral Triangle** tool.
+Construct an equilateral triangle with base `AB`. Completing this tutorial
+unlocks the **Equilateral Triangle** tool.
 
 ## 1. Setup Base Segment AB
 
@@ -28,6 +28,7 @@ from `A` and `B`.
 
 > tool = intersection
 > construct = intersection(obj1="circle", obj2="circle")
+> output
 
 ## 4. Construct the Remaining Sides
 
@@ -37,13 +38,14 @@ segment from `B` to `x1` to complete the equilateral triangle.
 > tool = segment
 > add = segment(p1="A", p2="x1")
 > add = segment(p1="B", p2="x1")
+> output
 
 ## 5. Hide the Construction Circles
 
 You can hide intermediate construction objects without deleting them (since
 `x1` still depends on the circles). Switch to the **Select** tool, select each
 circle, and click the **Hide** (eye) icon in the toolbar — or use the
-**Objects** list button in the top bar — to hide both circles.
+**Objects** list button in the top-right bar — to hide both circles.
 
 > hide_intermediates
 

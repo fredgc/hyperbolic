@@ -1273,5 +1273,34 @@
         "type": "int"
       }
     }
+  },
+  "geometryMenu": "Geometry",
+  "@geometryMenu": {
+    "description": "Drawer menu title for switching active geometry"
+  },
+  "geometryEuclidean": "Euclidean",
+  "@geometryEuclidean": {
+    "description": "Label for Euclidean plane geometry"
+  },
+  "geometrySpherical": "Spherical",
+  "@geometrySpherical": {
+    "description": "Label for spherical geometry"
+  },
+  "geometryHyperbolic": "Hyperbolic",
+  "@geometryHyperbolic": {
+    "description": "Label for hyperbolic geometry"
+  },
+  "geometryActiveLabel": "{name} (active)",
+  "@geometryActiveLabel": {
+    "description": "Menu label indicating the currently active geometry",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "undefinedIntersectionTooltip": "Undefined: objects do not intersect in the current geometry.",
+  "@undefinedIntersectionTooltip": {
+    "description": "Tooltip shown next to an intersection point whose defining objects do not intersect"
   }
 }

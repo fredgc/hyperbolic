@@ -40,7 +40,7 @@ Strahlen</h2>
 <col style="width: 43%" />
 </colgroup>
 <thead>
-<tr class="header">
+<tr>
 <th>Funktion</th>
 <th>Parameter (Aliase)</th>
 <th>Rückgabe</th>
@@ -48,21 +48,21 @@ Strahlen</h2>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td><code>line</code></td>
 <td><code>p1</code> (<code>from</code>), <code>p2</code>
 (<code>to</code>)</td>
 <td>1 Gerade</td>
 <td>Geodätische Gerade durch p1, p2</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>segment</code></td>
 <td><code>p1</code> (<code>from</code>), <code>p2</code>
 (<code>to</code>)</td>
 <td>1 Gerade</td>
 <td>Geodätische Strecke zwischen p1, p2</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>ray</code></td>
 <td><code>p1</code> (<code>from</code>), <code>p2</code>
 (<code>to</code>)</td>
@@ -82,7 +82,7 @@ drei optional <code>style=any</code>.</p>
 <col style="width: 41%" />
 </colgroup>
 <thead>
-<tr class="header">
+<tr>
 <th>Funktion</th>
 <th>Parameter (Aliase)</th>
 <th>Rückgabe</th>
@@ -90,21 +90,21 @@ drei optional <code>style=any</code>.</p>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td><code>circle</code></td>
 <td><code>center</code> (<code>c</code>), <code>point</code>
 (<code>p</code>)</td>
 <td>1 Kreis</td>
 <td>Kreis um <code>center</code> durch <code>point</code></td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>circle_radius</code></td>
 <td><code>center</code> (<code>c</code>), <code>radius</code>
 (<code>r</code>)</td>
 <td>1 Kreis</td>
 <td>Kreis um <code>center</code> mit Radius <code>radius</code></td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>compass</code></td>
 <td><code>center</code> (<code>c</code>), <code>p1</code>,
 <code>p2</code></td>
@@ -123,7 +123,7 @@ Objekte</h2>
 <col style="width: 33%" />
 </colgroup>
 <thead>
-<tr class="header">
+<tr>
 <th>Funktion</th>
 <th>Parameter (Aliase)</th>
 <th>Rückgabe</th>
@@ -131,20 +131,20 @@ Objekte</h2>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td><code>intersection</code></td>
 <td><code>obj1</code> (<code>curve1</code>, <code>c1</code>),
 <code>obj2</code> (<code>curve2</code>, <code>c2</code>)</td>
 <td>1 oder 2 Punkte</td>
 <td>Schnittpunkt(e) zweier Kurven</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>point</code></td>
 <td><code>x</code>, <code>y</code>, optional <code>name</code></td>
 <td>1 Punkt</td>
 <td>Freier Punkt bei <code>(x, y)</code></td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>number</code></td>
 <td><code>value</code>, optional <code>name</code></td>
 <td>1 Zahl</td>
@@ -162,7 +162,7 @@ Konstruktionen</h2>
 <col style="width: 34%" />
 </colgroup>
 <thead>
-<tr class="header">
+<tr>
 <th>Funktion</th>
 <th>Parameter (Aliase)</th>
 <th>Rückgabe</th>
@@ -170,53 +170,53 @@ Konstruktionen</h2>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td><code>midpoint</code></td>
 <td><code>p1</code>, <code>p2</code></td>
 <td>1 Punkt</td>
 <td>Hyperbolischer Mittelpunkt</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>perpendicular</code></td>
 <td><code>line</code> (<code>base</code>), <code>point</code>
 (<code>p1</code>, <code>p</code>)</td>
 <td>1 Gerade</td>
 <td>Senkrechte zu <code>line</code> durch <code>point</code></td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>perpendicular_bisector</code></td>
 <td><code>p1</code>, <code>p2</code></td>
 <td>1 Gerade</td>
 <td>Mittelsenkrechte von <code>p1</code> und <code>p2</code></td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>angle_bisector</code></td>
 <td><code>p1</code>, <code>vertex</code> (<code>v</code>),
 <code>p2</code></td>
 <td>1 Strahl</td>
 <td>Winkelhalbierende von <code>p1-vertex-p2</code></td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>equilateral_triangle</code></td>
 <td><code>p1</code>, <code>p2</code></td>
 <td>1 Punkt</td>
 <td>Dritter Eckpunkt des gleichseitigen △</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>limiting_parallel</code></td>
 <td><code>line</code> (<code>base</code>), <code>point</code>
 (<code>p</code>)</td>
 <td>1 oder 2 Geraden</td>
 <td>Grenzparallele(n) zu <code>line</code> durch <code>point</code></td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>common_perpendicular</code></td>
 <td><code>line1</code> (<code>l1</code>), <code>line2</code>
 (<code>l2</code>)</td>
 <td>1 Gerade</td>
 <td>Gemeinsame Senkrechte zweier Ultraparallelen</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>saccheri_summit</code></td>
 <td><code>p1</code> (<code>a</code>), <code>p2</code> (<code>b</code>),
 <code>height</code> (<code>h</code>)</td>
@@ -235,7 +235,7 @@ Saccheri-Vierecks</td>
 <col style="width: 45%" />
 </colgroup>
 <thead>
-<tr class="header">
+<tr>
 <th>Funktion</th>
 <th>Parameter (Aliase)</th>
 <th>Rückgabe</th>
@@ -243,20 +243,20 @@ Saccheri-Vierecks</td>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td><code>distance</code></td>
 <td><code>p1</code>, <code>p2</code></td>
 <td>1 Zahl</td>
 <td>Hyperbolischer Abstand <code>d(p1, p2)</code></td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>angle</code></td>
 <td><code>p1</code>, <code>vertex</code> (<code>v</code>),
 <code>p2</code></td>
 <td>1 Zahl</td>
 <td>Konformer Winkel in Grad</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>sum</code></td>
 <td><code>$n1, $n2, ...</code> (positional)</td>
 <td>1 Zahl</td>
@@ -273,7 +273,7 @@ Saccheri-Vierecks</td>
 <col style="width: 37%" />
 </colgroup>
 <thead>
-<tr class="header">
+<tr>
 <th>Funktion</th>
 <th>Parameter</th>
 <th>Rückgabe</th>
@@ -281,7 +281,7 @@ Saccheri-Vierecks</td>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td><code>macro</code></td>
 <td><code>"Macro Name"</code>, <code>$arg1</code>, <code>$arg2</code>,
 …</td>

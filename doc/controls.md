@@ -1,67 +1,102 @@
-# Hyperbolic Geometry Tool Controls
-
+---
+title: Toolbar Guide
 ---
 
-## 1. Viewport Navigation
+The toolbar is organized into six tool groups matching the layout from left to
+right. Click a tool button to activate it, or click the small dropdown arrow
+next to the active group to switch tools inside that group.
 
-* **Hyperbolic Dragging (Möbius Transformations)**: Click and drag directly on
-  the Poincaré disk to perform smooth Möbius transformations ($PSU(1,1)$). All
-  hyperbolic lines, circles, and ideal triangles dynamically preserve angles
-  and conformal hyperbolic distance.
+For details on numeric parameters and sliders, see **Numbers & Sliders**. For
+object properties and hiding/locking, see **Objects & Object List**.
 
-* **Euclidean Pan & Zoom**:
+## 1. Navigate (Select & View)
 
-  * **Mouse Wheel / Trackpad**: Scroll or pinch to zoom smoothly in or out.
+* **Select (`Esc`)**: Click objects to select, drag free or constrained points,
+  or drag derived objects using the constraint solver. Clicking the same spot
+  repeatedly cycles through overlapping objects.
 
-  * **Pan/Zoom Tool**: Select the **Pan/Zoom** tool and drag to pan the
-    Euclidean viewport.
+* **Möbius Move** *(Hyperbolic only)*: Drag anywhere on the disk to apply a
+  hyperbolic translation (isometry) that moves another region to the center
+  while preserving all hyperbolic distances and angles.
 
-  * **Reset View**: Click the **Reset View** button in the toolbar or View
-    menu to return to default origin and zoom.
+* **Pan & Zoom / 3D Rotate & Zoom (`Z`)**:
+  * In **Euclidean** and **Hyperbolic**, drag to pan and scroll/pinch to zoom.
+  * In **Spherical**, drag to rotate the 3D globe and scroll/pinch to zoom.
 
----
+* **Reset View (`Home`)**: Available in the **Navigate** menu to return to the
+  default center and zoom.
 
-## 2. Selection & Object Editing
+## 2. Points
 
-* **Selecting Objects**: Select the **Select** tool and click any point,
-  geodesic, circle, or number.
+* **Point (`P`)**: Place a free point on the canvas.
 
-* **Properties Bar**: When an object is selected, a banner appears above the
-  canvas displaying:
+* **Point on Object**: Place a point constrained to slide along an existing
+  line, ray, segment, or circle.
 
-  * Object type indicator chip.
+* **Midpoint**: Construct the midpoint between two points *(unlocked by
+  Tutorial 4)*.
 
-  * Inline editable **Name** field (supports tap-to-edit with Undo/Redo).
+* **Intersection (`I`)**: Click two lines or circles to mark their intersection
+  point(s).
 
-  * Interactive **Color Picker** swatch to choose any custom color.
+## 3. Lines
 
-  * **Lock / Unlock** toggle and **Delete** button.
+* **Line (`L`)**: Draw a full line (geodesic / great circle) through two points.
 
----
+* **Segment**: Draw a finite segment between two points.
 
-## 3. Dedicated Interactive Slider
+* **Ray**: Draw a ray starting at the first point and extending through the
+  second.
 
-* Located directly beneath the Poincaré disk canvas.
+* **Extend Line**: Extend an existing segment or ray into a full line.
 
-* **Inactive State**: When no number is selected, the slider is disabled with
-  an empty label.
+## 4. Circles
 
-* **Active State**: Clicking any numeric parameter in the Numbers panel binds
-  the slider to that number, updating the name, range, and current value.
+* **Circle (`C`)**: Click a center point, then a second point on the circle.
 
-* Drag the thumb or use the arrow buttons to smoothly adjust the parameter and
-  watch dependent geometric objects update in real time.
+* **Circle (Radius)**: Click a center point, then select an existing number
+  object in the Parameters panel as the radius.
 
-* **Changing Limits (Min / Max)**: Right-click or double-tap either end of
-  the slider (or right-click / long-press a number in the Numbers panel) to
-  open the **Limits** dialog and edit its minimum and maximum bounds.
+## 5. Construct
 
----
+Higher-level construction tools unlock as you complete the corresponding
+tutorials (or unlock all immediately via **Settings -> Show All Tools**):
 
-## 4. Settings & Help
+* **Equilateral Triangle**: Construct an equilateral triangle on a base pair
+  of points *(Tutorial 9)*.
 
-* Tap the **Settings** gear in the toolbar to adjust grid division parameters,
-  disk boundary styling, theme modes (Light/Dark/System), and active locale.
+* **Perp. Bisector**: Construct the perpendicular bisector of two points
+  *(Tutorial 4)*.
 
-* Open the **Help** menu for interactive guides, keyboard shortcut reference,
-  and documentation on Poincaré disk geometry.
+* **Angle Bisector**: Bisect the angle formed by three points *(Tutorial 6)*.
+
+* **Perpendicular**: Construct a line perpendicular to a given line through a
+  point *(Tutorials 7 & 8)*.
+
+* **Compass**: Transfer a distance between two points to a new center
+  *(Tutorial 10)*.
+
+## 6. Measure
+
+The **Measure** menu lives on the Parameters / Numbers panel:
+
+* **Free Number**: Show the **+** button to add a free parameter.
+
+* **Distance**: Measure distance between two points.
+
+* **Angle**: Measure the angle formed by three points (first, vertex, second).
+
+* **Coord X / Coord Y**: Measure coordinates (longitude/latitude on the
+  sphere).
+
+* **Sum Numbers**: Create a number equal to the sum of two or more selected
+  numbers.
+
+* **Reorder Numbers**: Toggle drag handles to reorder numbers in the panel.
+
+## Selected Object Bar & Shortcuts
+
+When an object is selected, the toolbar displays its name (click to rename),
+**Color** picker, **Hide/Show**, **Lock/Unlock**, and **Delete** controls.
+Standard shortcuts (`Ctrl+Z` Undo, `Ctrl+Y` Redo, `Ctrl+C`/`V`/`X`, `Ctrl+N`,
+`Ctrl+O`) are supported on desktop/web.

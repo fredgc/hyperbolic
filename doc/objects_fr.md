@@ -1,56 +1,52 @@
 ---
-title: Guide des objets géométriques
+title: Objets et liste des objets
 ---
 
-L'outil de dessin hyperbolique modélise les entités géométriques et les
-paramètres numériques dans le modèle du disque de Poincaré$\mathbb{D} = \{z
-\in \mathbb{C} : |z| < 1\}$.
+Chaque construction est bâtie à partir de quatre types d'objets : **points**,
+**droites** (droites complètes, demi-droites et segments), **cercles** et
+**nombres**.
 
-## 1. Points
+## Signification des objets selon la géométrie
 
-* **Points libres** : Sélectionnez l'outil **Point** et cliquez n'importe oùà
-  l'intérieur du disque unité. Les points libres peuventêtre déplacés partout
-  dans le disque.
+| Objet        | Euclidienne                   | Sphérique                           | Hyperbolique                         |
+| ------------ | ----------------------------- | ----------------------------------- | ------------------------------------ |
+| **Point**    | $(x, y)$ dans le plan plat    | Vecteur unitaire $(x, y, z)$        | Point dans le disque unité $|z|<1$   |
+| **Droite**   | Droite infinie                | Grand cercle complet                | Arc orthogonal ou diamètre du disque |
+| **Demi-dr.** | Demi-droite depuis l'origine  | Demi-grand cercle depuis l'origine  | Arc/diamètre vers un point idéal     |
+| **Segment**  | Segment droit fini            | Plus court arc de grand cercle      | Arc géodésique fini entre deux pts   |
+| **Cercle**   | Cercle euclidien ordinaire    | Lieu à longueur d'arc constante     | Cercle euclidien à centre décalé     |
+| **Angle**    | Angle planaire standard       | Angle entre tangentes des cercles   | Angle conforme entre les tangentes   |
+| **Distance** | $2\times$ longueur euclid.    | Longueur d'arc (max $\pi$)          | Métrique hyperbolique (non bornée)   |
 
-* **Points contraints** : Des points peuventêtre créésàl'intersection de deux
-  droites ou cerclesàl'aide de l'outil **Intersection**.
+## La boîte de dialogue Liste des objets
 
-* **Modifier des points** : Cliquez sur un point avec l'outil **Sélectionner**
-  pour afficher sa barre de propriétés. Vous pouvez le renommer, modifier sa
-  couleur ou changer son verrouillage.
+Ouvrez le bouton de la liste **Objets** en haut à droite pour inspecter et
+modifier chaque objet de la figure actuelle. Chaque ligne comprend :
 
-## 2. Droites et segments géodésiques
+* **Icône de couleur (à gauche)** : cliquez sur l'icône de l'objet pour
+  ouvrir un menu contextuel et modifier sa couleur de palette (prend en
+  charge Annuler/Rétablir).
 
-* **Droites hyperboliques** : Sélectionnez l'outil **Droite**, puis cliquez
-  sur deux points existants (ou sur des zones vides pour créer des points). La
-  droite géodésique traverse le disque orthogonalement au cercle limite.
+* **Nom modifiable** : cliquez sur le nom pour renommer l'objet directement.
 
-* **Segments** : Sélectionnez l'outil **Segment** et cliquez sur deux
-  extrémités pour créer un segment géodésique fini.
+* **Infobulle au survol** : survolez une ligne pour voir comment l'objet a
+  été créé (par exemple, *« Intersection de L1 et L2 »*, *« Segment passant
+  par P et Q »*, ou *« Cercle centré en A passant par B »*).
 
-* **Style et couleur** : Sélectionnez une droite ou un segment pour le
-  renommer ou personnaliser la couleur du tracédans la barre des propriétés.
+* **Indicateur non défini (`link_off`)** : apparaît à côté d'un point
+  d'intersection lorsque ses objets générateurs ne se coupent plus dans la
+  géométrie actuelle (par exemple, après un changement de géométrie).
 
-## 3. Cercles hyperboliques
+* **Afficher / Masquer (icône œil)** : bascule la visibilité sans supprimer
+  les objets dépendants. Les objets intermédiaires masqués restent des
+  contraintes actives.
 
-* **Création de cercles** : Sélectionnez l'outil **Cercle**. Cliquez sur le
-  premier point servant de centre hyperbolique, puis sur un second point pour
-  définir le rayon.
+* **Verrouiller / Déverrouiller (icône cadenas)** : fige la position ou la
+  valeur d'un objet. Le solveur de contraintes respecte les objets
+  verrouillés lors du déplacement d'autres parties de la construction.
 
-* **Propriétés** : Dans le modèle de Poincaré, les cercles hyperboliques
-  apparaissent comme des cercles euclidiens dont le centre est décalévers
-  l'origine du disque.
+## Sélection et parcours des objets
 
-## 4. Nombres et mesures
-
-* **Distance** : Sélectionnez l'outil **Distance** et cliquez sur deux points.
-  Un nouveau nombre représentant la distance hyperbolique s'ajouteàla liste.
-
-* **Angle** : Sélectionnez l'outil **Angle** et cliquez sur trois points pour
-  mesurer l'angle conforme hyperbolique.
-
-* **Paramètres libres** : Dans le panneau des nombres, cliquez sur **+** pour
-  ajouter un paramètre scalaire libre.
-
-* **Ajustement par curseur** : Cliquez sur un nombre dans le panneau pour
-  activer le curseur interactif situésous le canevas.
+Avec l'outil **Sélectionner** (`Esc`), cliquez sur un objet sur le canevas
+pour le sélectionner. Si plusieurs objets se superposent au même endroit,
+cliquer plusieurs fois les parcourt du plus proche au plus éloigné.

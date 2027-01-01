@@ -398,7 +398,7 @@ class MacroExtractor {
         LineStyle.ray => 'ray',
         _ => 'line',
       };
-      final out = allocVar(c.lineId, cmd == 'segment' ? 's1' : 'l1');
+      final out = allocVar(c.lineId, cmd == 'segment' ? 's1' : 'L1');
       return '> \$$out = $cmd(p1=\$$p1, p2=\$$p2)';
     }
 
@@ -439,7 +439,7 @@ class MacroExtractor {
       final line = varNames[c.baseLineId];
       final pt = varNames[c.pointId];
       if (line == null || pt == null) return null;
-      final out = allocVar(c.lineId, 'l1');
+      final out = allocVar(c.lineId, 'L1');
       return '> \$$out = perpendicular(line=\$$line, point=\$$pt)';
     }
 
@@ -447,7 +447,7 @@ class MacroExtractor {
       final p1 = varNames[c.p1Id];
       final p2 = varNames[c.p2Id];
       if (p1 == null || p2 == null) return null;
-      final out = allocVar(c.lineId, 'l1');
+      final out = allocVar(c.lineId, 'L1');
       return '> \$$out = perpendicular_bisector(p1=\$$p1, p2=\$$p2)';
     }
 
@@ -473,7 +473,7 @@ class MacroExtractor {
       final pt = varNames[c.pointId];
       if (line == null || pt == null) return null;
       if (c.index == 0) {
-        final out = allocVar(c.lineId, 'l1');
+        final out = allocVar(c.lineId, 'L1');
         return '> \$$out = limiting_parallel(line=\$$line, point=\$$pt)';
       } else {
         final dummy = allocVar('__skip_${c.id}', 'l0');
@@ -486,7 +486,7 @@ class MacroExtractor {
       final l1 = varNames[c.line1Id];
       final l2 = varNames[c.line2Id];
       if (l1 == null || l2 == null) return null;
-      final out = allocVar(c.lineId, 'l1');
+      final out = allocVar(c.lineId, 'L1');
       return '> \$$out = common_perpendicular(line1=\$$l1, line2=\$$l2)';
     }
 

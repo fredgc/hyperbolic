@@ -1,4 +1,6 @@
 import 'dart:math' as math;
+import '../geometry.dart';
+import '../geometry_engine.dart';
 import '../objects/objects.dart';
 import '../printer.dart';
 import '../transform.dart';
@@ -14,6 +16,9 @@ import 'measurement_constraints.dart';
 class ConstraintGraph implements ConstraintLookup {
   final Map<String, SceneObject> _objects = {};
   final Map<String, Constraint> _constraints = {};
+
+  @override
+  GeometryKind geometry = GeometryKind.hyperbolic;
 
   // Cached topological order of constraints
   List<Constraint>? _cachedTopologicalOrder;
@@ -311,6 +316,7 @@ class ConstraintGraph implements ConstraintLookup {
   bool dragPoint(
     String pointObjectId,
     HyperbolicPoint targetPos, {
+    SpherePoint? sphereTarget,
     int maxIterations = 12,
     double tolerance = 1e-4,
     double damping = 1e-3,
@@ -326,7 +332,8 @@ class ConstraintGraph implements ConstraintLookup {
     final validIntersections = _captureValidIntersections();
     final double lockTol = tolerance;
 
-    final safeTarget = targetPos.isInsideDisk
+    final safeTarget =
+        (geometry != GeometryKind.hyperbolic || targetPos.isInsideDisk)
         ? targetPos
         : HyperbolicPoint.nearBoundary(
             targetPos.normalized().x,
@@ -348,20 +355,83 @@ class ConstraintGraph implements ConstraintLookup {
     if (isFreePoint) {
       bool tryMoveFreePoint(HyperbolicPoint candidate) {
         snapshot.restore(this);
-        final clampedCandidate = candidate.isInsideDisk
+        final clampedCandidate =
+            (geometry != GeometryKind.hyperbolic || candidate.isInsideDisk)
             ? candidate
             : HyperbolicPoint.nearBoundary(
                 candidate.normalized().x,
                 candidate.normalized().y,
                 1e-12,
               );
-        targetPtObj.point = clampedCandidate;
+        if (geometry == GeometryKind.spherical && sphereTarget != null) {
+          targetPtObj.setSpherePoint(sphereTarget);
+        } else {
+          targetPtObj.point = clampedCandidate;
+          if (geometry == GeometryKind.spherical) {
+            targetPtObj.setSpherePoint(
+              SphericalGeometry.fromDiskCoords(
+                clampedCandidate.x,
+                clampedCandidate.y,
+              ),
+            );
+          }
+        }
         evaluateAll();
 
         final driftedLocks = lockedTargets
             .where((t) => t.maxAbsError() > lockTol)
             .toList();
         if (driftedLocks.isNotEmpty) {
+          // Exact closed-form preservation for a single locked spherical
+          // distance between the dragged point and another free point.
+          if (geometry == GeometryKind.spherical && driftedLocks.length == 1) {
+            final lockTarget = driftedLocks.first;
+            final lockObj = getObject(lockTarget.objectId);
+            if (lockObj is NumberObject && lockObj.constraintId != null) {
+              final lc = _constraints[lockObj.constraintId!];
+              if (lc is DistanceMeasurementConstraint &&
+                  (lc.p1Id == pointObjectId || lc.p2Id == pointObjectId)) {
+                final otherId = lc.p1Id == pointObjectId ? lc.p2Id : lc.p1Id;
+                final otherPt = getPoint(otherId);
+                final otherFree =
+                    otherPt != null &&
+                    !otherPt.locked &&
+                    (otherPt.constraintId == null ||
+                        _constraints[otherPt.constraintId!]
+                            is FreePointConstraint);
+                if (otherFree) {
+                  final sA = targetPtObj.effectiveSpherePoint;
+                  final sB = otherPt.effectiveSpherePoint;
+                  final normal =
+                      sA.greatCircleNormal(sB) ??
+                      sA.greatCircleNormal(
+                        sA.x.abs() < 0.9
+                            ? const SpherePoint(1, 0, 0)
+                            : const SpherePoint(0, 1, 0),
+                      )!;
+                  final tangent = SpherePoint.normalized(
+                    normal.cross(sA).x,
+                    normal.cross(sA).y,
+                    normal.cross(sA).z,
+                  );
+                  final dist = (lockTarget as _NumberResidualTarget).target
+                      .clamp(0.0, math.pi);
+                  final c = math.cos(dist);
+                  final s = math.sin(dist);
+                  otherPt.setSpherePoint(
+                    SpherePoint.normalized(
+                      sA.x * c + tangent.x * s,
+                      sA.y * c + tangent.y * s,
+                      sA.z * c + tangent.z * s,
+                    ),
+                  );
+                  evaluateAll();
+                  return _maxTargetError(lockedTargets) <= lockTol &&
+                      _allIntersectionsValid(validIntersections);
+                }
+              }
+            }
+          }
           final otherParams = getUnlockedAncestorParamsForObjects(
             driftedLocks.map((t) => t.objectId),
             excludedIds: {pointObjectId},
@@ -482,14 +552,47 @@ class ConstraintGraph implements ConstraintLookup {
           circleObj.circle != null &&
           angleNum != null &&
           !angleNum.locked) {
-        final mobius = MobiusTransform.translationOnly(
-          circleObj.circle!.hyperbolicCenter,
-        );
-        final w = mobius.apply(safeTarget);
-        if (w.magnitudeSquared > 1e-18) {
-          final targetAngle = math
-              .atan2(w.y, w.x)
-              .clamp(angleNum.min, angleNum.max);
+        final center = circleObj.circle!.hyperbolicCenter;
+        double? rawAngle;
+        if (geometry == GeometryKind.euclidean) {
+          final dx = safeTarget.x - center.x;
+          final dy = safeTarget.y - center.y;
+          if (dx * dx + dy * dy > 1e-18) {
+            rawAngle = math.atan2(dy, dx);
+          }
+        } else if (geometry == GeometryKind.spherical) {
+          final sc = SphericalGeometry.fromDiskCoords(center.x, center.y);
+          final sp =
+              sphereTarget ??
+              SphericalGeometry.fromDiskCoords(safeTarget.x, safeTarget.y);
+          final ref = sc.z.abs() < 0.9
+              ? const SpherePoint(0, 0, 1)
+              : const SpherePoint(1, 0, 0);
+          final d = ref.dot(sc);
+          final e1 = SpherePoint.normalized(
+            ref.x - d * sc.x,
+            ref.y - d * sc.y,
+            ref.z - d * sc.z,
+          );
+          final e2 = sc.cross(e1);
+          final pd = sp.dot(sc);
+          final tan = SpherePoint(
+            sp.x - pd * sc.x,
+            sp.y - pd * sc.y,
+            sp.z - pd * sc.z,
+          );
+          if (tan.norm > 1e-12) {
+            rawAngle = math.atan2(tan.dot(e2), tan.dot(e1));
+          }
+        } else {
+          final mobius = MobiusTransform.translationOnly(center);
+          final w = mobius.apply(safeTarget);
+          if (w.magnitudeSquared > 1e-18) {
+            rawAngle = math.atan2(w.y, w.x);
+          }
+        }
+        if (rawAngle != null) {
+          final targetAngle = rawAngle.clamp(angleNum.min, angleNum.max);
           angleNum.value = targetAngle;
           evaluateAll();
           if (_maxTargetError(lockedTargets) <= lockTol &&
@@ -527,7 +630,8 @@ class ConstraintGraph implements ConstraintLookup {
 
     bool tryMoveConstrainedPoint(HyperbolicPoint candidate) {
       snapshot.restore(this);
-      final clampedCandidate = candidate.isInsideDisk
+      final clampedCandidate =
+          (geometry != GeometryKind.hyperbolic || candidate.isInsideDisk)
           ? candidate
           : HyperbolicPoint.nearBoundary(
               candidate.normalized().x,
@@ -724,6 +828,81 @@ class ConstraintGraph implements ConstraintLookup {
       return false;
     }
 
+    // Closed-form spherical distance solve: avoids stereographic step bias
+    // and antipodal overshoot near d = pi (where gradient vanishes).
+    if (geometry == GeometryKind.spherical &&
+        c is DistanceMeasurementConstraint &&
+        lockedTargets.isEmpty) {
+      final p1Obj = getPoint(c.p1Id);
+      final p2Obj = getPoint(c.p2Id);
+      final p1Free =
+          p1Obj != null &&
+          !p1Obj.locked &&
+          (p1Obj.constraintId == null ||
+              _constraints[p1Obj.constraintId!] is FreePointConstraint);
+      final p2Free =
+          p2Obj != null &&
+          !p2Obj.locked &&
+          (p2Obj.constraintId == null ||
+              _constraints[p2Obj.constraintId!] is FreePointConstraint);
+      if (p1Obj != null && p2Obj != null && (p1Free || p2Free)) {
+        final targetDist = safeTarget.clamp(0.0, math.pi);
+        var s1 = p1Obj.effectiveSpherePoint;
+        var s2 = p2Obj.effectiveSpherePoint;
+
+        // Pick great-circle tangent direction from s1 toward s2.
+        final normal =
+            s1.greatCircleNormal(s2) ??
+            s1.greatCircleNormal(
+              s1.x.abs() < 0.9
+                  ? const SpherePoint(1, 0, 0)
+                  : const SpherePoint(0, 1, 0),
+            )!;
+        final t1 = SpherePoint.normalized(
+          normal.cross(s1).x,
+          normal.cross(s1).y,
+          normal.cross(s1).z,
+        );
+
+        SpherePoint moveAlong(SpherePoint origin, SpherePoint dir, double d) {
+          final cosD = math.cos(d);
+          final sinD = math.sin(d);
+          return SpherePoint.normalized(
+            origin.x * cosD + dir.x * sinD,
+            origin.y * cosD + dir.y * sinD,
+            origin.z * cosD + dir.z * sinD,
+          );
+        }
+
+        final curDist = s1.arcLength(s2);
+        if (p1Free && p2Free) {
+          final mid = moveAlong(s1, t1, curDist / 2.0);
+          final tMid = SpherePoint.normalized(
+            normal.cross(mid).x,
+            normal.cross(mid).y,
+            normal.cross(mid).z,
+          );
+          final newS1 = moveAlong(mid, tMid, -targetDist / 2.0);
+          final newS2 = moveAlong(mid, tMid, targetDist / 2.0);
+          p1Obj.setSpherePoint(newS1);
+          p2Obj.setSpherePoint(newS2);
+        } else if (p2Free) {
+          final newS2 = moveAlong(s1, t1, targetDist);
+          p2Obj.setSpherePoint(newS2);
+        } else {
+          final newS1 = moveAlong(s2, t1, -targetDist);
+          p1Obj.setSpherePoint(newS1);
+        }
+        evaluateAll();
+        if (_allIntersectionsValid(validIntersections)) {
+          lastEditedNumberId = numberObjectId;
+          return true;
+        }
+        snapshot.restore(this);
+        evaluateAll();
+      }
+    }
+
     // Constrained number (measurement): solve via unlocked ancestors
     final params = getUnlockedAncestorParamsForObjects([numberObjectId]);
     if (params.isEmpty) return false;
@@ -814,7 +993,8 @@ class ConstraintGraph implements ConstraintLookup {
     final paramDescriptors = <_ParamRef>[];
     for (final p in params) {
       if (p is PointObject) {
-        if (p.point.isNearBoundary || p.point.magnitude > 0.5) {
+        if (geometry == GeometryKind.hyperbolic &&
+            (p.point.isNearBoundary || p.point.magnitude > 0.5)) {
           paramDescriptors.add(_ParamRef(p, _ParamType.pointAngle));
           paramDescriptors.add(_ParamRef(p, _ParamType.pointLogDeficit));
         } else {
@@ -845,7 +1025,8 @@ class ConstraintGraph implements ConstraintLookup {
             paramDescriptors[j + 1].type == _ParamType.pointY &&
             identical(ref.object, paramDescriptors[j + 1].object)) {
           final ptObj = ref.object as PointObject;
-          if (ptObj.point.isNearBoundary || ptObj.point.magnitude > 0.5) {
+          if (geometry == GeometryKind.hyperbolic &&
+              (ptObj.point.isNearBoundary || ptObj.point.magnitude > 0.5)) {
             paramDescriptors[j] = _ParamRef(ptObj, _ParamType.pointAngle);
             paramDescriptors[j + 1] = _ParamRef(
               ptObj,
@@ -968,7 +1149,7 @@ class ConstraintGraph implements ConstraintLookup {
 
       for (final p in params) {
         if (p is PointObject) {
-          if (!p.point.isInsideDisk) {
+          if (geometry == GeometryKind.hyperbolic && !p.point.isInsideDisk) {
             final unit = p.point.normalized();
             p.point = HyperbolicPoint.nearBoundary(unit.x, unit.y, 1e-12);
           }
@@ -1090,12 +1271,14 @@ class _ParamRef {
   void set(double val) {
     switch (type) {
       case _ParamType.pointX:
-        final pt = (object as PointObject).point;
-        (object as PointObject).point = HyperbolicPoint(val, pt.y);
+        final ptObj = object as PointObject;
+        ptObj.point = HyperbolicPoint(val, ptObj.point.y);
+        ptObj.spherePoint = null;
         break;
       case _ParamType.pointY:
-        final pt = (object as PointObject).point;
-        (object as PointObject).point = HyperbolicPoint(pt.x, val);
+        final ptObj = object as PointObject;
+        ptObj.point = HyperbolicPoint(ptObj.point.x, val);
+        ptObj.spherePoint = null;
         break;
       case _ParamType.pointAngle:
         final ptObj = object as PointObject;
@@ -1105,12 +1288,14 @@ class _ParamRef {
           math.sin(val),
           d,
         );
+        ptObj.spherePoint = null;
         break;
       case _ParamType.pointLogDeficit:
         final ptObj = object as PointObject;
         final (ux, uy) = ptObj.point.unitDirection;
         final d = math.exp(val.clamp(-690.0, -1e-6));
         ptObj.point = HyperbolicPoint.nearBoundary(ux, uy, d);
+        ptObj.spherePoint = null;
         break;
       case _ParamType.numberValue:
         (object as NumberObject).value = val;
@@ -1121,6 +1306,7 @@ class _ParamRef {
 
 class _GraphSnapshot {
   final Map<String, HyperbolicPoint> _points = {};
+  final Map<String, SpherePoint?> _spherePoints = {};
   final Map<String, bool> _visibilities = {};
   final Map<String, double> _numbers = {};
 
@@ -1132,6 +1318,7 @@ class _GraphSnapshot {
       snap._visibilities[obj.id] = obj.visible;
       if (obj is PointObject) {
         snap._points[obj.id] = obj.point;
+        snap._spherePoints[obj.id] = obj.spherePoint;
       } else if (obj is NumberObject) {
         snap._numbers[obj.id] = obj.value;
       }
@@ -1146,6 +1333,7 @@ class _GraphSnapshot {
       if (obj is PointObject) {
         final pt = _points[obj.id];
         if (pt != null) obj.point = pt;
+        obj.spherePoint = _spherePoints[obj.id];
       } else if (obj is NumberObject) {
         final val = _numbers[obj.id];
         if (val != null) obj.value = val;

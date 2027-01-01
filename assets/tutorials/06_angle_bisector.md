@@ -1,7 +1,7 @@
 # 6. Angle Bisector
 
-Bisect a hyperbolic angle using straightedge and compass. Completing this
-tutorial unlocks the **Angle Bisector** tool.
+Bisect an angle using straightedge and compass. Completing this tutorial
+unlocks the **Angle Bisector** tool.
 
 ## 1. Setup Two Rays Sharing Point A
 
@@ -9,7 +9,7 @@ We start with two rays sharing vertex `A`, drawn in strong colors. Click
 Continue.
 
 > reset
-> setup: point(name="A", x=0.0, y=0.0, color="red"), point(name="P", x=0.5, y=0.0, color="red"), point(name="Q", x=0.22, y=0.45, color="red"), line(name="AP", p1="A", p2="P", style="ray", color="blue"), line(name="AQ", p1="A", p2="Q", style="ray", color="blue")
+> setup: point(name="A", x=0.0, y=0.0, color="red"), point(name="P", x=0.5, y=0.0, color="red"), point(name="Q", x=0.22, y=0.45, color="red"), line(name="AP", p1="A", p2="P", style="ray"), line(name="AQ", p1="A", p2="Q", style="ray")
 > ok
 
 ## 2. Construct an Auxiliary Circle
@@ -62,6 +62,7 @@ toolbar.
 
 > tool = line
 > construct = angle_bisector(p1="P", vertex="A", p2="Q")
+> output
 
 ## 7. Tutorial Complete
 

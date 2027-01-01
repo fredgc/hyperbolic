@@ -6,11 +6,13 @@ import 'package:go_router/go_router.dart';
 
 import 'drive.dart';
 import 'file_holder.dart';
+import 'geometry.dart';
 import 'l10n/l10n_extension.dart';
 import 'local_file.dart';
 import 'local_macro.dart';
 import 'menus.dart';
 import 'name.dart';
+import 'navigation.dart';
 import 'printer.dart';
 import 'recent_file.dart';
 import 'scene.dart';
@@ -41,6 +43,7 @@ class FileAndScene {
 
 class FileManager {
   final Settings settings;
+  GeometryKind defaultGeometry;
   ValueNotifier<bool> unsaved = ValueNotifier(false);
   ValueNotifier<TutorialController?> activeTutorial = ValueNotifier(null);
   FileAndScene? _stashedUserScene;
@@ -52,14 +55,40 @@ class FileManager {
   bool isTesting = false;
   bool _checkedInitialBaseUri = false;
 
+  /// Builds the `/scene` route preserving active `drive` ID and non-default
+  /// `geometry` query parameters (works on staging, localhost, and production).
+  String buildSceneRoute({GeometryKind? geometry}) {
+    final params = <String, String>{};
+    final g = geometry ?? current.scene?.data.geometry ?? defaultGeometry;
+    if (g != GeometryKind.hyperbolic) {
+      params['geometry'] = g.id;
+    }
+    if (current.holder is DriveHolder && current.holder.id.isNotEmpty) {
+      params['drive'] = current.holder.id;
+    }
+    return Uri(
+      path: '/scene',
+      queryParameters: params.isEmpty ? null : params,
+    ).toString();
+  }
+
+  /// Updates the browser address bar to match the active scene's `geometry`
+  /// and `drive` ID without triggering a reload or changing the host.
+  void syncAddressBar({GeometryKind? geometry}) {
+    final ctx = _context.context;
+    if (ctx == null || !ctx.mounted) return;
+    fixAddressBar(ctx, buildSceneRoute(geometry: geometry));
+  }
+
   void _resetRouteToScene() {
     final ctx = _context.context;
     if (ctx == null || !ctx.mounted) return;
     final router = GoRouter.maybeOf(ctx);
     if (router == null) return;
+    final target = buildSceneRoute();
     final currentUri = router.routerDelegate.currentConfiguration.uri;
-    if (currentUri.path != '/scene' || currentUri.query.isNotEmpty) {
-      router.go('/scene');
+    if (currentUri.toString() != target) {
+      router.go(target);
     }
   }
 
@@ -153,7 +182,8 @@ class FileManager {
   RecentFiles recentMacros = RecentFiles(storageKey: 'recent_macros');
   MyDriveAccess driveAccess = MyDriveAccess();
 
-  FileManager(this.settings);
+  FileManager(this.settings, {GeometryKind? defaultGeometry})
+    : defaultGeometry = defaultGeometry ?? GeometryKind.fromUri(Uri.base);
 
   LoadingStatus get status {
     return _status;
@@ -226,9 +256,17 @@ class FileManager {
     initUnsavedCallback(this);
 
     if (current.holder.kind != FileKind.tutorial) {
-      current.scene = SceneView(this, settings, SceneData());
+      current.scene = SceneView(
+        this,
+        settings,
+        SceneData(geometry: defaultGeometry),
+      );
     }
-    previous.scene = SceneView(this, settings, SceneData());
+    previous.scene = SceneView(
+      this,
+      settings,
+      SceneData(geometry: defaultGeometry),
+    );
 
     status = LoadingStatus.initialized;
     bool loadedFromIntent = false;
@@ -518,8 +556,9 @@ class FileManager {
       SceneData scene;
       Tutorial? tutorial;
       if (isScript) {
-        tutorial = Tutorial.fromMarkdown(blob);
-        scene = SceneData();
+        final targetGeometry = current.scene?.data.geometry ?? defaultGeometry;
+        tutorial = Tutorial.fromMarkdown(blob, geometry: targetGeometry);
+        scene = SceneData(geometry: targetGeometry);
         scene.title = tutorial.title;
         holder.title = tutorial.title;
       } else {
@@ -530,7 +569,7 @@ class FileManager {
         _stashedUserScene?.dispose();
         _stashedUserScene = null;
         if (blob == "") {
-          scene = SceneData();
+          scene = SceneData(geometry: defaultGeometry);
         } else {
           scene = SceneData.fromJsonString(blob);
         }
@@ -541,6 +580,7 @@ class FileManager {
         return;
       }
       if (!isScript) {
+        syncAddressBar(geometry: scene.geometry);
         if (holder is DriveHolder &&
             holder.title.isNotEmpty &&
             holder.title != "-unknown-") {
@@ -1105,10 +1145,12 @@ class FileManager {
     final currentLang = LocaleController.localeKey(
       LocaleController.currentLocale.value,
     );
+    final geom = current.scene?.data.geometry ?? GeometryKind.hyperbolic;
     menu.items = [
       for (var tutorial in builtInTutorials)
         MyMenuItem(
           tutorial.titleForLocale(currentLang),
+          tip: tutorial.descriptionForGeometry(geom),
           callback: () {
             loadFile(tutorial);
           },
@@ -1275,35 +1317,36 @@ class RecentTabState extends State<RecentTab> {
         UploadRow(widget.load, widget.current, recent: widget.recent),
         ClipboardRow(widget.load),
         for (var (index, r) in widget.recent.toList().indexed)
-          ListTile(
-            key: ValueKey('open-recent-$index'),
-            leading: const Icon(Icons.file_open),
-            onTap: () {
-              // Log.files.log("BLUE: recent choosen $r");
-              Navigator.of(context).pop(r);
-              // Log.files.log("BLUE: After pop - recent $r.");
-            },
-            title: Text(
-              r.userDescription(),
-              softWrap: false,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-            trailing: IconButton(
-              key: ValueKey('forget-recent-$index'),
-              icon: const Icon(Icons.playlist_remove),
-              // Other possible icons:
-              // Icons.bookmark_remove, highlight_remove, playlist_remove,
-              // remove_circle,
-              tooltip: context.l10n.removeFromRecentTooltip,
-              onPressed: () {
-                setState(() {
-                  // Log.files.log("BLUE: button remove recent $r");
-                  widget.recent.remove(r);
-                });
+          if (r.kind != FileKind.tutorial)
+            ListTile(
+              key: ValueKey('open-recent-$index'),
+              leading: const Icon(Icons.file_open),
+              onTap: () {
+                // Log.files.log("BLUE: recent choosen $r");
+                Navigator.of(context).pop(r);
+                // Log.files.log("BLUE: After pop - recent $r.");
               },
+              title: Text(
+                r.userDescription(),
+                softWrap: false,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+              trailing: IconButton(
+                key: ValueKey('forget-recent-$index'),
+                icon: const Icon(Icons.playlist_remove),
+                // Other possible icons:
+                // Icons.bookmark_remove, highlight_remove, playlist_remove,
+                // remove_circle,
+                tooltip: context.l10n.removeFromRecentTooltip,
+                onPressed: () {
+                  setState(() {
+                    // Log.files.log("BLUE: button remove recent $r");
+                    widget.recent.remove(r);
+                  });
+                },
+              ),
             ),
-          ),
       ],
     );
   }

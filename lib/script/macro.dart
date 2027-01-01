@@ -1071,7 +1071,7 @@ class MacroRunner {
             }
             final prefix = style == LineStyle.segment
                 ? 's1'
-                : (style == LineStyle.ray ? 'r1' : 'l1');
+                : (style == LineStyle.ray ? 'r1' : 'L1');
             final id = SceneView.nextObjectId('line');
             final obj = LineObject(
               id: id,
@@ -1357,7 +1357,7 @@ class MacroRunner {
             final id = SceneView.nextObjectId('perp');
             final ln = LineObject(
               id: id,
-              name: nextName(out0 ?? 'l1'),
+              name: nextName(out0 ?? 'L1'),
               lineStyle: LineStyle.fullLine,
               color: color,
             );
@@ -1398,7 +1398,7 @@ class MacroRunner {
             final id = SceneView.nextObjectId('pbis');
             final ln = LineObject(
               id: id,
-              name: nextName(out0 ?? 'l1'),
+              name: nextName(out0 ?? 'L1'),
               lineStyle: LineStyle.fullLine,
               color: color,
             );
@@ -1514,7 +1514,7 @@ class MacroRunner {
               final id1 = SceneView.nextObjectId('lpar');
               final ln1 = LineObject(
                 id: id1,
-                name: nextName(out0 ?? 'l1'),
+                name: nextName(out0 ?? 'L1'),
                 lineStyle: LineStyle.fullLine,
                 color: color,
               );
@@ -1585,7 +1585,7 @@ class MacroRunner {
             final id = SceneView.nextObjectId('cperp');
             final ln = LineObject(
               id: id,
-              name: nextName(out0 ?? 'l1'),
+              name: nextName(out0 ?? 'L1'),
               lineStyle: LineStyle.fullLine,
               color: color,
             );

@@ -7,6 +7,19 @@ Dibujo de Geometría Hiperbólica**. Puede volver a abrir esta página en
 cualquier momento desde el menú **Ayuda (?)** o la barra lateral **Ayuda y
 documentación**.
 
+## Versión 2.1
+
+-   **Geometrías euclidiana y esférica:** Se agregó soporte para la geometría
+    plana euclidiana y la geometría esférica (esfera unitaria con círculos
+    máximos, semirrectas de medio círculo máximo, rotación/zoom 3D, hemisferio
+    trasero tenue, distancias de longitud de arco y coordenadas de
+    latitud/longitud).
+
+-   **Selección por URL y archivo:** Inicie directamente en otra geometría con
+    `?geometry=euclidean` o `?geometry=spherical` (o los subdominios
+    `euclid.gchouse.org` y `sphere.gchouse.org`). Los archivos guardados
+    recuerdan la geometría que usan.
+
 ## Versión 2.0 (Primera versión pública)
 
 Esta es la primera versión pública de la **Herramienta de Dibujo de Geometría

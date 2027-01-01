@@ -8,6 +8,8 @@ import '../color.dart';
 import '../constraints/constraints.dart';
 import '../edit.dart';
 import '../file_manager.dart';
+import '../geometry.dart';
+import '../geometry_engine.dart';
 import '../l10n/l10n_extension.dart';
 import '../name.dart';
 import '../objects/objects.dart';
@@ -20,7 +22,7 @@ import 'scene_data.dart';
 enum HyperbolicTool {
   select('Select', Icons.near_me, 'Esc'),
   moveDisk('Möbius Move', Icons.open_with, 'H'),
-  panZoom('Pan & Zoom', Icons.zoom_in),
+  panZoom('Pan & Zoom', Icons.zoom_in, 'Z'),
   point('Point', Icons.lens, 'P'),
   pointOnLine('Point on Object', Icons.control_point),
   midpoint('Midpoint', Icons.adjust, 'M'),
@@ -76,7 +78,7 @@ enum HyperbolicTool {
       case HyperbolicTool.line:
       case HyperbolicTool.perpendicular:
       case HyperbolicTool.perpendicularBisector:
-        return 'l1';
+        return 'L1';
       case HyperbolicTool.segment:
         return 's1';
       case HyperbolicTool.ray:
@@ -85,7 +87,7 @@ enum HyperbolicTool {
       case HyperbolicTool.circle:
       case HyperbolicTool.circleRadius:
       case HyperbolicTool.compass:
-        return 'c1';
+        return 'C1';
       case HyperbolicTool.measureDistance:
         return 'd1';
       case HyperbolicTool.measureAngle:
@@ -342,7 +344,17 @@ class SceneView {
   HyperbolicPoint? _dragStartViewPos;
   MobiusTransform? _dragStartMobius;
   SceneObject? _draggingObject;
+  SceneObject? _draggingLabelObject;
+  Offset? _labelDragStartPos;
+  Offset? _labelDragStartOffset;
+  Offset? _labelDragGrabOffset;
+  double? _labelDragStartLabelPos;
+  bool _labelDragPinnedPos = false;
+  final Map<String, Rect> labelRects = {};
+  final Map<String, double> lastAutoLabelPos = {};
   bool _isDraggingDisk = false;
+  bool _draggingSphereBackHalf = false;
+  bool _draggingSphereCrossedHorizon = false;
 
   final NameGuess nameGuess = NameGuess();
   HyperbolicTool? _nameTool;
@@ -361,9 +373,7 @@ class SceneView {
   void ensureToolListener() {
     currentTool.removeListener(updateDefaultNameForCurrentTool);
     currentTool.addListener(updateDefaultNameForCurrentTool);
-    if (_nameTool != currentTool.value ||
-        (currentTool.value.defaultNamePrefix != null &&
-            currentName.value.trim().isEmpty)) {
+    if (_nameTool != currentTool.value) {
       updateDefaultNameForCurrentTool();
     }
   }
@@ -388,6 +398,11 @@ class SceneView {
     if (isActiveToolTarget && _nameTool != currentTool.value) {
       updateDefaultNameForCurrentTool();
     }
+    if (isActiveToolTarget &&
+        _nameTool == currentTool.value &&
+        currentName.value.trim().isEmpty) {
+      return '';
+    }
     final seed = (isActiveToolTarget && currentName.value.trim().isNotEmpty)
         ? currentName.value.trim()
         : defaultPrefix;
@@ -397,18 +412,21 @@ class SceneView {
   void _afterCreation(String createdName, {required bool isActiveToolTarget}) {
     _nameTool = currentTool.value;
     if (isActiveToolTarget) {
-      currentName.value = NameGuess.nextAvailableName(
-        createdName,
-        data.objects.map((o) => o.name),
-      );
+      currentName.value = createdName.isEmpty
+          ? ''
+          : NameGuess.nextAvailableName(
+              createdName,
+              data.objects.map((o) => o.name),
+            );
     } else if (currentTool.value.defaultNamePrefix != null) {
-      final seed = currentName.value.trim().isNotEmpty
-          ? currentName.value.trim()
-          : currentTool.value.defaultNamePrefix!;
-      currentName.value = NameGuess.nextAvailableName(
-        seed,
-        data.objects.map((o) => o.name),
-      );
+      if (currentName.value.trim().isEmpty) {
+        currentName.value = '';
+      } else {
+        currentName.value = NameGuess.nextAvailableName(
+          currentName.value.trim(),
+          data.objects.map((o) => o.name),
+        );
+      }
     }
   }
 
@@ -489,7 +507,8 @@ class SceneView {
     if (hitObj != null && expected.kind.matches(hitObj)) {
       pickedId = hitObj.id;
     } else if (expected.kind == MacroInputKind.point &&
-        diskPt.magnitudeSquared < 1.0) {
+        (data.geometry != GeometryKind.hyperbolic ||
+            diskPt.magnitudeSquared < 1.0)) {
       pickedId = createFreePoint(diskPt).id;
     }
     if (pickedId == null) return;
@@ -754,9 +773,200 @@ class SceneView {
 
   // --- Gesture Handling ---
 
+  /// Projects a screen position onto [obj] (a [LineObject] or [CircleObject])
+  /// using the active geometry and returns its curve parameter (`labelPos`)
+  /// together with the corresponding screen anchor point.
+  ({double param, Offset anchor})? projectScreenPointToCurve(
+    SceneObject obj,
+    Offset screenPos,
+  ) {
+    final geometry = data.geometry;
+    if (obj is LineObject) {
+      if (obj.p1 == null || obj.p2 == null) return null;
+      if (geometry == GeometryKind.euclidean) {
+        final s1 = transform.viewToScreen(obj.p1!);
+        final s2 = transform.viewToScreen(obj.p2!);
+        final d = s2 - s1;
+        final lenSq = d.dx * d.dx + d.dy * d.dy;
+        if (lenSq < 1e-12) return null;
+        final t =
+            ((screenPos.dx - s1.dx) * d.dx + (screenPos.dy - s1.dy) * d.dy) /
+            lenSq;
+        return (param: t, anchor: s1 + d * t);
+      }
+      if (geometry == GeometryKind.spherical) {
+        final s1 = SphericalGeometry.fromDiskCoords(obj.p1!.x, obj.p1!.y);
+        final s2 = SphericalGeometry.fromDiskCoords(obj.p2!.x, obj.p2!.y);
+        final pts = SphericalGeometry.sampleGeodesic(
+          s1,
+          s2,
+          style: obj.lineStyle,
+        );
+        if (pts.isEmpty) return null;
+        int bestIdx = 0;
+        double bestDist = double.infinity;
+        Offset bestAnchor = Offset.zero;
+        for (int i = 0; i < pts.length; i++) {
+          final sp = transform.rotateSphere(pts[i]);
+          final (x, y, z) = SphericalGeometry.projectOrthographic(sp);
+          final pos = transform.viewToScreen(HyperbolicPoint(x, y));
+          final d = (pos - screenPos).distance + (z < 0.0 ? 50.0 : 0.0);
+          if (d < bestDist) {
+            bestDist = d;
+            bestIdx = i;
+            bestAnchor = pos;
+          }
+        }
+        final t = pts.length > 1 ? bestIdx / (pts.length - 1) : 0.0;
+        return (param: t, anchor: bestAnchor);
+      }
+      final p1v = transform.diskToView(obj.p1!);
+      final p2v = transform.diskToView(obj.p2!);
+      if (p1v == p2v) return null;
+      final viewLine = HyperbolicLine.fromPoints(p1v, p2v);
+      final pv = transform.screenToView(screenPos);
+      if (viewLine.isDiameter) {
+        final d = p2v - p1v;
+        final lenSq = d.x * d.x + d.y * d.y;
+        if (lenSq < 1e-12) return null;
+        final t = ((pv.x - p1v.x) * d.x + (pv.y - p1v.y) * d.y) / lenSq;
+        final onLine = p1v + d.scale(t);
+        if (onLine.magnitudeSquared >= 0.995) {
+          final clamped = onLine.normalized().scale(0.99);
+          final tc =
+              ((clamped.x - p1v.x) * d.x + (clamped.y - p1v.y) * d.y) / lenSq;
+          return (param: tc, anchor: transform.viewToScreen(clamped));
+        }
+        return (param: t, anchor: transform.viewToScreen(onLine));
+      }
+      final c = viewLine.euclideanCenter;
+      final r = viewLine.euclideanRadius;
+      final a1 = math.atan2(p1v.y - c.y, p1v.x - c.x);
+      final a2 = math.atan2(p2v.y - c.y, p2v.x - c.x);
+      double delta = a2 - a1;
+      while (delta <= -math.pi) {
+        delta += 2 * math.pi;
+      }
+      while (delta > math.pi) {
+        delta -= 2 * math.pi;
+      }
+      if (delta.abs() < 1e-12) return null;
+      final ang = math.atan2(pv.y - c.y, pv.x - c.x);
+      double diff = ang - a1;
+      while (diff <= -math.pi) {
+        diff += 2 * math.pi;
+      }
+      while (diff > math.pi) {
+        diff -= 2 * math.pi;
+      }
+      final t = diff / delta;
+      final onArc = HyperbolicPoint(
+        c.x + r * math.cos(a1 + delta * t),
+        c.y + r * math.sin(a1 + delta * t),
+      );
+      return (param: t, anchor: transform.viewToScreen(onArc));
+    }
+
+    if (obj is CircleObject) {
+      if (obj.circle == null) return null;
+      final circle = obj.circle!;
+      if (geometry == GeometryKind.euclidean) {
+        final centerScreen = transform.viewToScreen(circle.hyperbolicCenter);
+        final radiusScreen =
+            (circle.hyperbolicRadius / 2.0) * transform.screenRadius;
+        if (radiusScreen <= 0.0) return null;
+        final a = math.atan2(
+          screenPos.dy - centerScreen.dy,
+          screenPos.dx - centerScreen.dx,
+        );
+        return (
+          param: a,
+          anchor: Offset(
+            centerScreen.dx + radiusScreen * math.cos(a),
+            centerScreen.dy + radiusScreen * math.sin(a),
+          ),
+        );
+      }
+      if (geometry == GeometryKind.spherical) {
+        final center = SphericalGeometry.fromDiskCoords(
+          circle.hyperbolicCenter.x,
+          circle.hyperbolicCenter.y,
+        );
+        final pts = SphericalGeometry.sampleCircle(
+          center,
+          circle.hyperbolicRadius,
+        );
+        if (pts.isEmpty) return null;
+        int bestIdx = 0;
+        double bestDist = double.infinity;
+        Offset bestAnchor = Offset.zero;
+        for (int i = 0; i < pts.length; i++) {
+          final sp = transform.rotateSphere(pts[i]);
+          final (x, y, z) = SphericalGeometry.projectOrthographic(sp);
+          final pos = transform.viewToScreen(HyperbolicPoint(x, y));
+          final d = (pos - screenPos).distance + (z < 0.0 ? 50.0 : 0.0);
+          if (d < bestDist) {
+            bestDist = d;
+            bestIdx = i;
+            bestAnchor = pos;
+          }
+        }
+        final a = pts.length > 1
+            ? (2 * math.pi * bestIdx) / (pts.length - 1)
+            : 0.0;
+        return (param: a, anchor: bestAnchor);
+      }
+      final centerView = transform.diskToView(circle.hyperbolicCenter);
+      final double rho = circle.hyperbolicRadius;
+      final double t = tanh(rho / 2.0);
+      final double pSq = centerView.magnitudeSquared;
+      final double denom = 1.0 - pSq * t * t;
+      if (denom.abs() < 1e-12) return null;
+      final centerEuclidView = centerView.scale((1.0 - t * t) / denom);
+      final radiusEuclidView = ((1.0 - pSq) * t) / denom;
+      final centerScreen = transform.viewToScreen(centerEuclidView);
+      final radiusScreen = radiusEuclidView * transform.screenRadius;
+      if (radiusScreen <= 0.0) return null;
+      final a = math.atan2(
+        screenPos.dy - centerScreen.dy,
+        screenPos.dx - centerScreen.dx,
+      );
+      return (
+        param: a,
+        anchor: Offset(
+          centerScreen.dx + radiusScreen * math.cos(a),
+          centerScreen.dy + radiusScreen * math.sin(a),
+        ),
+      );
+    }
+    return null;
+  }
+
+  /// Converts a screen pointer position into model coordinates for the active
+  /// geometry (accounting for 3D rotation and orthographic projection on the
+  /// sphere, and allowing arbitrary plane coordinates in Euclidean mode).
+  HyperbolicPoint _pointerToModelPoint(
+    Offset localPos, {
+    bool backHalf = false,
+  }) {
+    if (data.geometry == GeometryKind.spherical) {
+      final viewPt = transform.screenToView(localPos);
+      final spView = SphericalGeometry.unprojectOrthographic(
+        viewPt.x,
+        viewPt.y,
+        backHalf: backHalf,
+      );
+      return SphericalGeometry.toDiskCoords(transform.unrotateSphere(spView));
+    }
+    if (data.geometry == GeometryKind.euclidean) {
+      return transform.screenToView(localPos);
+    }
+    return transform.screenToDisk(localPos);
+  }
+
   void onPointerDown(PointerDownEvent event) {
     _activePointers[event.pointer] = event.localPosition;
-    final diskPt = transform.screenToDisk(event.localPosition);
+    final diskPt = _pointerToModelPoint(event.localPosition);
     final ptRadius = _pointHitRadius(event);
     hoverPoint = diskPt;
     hoveredObject = _hitTestForCurrentTool(
@@ -794,6 +1004,30 @@ class SceneView {
 
     switch (currentTool.value) {
       case HyperbolicTool.select:
+        final sel = selected;
+        if (sel != null && sel.visible && sel.name.isNotEmpty) {
+          final selRect = labelRects[sel.id];
+          if (selRect != null &&
+              selRect.inflate(6.0).contains(event.localPosition)) {
+            _draggingLabelObject = sel;
+            _labelDragStartPos = event.localPosition;
+            _labelDragStartOffset = sel.labelOffset ?? Offset.zero;
+            _labelDragGrabOffset = selRect.topLeft - event.localPosition;
+            _labelDragStartLabelPos = sel.labelPos;
+            _labelDragPinnedPos = false;
+            if ((sel is LineObject || sel is CircleObject) &&
+                sel.labelPos == null &&
+                lastAutoLabelPos.containsKey(sel.id)) {
+              sel.labelPos = lastAutoLabelPos[sel.id];
+              _labelDragPinnedPos = true;
+            }
+            _selectDownPos = event.localPosition;
+            _selectDidDrag = false;
+            _selectJustSelected = false;
+            requestRepaintScene();
+            break;
+          }
+        }
         final hits = hitTestAll(event.localPosition, pointRadius: ptRadius);
         final pointHits = hits.whereType<PointObject>().toList();
         _selectDownPos = event.localPosition;
@@ -805,6 +1039,11 @@ class SceneView {
           if (!pt.locked) {
             _draggingObject = pt;
             _dragStartDiskPos = pt.point;
+            if (data.geometry == GeometryKind.spherical) {
+              final sp = transform.rotateSphere(pt.effectiveSpherePoint);
+              _draggingSphereBackHalf = sp.z < 0.0;
+              _draggingSphereCrossedHorizon = false;
+            }
           }
         } else if (pointHits.isNotEmpty) {
           final pt = pointHits.first;
@@ -813,6 +1052,11 @@ class SceneView {
           if (!pt.locked) {
             _draggingObject = pt;
             _dragStartDiskPos = pt.point;
+            if (data.geometry == GeometryKind.spherical) {
+              final sp = transform.rotateSphere(pt.effectiveSpherePoint);
+              _draggingSphereBackHalf = sp.z < 0.0;
+              _draggingSphereCrossedHorizon = false;
+            }
           }
         } else if (hits.isEmpty) {
           selected = null;
@@ -830,15 +1074,19 @@ class SceneView {
         break;
 
       case HyperbolicTool.point:
-        if (diskPt.magnitudeSquared < 1.0) {
+        if (data.geometry != GeometryKind.hyperbolic ||
+            diskPt.magnitudeSquared < 1.0) {
           createFreePoint(diskPt);
         }
         break;
 
       case HyperbolicTool.pointOnLine:
-        if (hitObj is LineObject && diskPt.magnitudeSquared < 1.0) {
+        final allowPt =
+            data.geometry != GeometryKind.hyperbolic ||
+            diskPt.magnitudeSquared < 1.0;
+        if (hitObj is LineObject && allowPt) {
           createPointOnLine(hitObj.id, diskPt);
-        } else if (hitObj is CircleObject && diskPt.magnitudeSquared < 1.0) {
+        } else if (hitObj is CircleObject && allowPt) {
           createPointOnCircle(hitObj.id, diskPt);
         }
         break;
@@ -926,7 +1174,7 @@ class SceneView {
     _activePointers[event.pointer] = currentPos;
     final delta = currentPos - (prevPos ?? currentPos);
 
-    final diskPt = transform.screenToDisk(currentPos);
+    final diskPt = _pointerToModelPoint(currentPos);
     hoverPoint = diskPt;
     hoveredObject = _hitTestForCurrentTool(
       currentPos,
@@ -942,7 +1190,11 @@ class SceneView {
     if (event.buttons == kSecondaryMouseButton ||
         (event.buttons == kPrimaryButton &&
             currentTool.value == HyperbolicTool.panZoom)) {
-      transform.panBy(delta);
+      if (data.geometry == GeometryKind.spherical) {
+        transform.rotateSphereBy(delta);
+      } else {
+        transform.panBy(delta);
+      }
       requestRepaintScene();
       return;
     }
@@ -966,13 +1218,64 @@ class SceneView {
         return;
       }
 
+      if (_draggingLabelObject != null &&
+          _labelDragStartPos != null &&
+          _labelDragStartOffset != null) {
+        if (_selectDownPos != null &&
+            (currentPos - _selectDownPos!).distance > 3.0) {
+          _selectDidDrag = true;
+        }
+        final lblObj = _draggingLabelObject!;
+        if (lblObj is LineObject || lblObj is CircleObject) {
+          final grab = _labelDragGrabOffset ?? Offset.zero;
+          final desiredTopLeft = currentPos + grab;
+          final proj = projectScreenPointToCurve(lblObj, currentPos);
+          if (proj != null) {
+            lblObj.labelPos = proj.param;
+            lblObj.labelOffset =
+                desiredTopLeft - (proj.anchor + const Offset(6.0, -6.0));
+          } else {
+            lblObj.labelOffset =
+                _labelDragStartOffset! + (currentPos - _labelDragStartPos!);
+          }
+        } else {
+          lblObj.labelOffset =
+              _labelDragStartOffset! + (currentPos - _labelDragStartPos!);
+        }
+        requestRepaintScene();
+        return;
+      }
+
       if (_draggingObject is PointObject) {
         final ptObj = _draggingObject as PointObject;
         if (_selectDownPos != null &&
             (currentPos - _selectDownPos!).distance > 3.0) {
           _selectDidDrag = true;
         }
-        if (diskPt.magnitudeSquared < 1.0) {
+        if (data.geometry == GeometryKind.spherical) {
+          final viewPt = transform.screenToView(currentPos);
+          final rSq = viewPt.magnitudeSquared;
+          if (rSq >= 0.99) {
+            _draggingSphereCrossedHorizon = true;
+          } else if (_draggingSphereCrossedHorizon) {
+            _draggingSphereBackHalf = !_draggingSphereBackHalf;
+            _draggingSphereCrossedHorizon = false;
+          }
+          final spView = SphericalGeometry.unprojectOrthographic(
+            viewPt.x,
+            viewPt.y,
+            backHalf: _draggingSphereBackHalf,
+          );
+          final spModel = transform.unrotateSphere(spView);
+          _lastSelectClickPos = null;
+          data.graph.dragPoint(
+            ptObj.id,
+            SphericalGeometry.toDiskCoords(spModel),
+            sphereTarget: spModel,
+          );
+          requestRepaintScene();
+        } else if (data.geometry == GeometryKind.euclidean ||
+            diskPt.magnitudeSquared < 1.0) {
           _lastSelectClickPos = null;
           data.graph.dragPoint(ptObj.id, diskPt);
           requestRepaintScene();
@@ -1030,6 +1333,37 @@ class SceneView {
       }
     }
 
+    if (_draggingLabelObject != null && _labelDragStartOffset != null) {
+      final lblObj = _draggingLabelObject!;
+      final startOffset = _labelDragStartOffset!;
+      final endOffset = lblObj.labelOffset ?? Offset.zero;
+      final startLabelPos = _labelDragStartLabelPos;
+      final endLabelPos = lblObj.labelPos;
+
+      if (startOffset != endOffset || startLabelPos != endLabelPos) {
+        undoManager.add(
+          UndoCallback(
+            'Move Label ${lblObj.name}',
+            undoCallback: () {
+              lblObj.labelOffset = startOffset == Offset.zero
+                  ? null
+                  : startOffset;
+              lblObj.labelPos = startLabelPos;
+              requestRepaintScene();
+            },
+            redoCallback: () {
+              lblObj.labelOffset = endOffset == Offset.zero ? null : endOffset;
+              lblObj.labelPos = endLabelPos;
+              requestRepaintScene();
+            },
+          ),
+        );
+        fileManager.maybeChange();
+      } else if (_labelDragPinnedPos) {
+        lblObj.labelPos = startLabelPos;
+      }
+    }
+
     if (_draggingObject is PointObject && _dragStartDiskPos != null) {
       final ptObj = _draggingObject as PointObject;
       final startPos = _dragStartDiskPos!;
@@ -1054,6 +1388,12 @@ class SceneView {
     }
 
     _draggingObject = null;
+    _draggingLabelObject = null;
+    _labelDragStartPos = null;
+    _labelDragStartOffset = null;
+    _labelDragGrabOffset = null;
+    _labelDragStartLabelPos = null;
+    _labelDragPinnedPos = false;
     _dragStartDiskPos = null;
     _dragStartViewPos = null;
     _dragStartMobius = null;
@@ -1067,6 +1407,12 @@ class SceneView {
   void onPointerCancel(PointerCancelEvent event) {
     _activePointers.remove(event.pointer);
     _draggingObject = null;
+    _draggingLabelObject = null;
+    _labelDragStartPos = null;
+    _labelDragStartOffset = null;
+    _labelDragGrabOffset = null;
+    _labelDragStartLabelPos = null;
+    _labelDragPinnedPos = false;
     _dragStartDiskPos = null;
     _dragStartViewPos = null;
     _dragStartMobius = null;
@@ -1146,7 +1492,9 @@ class SceneView {
     if (hitObj is PointObject) {
       pt = hitObj;
     } else {
-      if (diskPt.magnitudeSquared >= 1.0) return;
+      if (data.geometry == GeometryKind.hyperbolic &&
+          diskPt.magnitudeSquared >= 1.0)
+        return;
       pt = createFreePoint(diskPt);
     }
 
@@ -1168,7 +1516,9 @@ class SceneView {
     if (hitObj is PointObject) {
       pt = hitObj;
     } else {
-      if (diskPt.magnitudeSquared >= 1.0) return;
+      if (data.geometry == GeometryKind.hyperbolic &&
+          diskPt.magnitudeSquared >= 1.0)
+        return;
       pt = createFreePoint(diskPt);
     }
 
@@ -1209,7 +1559,9 @@ class SceneView {
     if (hitObj is PointObject) {
       pt = hitObj;
     } else {
-      if (diskPt.magnitudeSquared >= 1.0) return;
+      if (data.geometry == GeometryKind.hyperbolic &&
+          diskPt.magnitudeSquared >= 1.0)
+        return;
       pt = createFreePoint(diskPt);
     }
 
@@ -1232,7 +1584,9 @@ class SceneView {
     if (hitObj is PointObject) {
       pt = hitObj;
     } else {
-      if (diskPt.magnitudeSquared >= 1.0) return;
+      if (data.geometry == GeometryKind.hyperbolic &&
+          diskPt.magnitudeSquared >= 1.0)
+        return;
       pt = createFreePoint(diskPt);
     }
 
@@ -1256,7 +1610,9 @@ class SceneView {
     if (hitObj is PointObject) {
       pt = hitObj;
     } else {
-      if (diskPt.magnitudeSquared >= 1.0) return;
+      if (data.geometry == GeometryKind.hyperbolic &&
+          diskPt.magnitudeSquared >= 1.0)
+        return;
       pt = createFreePoint(diskPt);
     }
     createCoordinateMeasurement(pt.id, coordinate);
@@ -1283,7 +1639,9 @@ class SceneView {
     if (hitObj is PointObject) {
       pt = hitObj;
     } else {
-      if (diskPt.magnitudeSquared >= 1.0) return;
+      if (data.geometry == GeometryKind.hyperbolic &&
+          diskPt.magnitudeSquared >= 1.0)
+        return;
       pt = createFreePoint(diskPt);
     }
 
@@ -1311,7 +1669,9 @@ class SceneView {
       if (hitObj is PointObject) {
         pt = hitObj;
       } else {
-        if (diskPt.magnitudeSquared >= 1.0) return;
+        if (data.geometry == GeometryKind.hyperbolic &&
+            diskPt.magnitudeSquared >= 1.0)
+          return;
         pt = createFreePoint(diskPt);
       }
       createPerpendicularLine(creationFirstObjId!, pt.id);
@@ -1343,7 +1703,9 @@ class SceneView {
     if (hitObj is PointObject) {
       pt = hitObj;
     } else {
-      if (diskPt.magnitudeSquared >= 1.0) return;
+      if (data.geometry == GeometryKind.hyperbolic &&
+          diskPt.magnitudeSquared >= 1.0)
+        return;
       pt = createFreePoint(diskPt);
     }
 
@@ -1366,7 +1728,9 @@ class SceneView {
     if (hitObj is PointObject) {
       pt = hitObj;
     } else {
-      if (diskPt.magnitudeSquared >= 1.0) return;
+      if (data.geometry == GeometryKind.hyperbolic &&
+          diskPt.magnitudeSquared >= 1.0)
+        return;
       pt = createFreePoint(diskPt);
     }
 
@@ -1390,7 +1754,9 @@ class SceneView {
       if (hitObj is PointObject) {
         pt = hitObj;
       } else {
-        if (diskPt.magnitudeSquared >= 1.0) return;
+        if (data.geometry == GeometryKind.hyperbolic &&
+            diskPt.magnitudeSquared >= 1.0)
+          return;
         pt = createFreePoint(diskPt);
       }
       creationFirstObjId = pt.id;
@@ -1406,7 +1772,9 @@ class SceneView {
     if (hitObj is PointObject) {
       pt = hitObj;
     } else {
-      if (diskPt.magnitudeSquared >= 1.0) return;
+      if (data.geometry == GeometryKind.hyperbolic &&
+          diskPt.magnitudeSquared >= 1.0)
+        return;
       pt = createFreePoint(diskPt);
     }
 
@@ -1444,7 +1812,9 @@ class SceneView {
     if (hitObj is PointObject) {
       pt = hitObj;
     } else {
-      if (diskPt.magnitudeSquared >= 1.0) return;
+      if (data.geometry == GeometryKind.hyperbolic &&
+          diskPt.magnitudeSquared >= 1.0)
+        return;
       pt = createFreePoint(diskPt);
     }
 
@@ -1513,12 +1883,40 @@ class SceneView {
         ? HyperbolicTool.ray
         : HyperbolicTool.line;
     final isTarget = currentTool.value == expectedTool;
-    final prefix = style == LineStyle.segment
+    final toolPrefix = style == LineStyle.segment
         ? 's1'
         : style == LineStyle.ray
         ? 'r1'
-        : 'l1';
-    final name = _nextNameForCreation(prefix, isActiveToolTarget: isTarget);
+        : 'L1';
+    final p1 = data.graph.getPoint(p1Id);
+    final p2 = data.graph.getPoint(p2Id);
+    final hasEndpointNames =
+        p1 != null && p2 != null && p1.name.length == 1 && p2.name.length == 1;
+    final endpointPrefix = hasEndpointNames ? '${p1.name}${p2.name}' : null;
+
+    if (isTarget && _nameTool != currentTool.value) {
+      updateDefaultNameForCurrentTool();
+    }
+    final existingNames = data.objects.map((o) => o.name);
+    final autoDefault = NameGuess.nextAvailableName(toolPrefix, existingNames);
+    final isBlank =
+        isTarget &&
+        _nameTool == currentTool.value &&
+        currentName.value.trim().isEmpty;
+    final useEndpointName =
+        endpointPrefix != null &&
+        !isBlank &&
+        (!isTarget || currentName.value.trim() == autoDefault);
+
+    final String name;
+    if (isBlank) {
+      name = '';
+    } else if (useEndpointName) {
+      name = NameGuess.nextAvailableName(endpointPrefix, existingNames);
+    } else {
+      name = _nextNameForCreation(toolPrefix, isActiveToolTarget: isTarget);
+    }
+
     final line = LineObject(
       id: id,
       name: name,
@@ -1535,7 +1933,15 @@ class SceneView {
     data.graph.addObject(line);
     data.graph.addConstraint(c);
     data.graph.evaluateAll();
-    _afterCreation(name, isActiveToolTarget: isTarget);
+    if (useEndpointName && isTarget) {
+      _nameTool = currentTool.value;
+      currentName.value = NameGuess.nextAvailableName(
+        toolPrefix,
+        data.objects.map((o) => o.name),
+      );
+    } else {
+      _afterCreation(name, isActiveToolTarget: isTarget);
+    }
 
     undoManager.add(
       UndoCallback(
@@ -1549,7 +1955,15 @@ class SceneView {
           data.graph.addObject(line);
           data.graph.addConstraint(c);
           data.graph.evaluateAll();
-          _afterCreation(name, isActiveToolTarget: isTarget);
+          if (useEndpointName && isTarget) {
+            _nameTool = currentTool.value;
+            currentName.value = NameGuess.nextAvailableName(
+              toolPrefix,
+              data.objects.map((o) => o.name),
+            );
+          } else {
+            _afterCreation(name, isActiveToolTarget: isTarget);
+          }
           requestRepaintScene();
         },
       ),
@@ -1565,7 +1979,66 @@ class SceneView {
     double paramVal = 0.0;
     double minVal = -10.0;
     double maxVal = 10.0;
-    if (lineObj != null && lineObj.line != null) {
+    if (lineObj != null &&
+        data.geometry == GeometryKind.euclidean &&
+        lineObj.p1 != null &&
+        lineObj.p2 != null) {
+      final p1 = lineObj.p1!;
+      final p2 = lineObj.p2!;
+      final dx = p2.x - p1.x;
+      final dy = p2.y - p1.y;
+      final len = math.sqrt(dx * dx + dy * dy);
+      if (len > 1e-12) {
+        final proj =
+            ((nearPoint.x - p1.x) * dx + (nearPoint.y - p1.y) * dy) / len;
+        if (lineObj.lineStyle == LineStyle.segment) {
+          paramVal = (proj / len).clamp(0.0, 1.0);
+          minVal = 0.0;
+          maxVal = 1.0;
+        } else {
+          paramVal = (2.0 * proj).clamp(minVal, maxVal);
+        }
+      }
+    } else if (lineObj != null &&
+        data.geometry == GeometryKind.spherical &&
+        lineObj.p1 != null &&
+        lineObj.p2 != null) {
+      final s1 = SphericalGeometry.fromDiskCoords(lineObj.p1!.x, lineObj.p1!.y);
+      final s2 = SphericalGeometry.fromDiskCoords(lineObj.p2!.x, lineObj.p2!.y);
+      final sp = SphericalGeometry.fromDiskCoords(nearPoint.x, nearPoint.y);
+      final n = s1.greatCircleNormal(s2);
+      if (n != null) {
+        final d = n.dot(sp);
+        final projRaw = SpherePoint(
+          sp.x - d * n.x,
+          sp.y - d * n.y,
+          sp.z - d * n.z,
+        );
+        if (projRaw.norm > 1e-12) {
+          final proj = SpherePoint.normalized(projRaw.x, projRaw.y, projRaw.z);
+          final tan = n.cross(s1);
+          final tanNorm = tan.norm;
+          if (tanNorm > 1e-12) {
+            final u = SpherePoint.normalized(
+              tan.x / tanNorm,
+              tan.y / tanNorm,
+              tan.z / tanNorm,
+            );
+            final angle = math.atan2(proj.dot(u), proj.dot(s1));
+            if (lineObj.lineStyle == LineStyle.segment) {
+              final segLen = s1.arcLength(s2);
+              paramVal = segLen > 1e-9 ? (angle / segLen).clamp(0.0, 1.0) : 0.5;
+              minVal = 0.0;
+              maxVal = 1.0;
+            } else {
+              paramVal = angle;
+              minVal = -math.pi;
+              maxVal = math.pi;
+            }
+          }
+        }
+      }
+    } else if (lineObj != null && lineObj.line != null) {
       final line = lineObj.line!;
       final proj = line.projectPoint(nearPoint);
       if (lineObj.lineStyle == LineStyle.segment &&
@@ -1663,11 +2136,36 @@ class SceneView {
     final circleObj = data.graph.getCircle(circleId);
     double angleVal = 0.0;
     if (circleObj != null && circleObj.circle != null) {
-      final mobius = MobiusTransform.translationOnly(
-        circleObj.circle!.hyperbolicCenter,
-      );
-      final w = mobius.apply(nearPoint);
-      angleVal = math.atan2(w.y, w.x);
+      final c = circleObj.circle!.hyperbolicCenter;
+      if (data.geometry == GeometryKind.euclidean) {
+        angleVal = math.atan2(nearPoint.y - c.y, nearPoint.x - c.x);
+      } else if (data.geometry == GeometryKind.spherical) {
+        final sc = SphericalGeometry.fromDiskCoords(c.x, c.y);
+        final sp = SphericalGeometry.fromDiskCoords(nearPoint.x, nearPoint.y);
+        final ref = sc.z.abs() < 0.9
+            ? const SpherePoint(0, 0, 1)
+            : const SpherePoint(1, 0, 0);
+        final d = ref.dot(sc);
+        final e1 = SpherePoint.normalized(
+          ref.x - d * sc.x,
+          ref.y - d * sc.y,
+          ref.z - d * sc.z,
+        );
+        final e2 = sc.cross(e1);
+        final pd = sp.dot(sc);
+        final tan = SpherePoint(
+          sp.x - pd * sc.x,
+          sp.y - pd * sc.y,
+          sp.z - pd * sc.z,
+        );
+        if (tan.norm > 1e-12) {
+          angleVal = math.atan2(tan.dot(e2), tan.dot(e1));
+        }
+      } else {
+        final mobius = MobiusTransform.translationOnly(c);
+        final w = mobius.apply(nearPoint);
+        angleVal = math.atan2(w.y, w.x);
+      }
     }
 
     final ptId = nextObjectId('pt');
@@ -1733,7 +2231,7 @@ class SceneView {
   CircleObject createCircle(String centerId, String pointOnCircleId) {
     final id = nextObjectId('circ');
     final isTarget = currentTool.value == HyperbolicTool.circle;
-    final name = _nextNameForCreation('c1', isActiveToolTarget: isTarget);
+    final name = _nextNameForCreation('C1', isActiveToolTarget: isTarget);
     final circle = CircleObject(
       id: id,
       name: name,
@@ -1993,7 +2491,15 @@ class SceneView {
   NumberObject createDistanceMeasurement(String p1Id, String p2Id) {
     final id = nextObjectId('dist');
     final isTarget = currentTool.value == HyperbolicTool.measureDistance;
-    final name = _nextNameForCreation('d1', isActiveToolTarget: isTarget);
+    final p1Name = data.graph.getPoint(p1Id)?.name ?? '';
+    final p2Name = data.graph.getPoint(p2Id)?.name ?? '';
+    final baseName = (p1Name.isNotEmpty && p2Name.isNotEmpty)
+        ? '$p1Name-$p2Name'
+        : 'd1';
+    final name = NameGuess.nextAvailableName(
+      baseName,
+      data.objects.map((o) => o.name),
+    );
     final numObj = NumberObject(
       id: id,
       name: name,
@@ -2082,7 +2588,7 @@ class SceneView {
   LineObject createPerpendicularLine(String baseLineId, String pointId) {
     final id = nextObjectId('line');
     final isTarget = currentTool.value == HyperbolicTool.perpendicular;
-    final name = _nextNameForCreation('l1', isActiveToolTarget: isTarget);
+    final name = _nextNameForCreation('L1', isActiveToolTarget: isTarget);
     final line = LineObject(
       id: id,
       name: name,
@@ -2130,7 +2636,7 @@ class SceneView {
   LineObject createPerpendicularBisector(String p1Id, String p2Id) {
     final id = nextObjectId('line');
     final isTarget = currentTool.value == HyperbolicTool.perpendicularBisector;
-    final name = _nextNameForCreation('l1', isActiveToolTarget: isTarget);
+    final name = _nextNameForCreation('L1', isActiveToolTarget: isTarget);
     final line = LineObject(
       id: id,
       name: name,
@@ -2227,7 +2733,7 @@ class SceneView {
   CircleObject createCircleWithRadius(String centerId, String radiusNumberId) {
     final id = nextObjectId('circ');
     final isTarget = currentTool.value == HyperbolicTool.circleRadius;
-    final name = _nextNameForCreation('c1', isActiveToolTarget: isTarget);
+    final name = _nextNameForCreation('C1', isActiveToolTarget: isTarget);
     final circle = CircleObject(
       id: id,
       name: name,
@@ -2274,7 +2780,7 @@ class SceneView {
   CircleObject createCompassCircle(String centerId, String p1Id, String p2Id) {
     final id = nextObjectId('circ');
     final isTarget = currentTool.value == HyperbolicTool.compass;
-    final name = _nextNameForCreation('c1', isActiveToolTarget: isTarget);
+    final name = _nextNameForCreation('C1', isActiveToolTarget: isTarget);
     final circle = CircleObject(
       id: id,
       name: name,
@@ -2354,15 +2860,12 @@ class SceneView {
 
     LineObject? segAB;
     LineThroughPointsConstraint? cAB;
-    final usedNames = <String>[...data.objects.map((o) => o.name), nameC];
 
     if (!hasBaseSegment) {
       final idAB = 'line_${now}_ab';
-      final nameAB = NameGuess.nextAvailableName('s1', usedNames);
-      usedNames.add(nameAB);
       segAB = LineObject(
         id: idAB,
-        name: nameAB,
+        name: '',
         lineStyle: LineStyle.segment,
         color: currentColorIndex.value,
       );
@@ -2375,11 +2878,9 @@ class SceneView {
     }
 
     final idAC = 'line_${now}_ac';
-    final nameAC = NameGuess.nextAvailableName('s1', usedNames);
-    usedNames.add(nameAC);
     final segAC = LineObject(
       id: idAC,
-      name: nameAC,
+      name: '',
       lineStyle: LineStyle.segment,
       color: currentColorIndex.value,
     );
@@ -2391,10 +2892,9 @@ class SceneView {
     );
 
     final idBC = 'line_${now}_bc';
-    final nameBC = NameGuess.nextAvailableName('s1', usedNames);
     final segBC = LineObject(
       id: idBC,
-      name: nameBC,
+      name: '',
       lineStyle: LineStyle.segment,
       color: currentColorIndex.value,
     );
@@ -2913,15 +3413,149 @@ class SceneView {
     // 1. Points:
     for (final pt in data.objects.whereType<PointObject>().toList().reversed) {
       if (!pt.visible) continue;
-      final ptScreen = transform.diskToScreen(pt.point);
+      final Offset ptScreen;
+      int priority = 0;
+      if (data.geometry == GeometryKind.spherical) {
+        final sp = transform.rotateSphere(pt.effectiveSpherePoint);
+        final (x, y, z) = SphericalGeometry.projectOrthographic(sp);
+        ptScreen = transform.viewToScreen(HyperbolicPoint(x, y));
+        priority = z >= 0.0 ? 0 : 1;
+      } else {
+        ptScreen = transform.diskToScreen(pt.point);
+      }
       final dist = (ptScreen - screenPos).distance;
       if (dist <= hitRadius) {
         pointCandidates.add(pt);
-        candidates.add((obj: pt, dist: dist, priority: 0, tier: 0));
+        candidates.add((obj: pt, dist: dist, priority: priority, tier: 0));
       }
     }
 
-    if (diskPt.magnitudeSquared < 1.0) {
+    double distToSegment(Offset p, Offset a, Offset b) {
+      final abx = b.dx - a.dx;
+      final aby = b.dy - a.dy;
+      final lenSq = abx * abx + aby * aby;
+      if (lenSq < 1e-12) return (p - a).distance;
+      final t = (((p.dx - a.dx) * abx + (p.dy - a.dy) * aby) / lenSq).clamp(
+        0.0,
+        1.0,
+      );
+      return (p - Offset(a.dx + t * abx, a.dy + t * aby)).distance;
+    }
+
+    if (data.geometry == GeometryKind.euclidean) {
+      for (final line
+          in data.objects.whereType<LineObject>().toList().reversed) {
+        if (!line.visible || line.p1 == null || line.p2 == null) continue;
+        final s1 = transform.viewToScreen(line.p1!);
+        final s2 = transform.viewToScreen(line.p2!);
+        final dx = s2.dx - s1.dx;
+        final dy = s2.dy - s1.dy;
+        final len = math.sqrt(dx * dx + dy * dy);
+        if (len < 1e-9) continue;
+        final far = math.max(transform.size.width, transform.size.height) * 2.0;
+        final Offset a = line.lineStyle == LineStyle.fullLine
+            ? Offset(s1.dx - dx / len * far, s1.dy - dy / len * far)
+            : s1;
+        final Offset b = line.lineStyle == LineStyle.segment
+            ? s2
+            : Offset(s1.dx + dx / len * far, s1.dy + dy / len * far);
+        final dist = distToSegment(screenPos, a, b);
+        if (dist <= hitRadius) {
+          candidates.add((obj: line, dist: dist, priority: 1, tier: 0));
+        }
+      }
+      for (final circ
+          in data.objects.whereType<CircleObject>().toList().reversed) {
+        if (!circ.visible || circ.circle == null) continue;
+        final center = transform.viewToScreen(circ.circle!.hyperbolicCenter);
+        final radius =
+            (circ.circle!.hyperbolicRadius / 2.0) * transform.screenRadius;
+        final dist = ((screenPos - center).distance - radius).abs();
+        if (dist <= hitRadius) {
+          candidates.add((obj: circ, dist: dist, priority: 2, tier: 0));
+        }
+      }
+    } else if (data.geometry == GeometryKind.spherical) {
+      for (final line
+          in data.objects.whereType<LineObject>().toList().reversed) {
+        if (!line.visible || line.p1 == null || line.p2 == null) continue;
+        final s1 = SphericalGeometry.fromDiskCoords(line.p1!.x, line.p1!.y);
+        final s2 = SphericalGeometry.fromDiskCoords(line.p2!.x, line.p2!.y);
+        final pts = SphericalGeometry.sampleGeodesic(
+          s1,
+          s2,
+          style: line.lineStyle,
+          segments: 64,
+        );
+        double bestDist = double.infinity;
+        bool bestFront = false;
+        for (int i = 0; i < pts.length - 1; i++) {
+          final (x1, y1, z1) = SphericalGeometry.projectOrthographic(
+            transform.rotateSphere(pts[i]),
+          );
+          final (x2, y2, z2) = SphericalGeometry.projectOrthographic(
+            transform.rotateSphere(pts[i + 1]),
+          );
+          final d = distToSegment(
+            screenPos,
+            transform.viewToScreen(HyperbolicPoint(x1, y1)),
+            transform.viewToScreen(HyperbolicPoint(x2, y2)),
+          );
+          if (d < bestDist) {
+            bestDist = d;
+            bestFront = (z1 + z2) * 0.5 >= 0.0;
+          }
+        }
+        if (bestDist <= hitRadius) {
+          candidates.add((
+            obj: line,
+            dist: bestDist,
+            priority: bestFront ? 1 : 3,
+            tier: 0,
+          ));
+        }
+      }
+      for (final circ
+          in data.objects.whereType<CircleObject>().toList().reversed) {
+        if (!circ.visible || circ.circle == null) continue;
+        final c = SphericalGeometry.fromDiskCoords(
+          circ.circle!.hyperbolicCenter.x,
+          circ.circle!.hyperbolicCenter.y,
+        );
+        final pts = SphericalGeometry.sampleCircle(
+          c,
+          circ.circle!.hyperbolicRadius,
+          segments: 64,
+        );
+        double bestDist = double.infinity;
+        bool bestFront = false;
+        for (int i = 0; i < pts.length - 1; i++) {
+          final (x1, y1, z1) = SphericalGeometry.projectOrthographic(
+            transform.rotateSphere(pts[i]),
+          );
+          final (x2, y2, z2) = SphericalGeometry.projectOrthographic(
+            transform.rotateSphere(pts[i + 1]),
+          );
+          final d = distToSegment(
+            screenPos,
+            transform.viewToScreen(HyperbolicPoint(x1, y1)),
+            transform.viewToScreen(HyperbolicPoint(x2, y2)),
+          );
+          if (d < bestDist) {
+            bestDist = d;
+            bestFront = (z1 + z2) * 0.5 >= 0.0;
+          }
+        }
+        if (bestDist <= hitRadius) {
+          candidates.add((
+            obj: circ,
+            dist: bestDist,
+            priority: bestFront ? 2 : 4,
+            tier: 0,
+          ));
+        }
+      }
+    } else if (diskPt.magnitudeSquared < 1.0) {
       // 2. Lines:
       for (final line
           in data.objects.whereType<LineObject>().toList().reversed) {
@@ -3167,6 +3801,7 @@ class SceneView {
 
   static void initSettings(Settings settings) {
     settings.add(settings.showAllTools);
+    settings.add(settings.showGrid);
     settings.add(settings.hitDistance);
     settings.add(colorList);
   }

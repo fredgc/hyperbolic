@@ -278,5 +278,11 @@
   "macroErrorShareEmpty": "Negalima bendrinti tuščio scenarijaus.",
   "macroStatusCopiedShareLink": "Bendrinama „{title}“ nuoroda nukopijuota į iškarpinę.",
   "poincareCanvasLabel": "Puankarė disko hiperbolinės geometrijos drobė",
-  "poincareCanvasValue": "{points, plural, =0{Nėra taškų} =1{1 taškas} other{taškų: {points}}}, {lines, plural, =0{nėra tiesių} =1{1 tiesė} other{tiesių: {lines}}}, {circles, plural, =0{nėra apskritimų} =1{1 apskritimas} other{apskritimų: {circles}}}"
+  "poincareCanvasValue": "{points, plural, =0{Nėra taškų} =1{1 taškas} other{taškų: {points}}}, {lines, plural, =0{nėra tiesių} =1{1 tiesė} other{tiesių: {lines}}}, {circles, plural, =0{nėra apskritimų} =1{1 apskritimas} other{apskritimų: {circles}}}",
+  "geometryMenu": "Geometrija",
+  "geometryEuclidean": "Euklidinė",
+  "geometrySpherical": "Sferinė",
+  "geometryHyperbolic": "Hiperbolinė",
+  "geometryActiveLabel": "{name} (aktyvi)",
+  "undefinedIntersectionTooltip": "Neapibrėžta: objektai nesikerta dabartinėje geometrijoje."
 }

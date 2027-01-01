@@ -278,5 +278,11 @@
   "macroErrorShareEmpty": "Ein leeres Skript kann nicht geteilt werden.",
   "macroStatusCopiedShareLink": "Teilbaren Link für „{title}“ in die Zwischenablage kopiert.",
   "poincareCanvasLabel": "Poincaré-Kreisscheiben-Zeichenfläche für hyperbolische Geometrie",
-  "poincareCanvasValue": "{points, plural, =0{Keine Punkte} =1{1 Punkt} other{{points} Punkte}}, {lines, plural, =0{keine Geraden} =1{1 Gerade} other{{lines} Geraden}}, {circles, plural, =0{keine Kreise} =1{1 Kreis} other{{circles} Kreise}}"
+  "poincareCanvasValue": "{points, plural, =0{Keine Punkte} =1{1 Punkt} other{{points} Punkte}}, {lines, plural, =0{keine Geraden} =1{1 Gerade} other{{lines} Geraden}}, {circles, plural, =0{keine Kreise} =1{1 Kreis} other{{circles} Kreise}}",
+  "geometryMenu": "Geometrie",
+  "geometryEuclidean": "Euklidisch",
+  "geometrySpherical": "Sphärisch",
+  "geometryHyperbolic": "Hyperbolisch",
+  "geometryActiveLabel": "{name} (aktiv)",
+  "undefinedIntersectionTooltip": "Undefiniert: Objekte schneiden sich in der aktuellen Geometrie nicht."
 }

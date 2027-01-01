@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="" xml:lang="">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>設定</title>
+  <style>
+    code{white-space: pre-wrap;}
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: min(4vw, 1.5em);}
+    div.column{flex: auto; overflow-x: auto;}
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <link rel="stylesheet" href="css/doc_style.css" />
+</head>
+<body>
+<header id="title-block-header">
+<h1 class="title">設定</h1>
+</header>
+<p>左側のドロワーから <strong>設定</strong>
+を開いて、外観、操作、開発者向けオプションをカスタマイズできます。設定はセッション間で自動的に保持されます。</p>
+<h2 id="外観と色">外観と色</h2>
+<ul>
+<li><p><strong>テーマ / ライト・ダークモード</strong>:
+ライトとダークの配色を切り替えます。</p></li>
+<li><p><strong>背景色</strong>:
+キャンバスの背景色を選択します。</p></li>
+<li><p><strong>グリッドの色と表示</strong>:
+背景の座標グリッドの表示・非表示を切り替え、色を選択します。グリッドは現在の幾何学に合わせて変化します。</p>
+<ul>
+<li><p><strong>ユークリッド</strong>: デカルト座標
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math>
+グリッド。</p></li>
+<li><p><strong>球面</strong>:
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>15</mn><mo>∘</mo></msup><annotation encoding="application/x-tex">15^\circ</annotation></semantics></math>
+ごとの緯線と経線。</p></li>
+<li><p><strong>双曲</strong>:
+原点を中心とする極座標測地線グリッド。</p></li>
+</ul></li>
+<li><p><strong>オブジェクトカラーパレット</strong>:
+幾何オブジェクトが使用する9色のパレット（デフォルト、紫、青、ティール、シアン、緑、オレンジ、赤、茶）をカスタマイズします。</p></li>
+</ul>
+<blockquote>
+<p><strong>共有図面と色に関する重要な注意:</strong>
+保存・共有された図面ファイルには実際の RGB/16進カラー値は保存され
+<strong>ません</strong>。各オブジェクトはパレット内の整数の
+<strong>カラーインデックス</strong>（<code>0</code>–<code>8</code>）のみを保存します。他のユーザーがあなたの図面を開くと、オブジェクトは
+<em>そのユーザー</em>
+が選んだパレットとライト/ダークテーマで描画されます。</p>
+</blockquote>
+<h2 id="操作">操作</h2>
+<ul>
+<li><p><strong>ヒット距離</strong>:
+点、直線、または円を選択するために必要なタップやクリックの近さを制御します。</p></li>
+<li><p><strong>すべてのツールを表示</strong>:
+ガイド付きチュートリアルを完了せずに、すべての作図ツールをすぐに解放します。</p></li>
+</ul>
+<h2 id="言語と幾何学">言語と幾何学</h2>
+<ul>
+<li><p><strong>言語</strong>:
+左側のドロワーから言語を選択します（英語、ドイツ語、スペイン語、フランス語、日本語、リトアニア語、ポルトガル語、中国語）。</p></li>
+<li><p><strong>幾何学</strong>: ドロワーの <strong>メニュー -&gt;
+幾何学</strong> から
+<strong>ユークリッド</strong>、<strong>球面</strong>、<strong>双曲</strong>
+を切り替えます。</p></li>
+</ul>
+</body>
+</html>

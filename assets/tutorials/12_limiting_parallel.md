@@ -1,87 +1,81 @@
-# 12. Limiting Parallels (Euclid's Fifth Postulate)
+# 12. Parallels (Euclid's Fifth Postulate)
 
-Explore how hyperbolic geometry violates Euclid's parallel postulate by
-constructing a limiting parallel through an external point `P` using Bolyai's
-straightedge-and-compass construction.
+Explore Euclid's parallel postulate across all three geometries by dropping a
+perpendicular to a line `L`, erecting a second perpendicular `L2` through `P`,
+and tilting a second line `PQ` through `P`.
 
 ## 1. Setup Line L and External Point P
 
-We start with line `L` and an external point `P`. Notice that `L` meets the
-boundary circle at two ideal endpoints. Click Continue.
+We start with line `L` (through `A` and `B`), an external point `P`, and a
+control point `Q`. Click Continue.
 
 > reset
-> setup: point(name="A", x=-0.4, y=-0.2), point(name="B", x=0.4, y=-0.2), line(name="L", p1="A", p2="B"), point(name="P", x=0.0, y=0.35)
+> setup: point(name="A", x=-0.4, y=-0.2), point(name="B", x=0.4, y=-0.2), line(name="L", p1="A", p2="B"), point(name="P", x=0.0, y=0.35), point(name="Q", x=0.45, y=0.15)
 > ok
 
 ## 2. Drop a Perpendicular from P to L
 
-Select the **Perpendicular** tool and construct line `l1` through `P`
+Select the **Perpendicular** tool and construct line `L1` through `P`
 perpendicular to `L`.
 
 > tool = perpendicular
 > construct = perpendicular(line="L", point="P")
 
-## 3. Mark the Foot of the Perpendicular
+## 3. Erect a Perpendicular to L1 at P
 
-Select the **Intersection** tool and intersect `L` with `l1` to mark the foot
-point `x1`.
+Still using the **Perpendicular** tool, construct line `L2` perpendicular to
+`L1` at `P`. Compare how `L2` relates to `L`:
 
-> tool = intersection
-> construct = intersection(obj1="L", obj2="l1")
+- In **Euclidean** geometry, `L2` is the unique line through `P` parallel to
+  `L`.
 
-## 4. Erect a Perpendicular at P
+- In **Hyperbolic** geometry, `L2` does not intersect `L` (it is ultraparallel
+  to `L`).
 
-Select the **Perpendicular** tool and construct line `l2` perpendicular to `l1`
-at `P`.
-
-> tool = perpendicular
-> construct = perpendicular(line="l1", point="P")
-
-## 5. Drop a Perpendicular from B to l2
-
-Still using the **Perpendicular** tool, construct line `l3` through `B`
-perpendicular to `l2`.
+- In **Spherical** geometry, `L2` still intersects `L` at two antipodal points
+  (zoom out or rotate the sphere to see them).
 
 > tool = perpendicular
-> construct = perpendicular(line="l2", point="B")
+> construct = perpendicular(line="L1", point="P")
+> output
 
-## 6. Measure Distance from x1 to B
+## 4. Draw a Tilted Line Through P
 
-Select the **Distance** tool and click `x1` then `B` to measure `d1 = d(x1, B)`.
-
-> tool = measureDistance
-> add = distance(p1="x1", p2="B")
-
-## 7. Draw Circle at P with Radius d1
-
-Select the **Circle (Radius)** tool, click `P`, and choose `d1`. Because the
-quadrilateral formed by `x1`, `P`, `l2`, and `l3` has three right angles (a
-Lambert quadrilateral), its fourth angle at `B` is acute—so the perpendicular
-distance from `P` to `l3` is less than `d1` and this circle crosses `l3`.
-
-> tool = circleRadius
-> add = circle(center="P", radius="d1")
-
-## 8. Intersect the Circle with l3
-
-Select the **Intersection** tool and intersect the new circle with `l3` to mark
-the intersection points.
-
-> tool = intersection
-> construct = intersection(obj1="circle", obj2="l3")
-
-## 9. Draw the Limiting Parallel
-
-Select the **Line** tool and draw the line through `P` and the intersection
-point on `l3` closer to `L`. This line approaches `L` asymptotically at its
-ideal endpoint on the boundary circle.
+Select the **Line** tool and draw line `PQ` through `P` and `Q`.
 
 > tool = line
-> construct = limiting_parallel(line="L", point="P")
+> add = line(p1="P", p2="Q")
+> output
 
-## 10. Tutorial Complete
+## 5. Tilt PQ by Dragging Q
 
-Between the two limiting parallels through `P`, infinitely many lines through
-`P` neither intersect `L` nor share an ideal endpoint with `L`.
+Switch to the **Select** tool and drag `Q` toward `(0.45, 0.3)` (closer to
+`L2`) to change the angle between `PQ` and `L2`. Watch whether `PQ` intersects
+`L`:
+
+- In **Euclidean** geometry, `PQ` intersects `L` for every angle except
+  exactly matching `L2`.
+
+- In **Hyperbolic** geometry, `PQ` stops intersecting `L` across an entire
+  range of angles around `L2`—infinitely many lines through `P` miss `L`.
+
+- In **Spherical** geometry, every great circle through `P` intersects `L`, so
+  no parallel lines exist.
+
+> tool = select
+> drag = Q(x=0.45, y=0.3, tol=0.15)
+
+## 6. Tutorial Complete
+
+The number of lines through `P` parallel to `L` distinguishes the three
+geometries:
+
+- **Euclidean:** Exactly **one** parallel (`L2`).
+
+- **Hyperbolic:** **Infinitely many** parallels in a wedge around `L2` (bounded
+  by the two limiting parallels).
+
+- **Spherical:** **Zero** parallels—every pair of distinct great circles
+  intersects.
 
 > ok

@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="generator" content="pandoc" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
-  <title>Geometrische Objekte</title>
+  <title>Objekte &amp; Objektliste</title>
   <style>
     code{white-space: pre-wrap;}
     span.smallcaps{font-variant: small-caps;}
@@ -25,64 +25,108 @@
 </head>
 <body>
 <header id="title-block-header">
-<h1 class="title">Geometrische Objekte</h1>
+<h1 class="title">Objekte &amp; Objektliste</h1>
 </header>
-<p>Das hyperbolische Zeichenwerkzeug modelliert geometrische Objekte und
-numerische Parameter im Poincaré-Kreisscheibenmodell
-<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝔻</mi><mo>=</mo><mo stretchy="false" form="prefix">{</mo><mi>z</mi><mo>∈</mo><mi>ℂ</mi><mo>:</mo><mrow><mo stretchy="true" form="prefix">|</mo><mi>z</mi><mo stretchy="true" form="postfix">|</mo></mrow><mo>&lt;</mo><mn>1</mn><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">\mathbb{D} = \{z \in \mathbb{C} : |z| &lt; 1\}</annotation></semantics></math>.</p>
-<h2 id="punkte">1. Punkte</h2>
+<p>Jede Konstruktion besteht aus vier Objekttypen:
+<strong>Punkte</strong>, <strong>Geraden</strong> (vollständige Geraden,
+Strahlen und Strecken), <strong>Kreise</strong> und
+<strong>Zahlen</strong>.</p>
+<h2 id="bedeutung-der-objekte-in-jeder-geometrie">Bedeutung der Objekte
+in jeder Geometrie</h2>
+<table>
+<colgroup>
+<col style="width: 10%" />
+<col style="width: 25%" />
+<col style="width: 31%" />
+<col style="width: 32%" />
+</colgroup>
+<thead>
+<tr>
+<th>Objekt</th>
+<th>Euklidisch</th>
+<th>Sphärisch</th>
+<th>Hyperbolisch</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Punkt</strong></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(x, y)</annotation></semantics></math>
+in der Ebene</td>
+<td>Einheitsvektor
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo>,</mo><mi>z</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(x, y, z)</annotation></semantics></math></td>
+<td>Punkt in der Scheibe
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">|</mo><mi>z</mi><mo stretchy="false" form="prefix">|</mo><mo>&lt;</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">|z|&lt;1</annotation></semantics></math></td>
+</tr>
+<tr>
+<td><strong>Gerade</strong></td>
+<td>Unendliche gerade Linie</td>
+<td>Vollständiger Großkreis</td>
+<td>Orthogonaler Bogen / Durchmesser</td>
+</tr>
+<tr>
+<td><strong>Strahl</strong></td>
+<td>Halbgerade ab Startpunkt</td>
+<td>Halber Großkreis ab Startpunkt</td>
+<td>Bogen / Durchmesser zu idealem Ende</td>
+</tr>
+<tr>
+<td><strong>Strecke</strong></td>
+<td>Endliche gerade Strecke</td>
+<td>Kürzerer Großkreisbogen</td>
+<td>Endlicher Geodätenbogen</td>
+</tr>
+<tr>
+<td><strong>Kreis</strong></td>
+<td>Euklidischer Kreis</td>
+<td>Ort konstanter Bogenlänge</td>
+<td>Eukl. Kreis, verschobenes Zentrum</td>
+</tr>
+<tr>
+<td><strong>Winkel</strong></td>
+<td>Standardwinkel in der Ebene</td>
+<td>Winkel zw. Großkreistangenten</td>
+<td>Konformer Winkel zw. Tangenten</td>
+</tr>
+<tr>
+<td><strong>Abstand</strong></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>×</mo></mrow><annotation encoding="application/x-tex">2\times</annotation></semantics></math>
+euklidische Länge</td>
+<td>Großkreisbogenlänge (max.
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>π</mi><annotation encoding="application/x-tex">\pi</annotation></semantics></math>)</td>
+<td>Hyperbolische Metrik (unbeschränkt)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="der-dialog-objektliste">Der Dialog Objektliste</h2>
+<p>Öffne die Schaltfläche <strong>Objekte</strong> oben rechts, um jedes
+Objekt der aktuellen Zeichnung zu prüfen und zu bearbeiten. Jede Zeile
+enthält:</p>
 <ul>
-<li><p><strong>Freie Punkte</strong>: Wählen Sie das Werkzeug
-<strong>Punkt</strong> und klicken Sie auf eine beliebige Stelle
-innerhalb der Einheitskreisscheibe. Freie Punkte können überall
-innerhalb der Scheibe verschoben werden.</p></li>
-<li><p><strong>Abhängige Schnittpunkte</strong>: Punkte können als
-Schnittpunkt zweier Geraden oder Kreise mit dem Werkzeug
-<strong>Schnittpunkt</strong> erzeugt werden.</p></li>
-<li><p><strong>Punkte bearbeiten</strong>: Klicken Sie mit dem Werkzeug
-<strong>Auswählen</strong> auf einen Punkt, um seine Eigenschaftenleiste
-anzuzeigen. Sie können den Punkt umbenennen, seine Farbe im
-Farbwählerändern oder seinen Sperrzustand umschalten.</p></li>
+<li><p><strong>Farbsymbol (links)</strong>: Klicke auf das Symbol des
+Objekts, um ein Popup-Menü zu öffnen und seine Palettenfarbe zu ändern
+(unterstützt Rückgängig/Wiederholen).</p></li>
+<li><p><strong>Bearbeitbarer Name</strong>: Klicke auf den Namen, um das
+Objekt direkt umzubenennen.</p></li>
+<li><p><strong>Kurzinfo beim Überfahren</strong>: Fahre mit dem
+Mauszeiger über eine Zeile, um zu sehen, wie das Objekt erstellt wurde
+(z. B. <em>„Schnittpunkt von L1 und L2“</em>, <em>„Strecke durch P und
+Q“</em> oder <em>„Kreis um A durch B“</em>).</p></li>
+<li><p><strong>Undefiniert-Anzeige (<code>link_off</code>)</strong>:
+Erscheint neben einem Schnittpunkt, wenn sich seine definierenden
+Objekte in der aktuellen Geometrie nicht mehr schneiden (z. B. nach
+einem Geometriewechsel).</p></li>
+<li><p><strong>Ein- / Ausblenden (Augensymbol)</strong>: Schalte die
+Sichtbarkeit um, ohne abhängige Objekte zu löschen. Ausgeblendete
+Hilfsobjekte bleiben als Constraints aktiv.</p></li>
+<li><p><strong>Sperren / Entsperren (Schloss-Symbol)</strong>: Fixiere
+Position oder Wert eines Objekts. Der Constraint-Solver respektiert
+gesperrte Objekte beim Ziehen anderer Teile der Konstruktion.</p></li>
 </ul>
-<h2 id="geodätische-geraden-strecken">2. Geodätische Geraden &amp;
-Strecken</h2>
-<ul>
-<li><p><strong>Hyperbolische Geraden</strong>: Wählen Sie das Werkzeug
-<strong>Gerade</strong> und klicken Sie auf zwei vorhandene Punkte (oder
-an leere Stellen, um Punkte zu erzeugen). Die geodätische Gerade wird
-orthogonal zum Randkreis durch die Scheibe gezogen.</p></li>
-<li><p><strong>Strecken</strong>: Wählen Sie das Werkzeug
-<strong>Strecke</strong> und klicken Sie auf zwei Endpunkte, um eine
-endliche geodätische Strecke zu erzeugen.</p></li>
-<li><p><strong>Stil &amp; Farbe</strong>: Wählen Sie eine Gerade oder
-Strecke aus, um sie umzubenennen oder ihre Linienfarbe in der
-Eigenschaftenleiste anzupassen.</p></li>
-</ul>
-<h2 id="hyperbolische-kreise">3. Hyperbolische Kreise</h2>
-<ul>
-<li><p><strong>Kreise erzeugen</strong>: Wählen Sie das Werkzeug
-<strong>Kreis</strong>. Klicken Sie auf den ersten Punkt als
-hyperbolischen Mittelpunkt und auf einen zweiten Punkt zur Festlegung
-des Radius.</p></li>
-<li><p><strong>Eigenschaften</strong>: Im Poincaré-Modell stellen sich
-hyperbolische Kreise als euklidische Kreise dar, deren Mittelpunkt zum
-Scheibenursprung hin verschoben ist.</p></li>
-</ul>
-<h2 id="zahlenobjekte-messungen">4. Zahlenobjekte &amp; Messungen</h2>
-<ul>
-<li><p><strong>Abstand</strong>: Wählen Sie das Werkzeug
-<strong>Abstand</strong> und klicken Sie auf zwei Punkte. Ein neuer
-Zahlenwert für den hyperbolischen Abstand wird der Parameterliste
-hinzugefügt.</p></li>
-<li><p><strong>Winkel</strong>: Wählen Sie das Werkzeug
-<strong>Winkel</strong> und klicken Sie auf drei Punkte, um den
-konformen hyperbolischen Winkel zu messen.</p></li>
-<li><p><strong>Freie Parameter</strong>: Klicken Sie im Zahlenfeld auf
-<strong>+</strong>, um einen freien skalaren Parameter
-hinzuzufügen.</p></li>
-<li><p><strong>Anpassung per Schieberegler</strong>: Klicken Sie auf
-eine Zahl im Bedienfeld, um den interaktiven Hauptschieberegler unter
-der Zeichenfläche zu aktivieren.</p></li>
-</ul>
+<h2 id="auswählen-durchschalten">Auswählen &amp; Durchschalten</h2>
+<p>Klicke mit dem Werkzeug <strong>Auswählen</strong> (<code>Esc</code>)
+auf ein Objekt auf der Zeichenfläche, um es auszuwählen. Überlappen sich
+mehrere Objekte an derselben Stelle, schaltet wiederholtes Klicken von
+vorn nach hinten durch sie hindurch.</p>
 </body>
 </html>

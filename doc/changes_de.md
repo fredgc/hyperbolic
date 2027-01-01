@@ -7,6 +7,18 @@ hyperbolische Geometrie** hervor. Sie können diese Seite jederzeit über das
 Menü **Hilfe (?)** oder die Seitenleiste **Hilfe & Dokumentation** erneut
 öffnen.
 
+## Version 2.1
+
+-   **Euklidische und sphärische Geometrie:** Unterstützung für die euklidische
+    Ebenengeometrie und die sphärische Geometrie (Einheitskugel mit Großkreisen,
+    Halb-Großkreis-Strahlen, 3D-Drehen/Zoomen, schwach sichtbarer Rückseite,
+    Bogenlängenabständen und Breiten-/Längengraden) hinzugefügt.
+
+-   **URL- & Dateiauswahl:** Direkt in einer anderen Geometrie mit
+    `?geometry=euclidean` oder `?geometry=spherical` (oder den Subdomains
+    `euclid.gchouse.org` und `sphere.gchouse.org`) starten. Gespeicherte
+    Dateien merken sich ihre Geometrie.
+
 ## Version 2.0 (Erste öffentliche Veröffentlichung)
 
 Dies ist die erste öffentliche Veröffentlichung des **Zeichenwerkzeugs für

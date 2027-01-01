@@ -19,6 +19,8 @@ class CircleObject extends SceneObject {
     super.visible = true,
     super.locked = false,
     super.constraintId,
+    super.labelPos,
+    super.labelOffset,
   });
 
   @override
@@ -59,6 +61,8 @@ class CircleObject extends SceneObject {
       visible: json['visible'] as bool? ?? true,
       locked: json['locked'] as bool? ?? false,
       constraintId: json['constraintId'] as String?,
+      labelPos: (json['labelPos'] as num?)?.toDouble(),
+      labelOffset: SceneObject.parseLabelOffset(json['labelOffset']),
     );
   }
 
@@ -74,6 +78,8 @@ class CircleObject extends SceneObject {
       visible: visible,
       locked: locked,
       constraintId: constraintId,
+      labelPos: labelPos,
+      labelOffset: labelOffset,
     );
   }
 

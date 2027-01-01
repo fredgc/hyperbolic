@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="generator" content="pandoc" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
-  <title>controls</title>
+  <title>Toolbar Guide</title>
   <style>
     code{white-space: pre-wrap;}
     span.smallcaps{font-variant: small-caps;}
@@ -24,74 +24,108 @@
   <link rel="stylesheet" href="css/doc_style.css" />
 </head>
 <body>
-<h1 id="hyperbolic-geometry-tool-controls">Hyperbolic Geometry Tool
-Controls</h1>
-<hr />
-<h2 id="viewport-navigation">1. Viewport Navigation</h2>
+<header id="title-block-header">
+<h1 class="title">Toolbar Guide</h1>
+</header>
+<p>The toolbar is organized into six tool groups matching the layout
+from left to right. Click a tool button to activate it, or click the
+small dropdown arrow next to the active group to switch tools inside
+that group.</p>
+<p>For details on numeric parameters and sliders, see <strong>Numbers
+&amp; Sliders</strong>. For object properties and hiding/locking, see
+<strong>Objects &amp; Object List</strong>.</p>
+<h2 id="navigate-select-view">1. Navigate (Select &amp; View)</h2>
 <ul>
-<li><p><strong>Hyperbolic Dragging (Möbius Transformations)</strong>:
-Click and drag directly on the Poincaré disk to perform smooth Möbius
-transformations
-(<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mi>S</mi><mi>U</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">PSU(1,1)</annotation></semantics></math>).
-All hyperbolic lines, circles, and ideal triangles dynamically preserve
-angles and conformal hyperbolic distance.</p></li>
-<li><p><strong>Euclidean Pan &amp; Zoom</strong>:</p>
+<li><p><strong>Select (<code>Esc</code>)</strong>: Click objects to
+select, drag free or constrained points, or drag derived objects using
+the constraint solver. Clicking the same spot repeatedly cycles through
+overlapping objects.</p></li>
+<li><p><strong>Möbius Move</strong> <em>(Hyperbolic only)</em>: Drag
+anywhere on the disk to apply a hyperbolic translation (isometry) that
+moves another region to the center while preserving all hyperbolic
+distances and angles.</p></li>
+<li><p><strong>Pan &amp; Zoom / 3D Rotate &amp; Zoom
+(<code>Z</code>)</strong>:</p>
 <ul>
-<li><p><strong>Mouse Wheel / Trackpad</strong>: Scroll or pinch to zoom
-smoothly in or out.</p></li>
-<li><p><strong>Pan/Zoom Tool</strong>: Select the
-<strong>Pan/Zoom</strong> tool and drag to pan the Euclidean
-viewport.</p></li>
-<li><p><strong>Reset View</strong>: Click the <strong>Reset
-View</strong> button in the toolbar or View menu to return to default
-origin and zoom.</p></li>
+<li>In <strong>Euclidean</strong> and <strong>Hyperbolic</strong>, drag
+to pan and scroll/pinch to zoom.</li>
+<li>In <strong>Spherical</strong>, drag to rotate the 3D globe and
+scroll/pinch to zoom.</li>
 </ul></li>
+<li><p><strong>Reset View (<code>Home</code>)</strong>: Available in the
+<strong>Navigate</strong> menu to return to the default center and
+zoom.</p></li>
 </ul>
-<hr />
-<h2 id="selection-object-editing">2. Selection &amp; Object Editing</h2>
+<h2 id="points">2. Points</h2>
 <ul>
-<li><p><strong>Selecting Objects</strong>: Select the
-<strong>Select</strong> tool and click any point, geodesic, circle, or
-number.</p></li>
-<li><p><strong>Properties Bar</strong>: When an object is selected, a
-banner appears above the canvas displaying:</p>
-<ul>
-<li><p>Object type indicator chip.</p></li>
-<li><p>Inline editable <strong>Name</strong> field (supports tap-to-edit
-with Undo/Redo).</p></li>
-<li><p>Interactive <strong>Color Picker</strong> swatch to choose any
-custom color.</p></li>
-<li><p><strong>Lock / Unlock</strong> toggle and <strong>Delete</strong>
-button.</p></li>
-</ul></li>
+<li><p><strong>Point (<code>P</code>)</strong>: Place a free point on
+the canvas.</p></li>
+<li><p><strong>Point on Object</strong>: Place a point constrained to
+slide along an existing line, ray, segment, or circle.</p></li>
+<li><p><strong>Midpoint</strong>: Construct the midpoint between two
+points <em>(unlocked by Tutorial 4)</em>.</p></li>
+<li><p><strong>Intersection (<code>I</code>)</strong>: Click two lines
+or circles to mark their intersection point(s).</p></li>
 </ul>
-<hr />
-<h2 id="dedicated-interactive-slider">3. Dedicated Interactive
-Slider</h2>
+<h2 id="lines">3. Lines</h2>
 <ul>
-<li><p>Located directly beneath the Poincaré disk canvas.</p></li>
-<li><p><strong>Inactive State</strong>: When no number is selected, the
-slider is disabled with an empty label.</p></li>
-<li><p><strong>Active State</strong>: Clicking any numeric parameter in
-the Numbers panel binds the slider to that number, updating the name,
-range, and current value.</p></li>
-<li><p>Drag the thumb or use the arrow buttons to smoothly adjust the
-parameter and watch dependent geometric objects update in real
-time.</p></li>
-<li><p><strong>Changing Limits (Min / Max)</strong>: Right-click or
-double-tap either end of the slider (or right-click / long-press a
-number in the Numbers panel) to open the <strong>Limits</strong> dialog
-and edit its minimum and maximum bounds.</p></li>
+<li><p><strong>Line (<code>L</code>)</strong>: Draw a full line
+(geodesic / great circle) through two points.</p></li>
+<li><p><strong>Segment</strong>: Draw a finite segment between two
+points.</p></li>
+<li><p><strong>Ray</strong>: Draw a ray starting at the first point and
+extending through the second.</p></li>
+<li><p><strong>Extend Line</strong>: Extend an existing segment or ray
+into a full line.</p></li>
 </ul>
-<hr />
-<h2 id="settings-help">4. Settings &amp; Help</h2>
+<h2 id="circles">4. Circles</h2>
 <ul>
-<li><p>Tap the <strong>Settings</strong> gear in the toolbar to adjust
-grid division parameters, disk boundary styling, theme modes
-(Light/Dark/System), and active locale.</p></li>
-<li><p>Open the <strong>Help</strong> menu for interactive guides,
-keyboard shortcut reference, and documentation on Poincaré disk
-geometry.</p></li>
+<li><p><strong>Circle (<code>C</code>)</strong>: Click a center point,
+then a second point on the circle.</p></li>
+<li><p><strong>Circle (Radius)</strong>: Click a center point, then
+select an existing number object in the Parameters panel as the
+radius.</p></li>
 </ul>
+<h2 id="construct">5. Construct</h2>
+<p>Higher-level construction tools unlock as you complete the
+corresponding tutorials (or unlock all immediately via <strong>Settings
+-&gt; Show All Tools</strong>):</p>
+<ul>
+<li><p><strong>Equilateral Triangle</strong>: Construct an equilateral
+triangle on a base pair of points <em>(Tutorial 9)</em>.</p></li>
+<li><p><strong>Perp. Bisector</strong>: Construct the perpendicular
+bisector of two points <em>(Tutorial 4)</em>.</p></li>
+<li><p><strong>Angle Bisector</strong>: Bisect the angle formed by three
+points <em>(Tutorial 6)</em>.</p></li>
+<li><p><strong>Perpendicular</strong>: Construct a line perpendicular to
+a given line through a point <em>(Tutorials 7 &amp; 8)</em>.</p></li>
+<li><p><strong>Compass</strong>: Transfer a distance between two points
+to a new center <em>(Tutorial 10)</em>.</p></li>
+</ul>
+<h2 id="measure">6. Measure</h2>
+<p>The <strong>Measure</strong> menu lives on the Parameters / Numbers
+panel:</p>
+<ul>
+<li><p><strong>Free Number</strong>: Show the <strong>+</strong> button
+to add a free parameter.</p></li>
+<li><p><strong>Distance</strong>: Measure distance between two
+points.</p></li>
+<li><p><strong>Angle</strong>: Measure the angle formed by three points
+(first, vertex, second).</p></li>
+<li><p><strong>Coord X / Coord Y</strong>: Measure coordinates
+(longitude/latitude on the sphere).</p></li>
+<li><p><strong>Sum Numbers</strong>: Create a number equal to the sum of
+two or more selected numbers.</p></li>
+<li><p><strong>Reorder Numbers</strong>: Toggle drag handles to reorder
+numbers in the panel.</p></li>
+</ul>
+<h2 id="selected-object-bar-shortcuts">Selected Object Bar &amp;
+Shortcuts</h2>
+<p>When an object is selected, the toolbar displays its name (click to
+rename), <strong>Color</strong> picker, <strong>Hide/Show</strong>,
+<strong>Lock/Unlock</strong>, and <strong>Delete</strong> controls.
+Standard shortcuts (<code>Ctrl+Z</code> Undo, <code>Ctrl+Y</code> Redo,
+<code>Ctrl+C</code>/<code>V</code>/<code>X</code>, <code>Ctrl+N</code>,
+<code>Ctrl+O</code>) are supported on desktop/web.</p>
 </body>
 </html>
